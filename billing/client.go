@@ -265,6 +265,161 @@ func (c *Client) CountCustomers(
 
 // Example:
 //
+//	request := &schematichq.ListDiscountsRequest{
+//	    Archived: schematichq.Bool(
+//	        true,
+//	    ),
+//	    Q: schematichq.String(
+//	        "q",
+//	    ),
+//	    Limit: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	    Offset: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	}
+//	_, err := client.Billing.ListDiscounts(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListDiscounts(
+	ctx context.Context,
+	request *schematichq.ListDiscountsRequest,
+	opts ...option.RequestOption,
+) (*schematichq.ListDiscountsResponse, error) {
+	response, err := c.WithRawResponse.ListDiscounts(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.UpsertDiscountRequestBody{
+//	    AppliesTo: schematichq.DiscountTargetBase,
+//	    Duration: schematichq.DiscountDurationForever,
+//	    Kind: schematichq.DiscountKindFixed,
+//	    Name: "name",
+//	}
+//	_, err := client.Billing.CreateDiscount(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CreateDiscount(
+	ctx context.Context,
+	request *schematichq.UpsertDiscountRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.CreateDiscountResponse, error) {
+	response, err := c.WithRawResponse.CreateDiscount(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.UpsertDiscountRequestBody{
+//	    AppliesTo: schematichq.DiscountTargetBase,
+//	    Duration: schematichq.DiscountDurationForever,
+//	    Kind: schematichq.DiscountKindFixed,
+//	    Name: "name",
+//	}
+//	_, err := client.Billing.UpdateDiscount(
+//	    context.TODO(),
+//	    "discount_id",
+//	    request,
+//	)
+func (c *Client) UpdateDiscount(
+	ctx context.Context,
+	// discount_id
+	discountID string,
+	request *schematichq.UpsertDiscountRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.UpdateDiscountResponse, error) {
+	response, err := c.WithRawResponse.UpdateDiscount(
+		ctx,
+		discountID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Billing.ArchiveDiscount(
+//	    context.TODO(),
+//	    "discount_id",
+//	)
+func (c *Client) ArchiveDiscount(
+	ctx context.Context,
+	// discount_id
+	discountID string,
+	opts ...option.RequestOption,
+) (*schematichq.ArchiveDiscountResponse, error) {
+	response, err := c.WithRawResponse.ArchiveDiscount(
+		ctx,
+		discountID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.CountDiscountsRequest{
+//	    Archived: schematichq.Bool(
+//	        true,
+//	    ),
+//	    Q: schematichq.String(
+//	        "q",
+//	    ),
+//	    Limit: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	    Offset: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	}
+//	_, err := client.Billing.CountDiscounts(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CountDiscounts(
+	ctx context.Context,
+	request *schematichq.CountDiscountsRequest,
+	opts ...option.RequestOption,
+) (*schematichq.CountDiscountsResponse, error) {
+	response, err := c.WithRawResponse.CountDiscounts(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.ListInvoicesRequest{
 //	    CompanyID: schematichq.String(
 //	        "company_id",
@@ -1159,6 +1314,62 @@ func (c *Client) GetCompanyNativeSubscription(
 		return nil, err
 	}
 	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.ApplyDiscountRequestBody{
+//	    DiscountID: "discount_id",
+//	}
+//	_, err := client.Billing.ApplyCompanyDiscount(
+//	    context.TODO(),
+//	    "company_id",
+//	    request,
+//	)
+func (c *Client) ApplyCompanyDiscount(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	request *schematichq.ApplyDiscountRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.ApplyCompanyDiscountResponse, error) {
+	response, err := c.WithRawResponse.ApplyCompanyDiscount(
+		ctx,
+		companyID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	err := client.Billing.EndAppliedDiscount(
+//	    context.TODO(),
+//	    "company_id",
+//	    "applied_discount_id",
+//	)
+func (c *Client) EndAppliedDiscount(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	// applied_discount_id
+	appliedDiscountID string,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.EndAppliedDiscount(
+		ctx,
+		companyID,
+		appliedDiscountID,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // Example:

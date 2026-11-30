@@ -845,6 +845,54 @@ func (g *GetCompanyInferenceCostRequest) SetStartTime(startTime *time.Time) {
 }
 
 var (
+	getCompanyInferenceUsageRequestFieldEndTime      = big.NewInt(1 << 0)
+	getCompanyInferenceUsageRequestFieldEventSubtype = big.NewInt(1 << 1)
+	getCompanyInferenceUsageRequestFieldStartTime    = big.NewInt(1 << 2)
+)
+
+type GetCompanyInferenceUsageRequest struct {
+	// End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+	EndTime *time.Time `json:"-" url:"end_time,omitempty"`
+	// The inference event label to read, as set on an inference feature's event_subtype. Omit to read every label together
+	EventSubtype *string `json:"-" url:"event_subtype,omitempty"`
+	// Start of the window (inclusive). Pass together with end_time; when both are omitted, the company's current billing period is used
+	StartTime *time.Time `json:"-" url:"start_time,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetCompanyInferenceUsageRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetEndTime sets the EndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageRequest) SetEndTime(endTime *time.Time) {
+	g.EndTime = endTime
+	g.require(getCompanyInferenceUsageRequestFieldEndTime)
+}
+
+// SetEventSubtype sets the EventSubtype field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageRequest) SetEventSubtype(eventSubtype *string) {
+	g.EventSubtype = eventSubtype
+	g.require(getCompanyInferenceUsageRequestFieldEventSubtype)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageRequest) SetStartTime(startTime *time.Time) {
+	g.StartTime = startTime
+	g.require(getCompanyInferenceUsageRequestFieldStartTime)
+}
+
+var (
 	getEntityTraitValuesRequestFieldDefinitionID = big.NewInt(1 << 0)
 	getEntityTraitValuesRequestFieldQ            = big.NewInt(1 << 1)
 	getEntityTraitValuesRequestFieldLimit        = big.NewInt(1 << 2)
@@ -2693,6 +2741,173 @@ func (c *CompanyInferenceCostResponseData) String() string {
 }
 
 var (
+	companyInferenceUsageResponseDataFieldCompanyID    = big.NewInt(1 << 0)
+	companyInferenceUsageResponseDataFieldEndTime      = big.NewInt(1 << 1)
+	companyInferenceUsageResponseDataFieldEventSubtype = big.NewInt(1 << 2)
+	companyInferenceUsageResponseDataFieldPoints       = big.NewInt(1 << 3)
+	companyInferenceUsageResponseDataFieldStartTime    = big.NewInt(1 << 4)
+)
+
+type CompanyInferenceUsageResponseData struct {
+	// The company the usage belongs to
+	CompanyID string `json:"company_id" url:"company_id"`
+	// End of the window (exclusive)
+	EndTime time.Time `json:"end_time" url:"end_time"`
+	// The inference event label the usage was read for; empty when it covers every label
+	EventSubtype string `json:"event_subtype" url:"event_subtype"`
+	// One entry per UTC day that had events or credit burns, oldest first. Days with neither are omitted
+	Points []*InferenceUsagePointResponseData `json:"points" url:"points"`
+	// Start of the window (inclusive)
+	StartTime time.Time `json:"start_time" url:"start_time"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanyInferenceUsageResponseData) GetCompanyID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CompanyID
+}
+
+func (c *CompanyInferenceUsageResponseData) GetEndTime() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.EndTime
+}
+
+func (c *CompanyInferenceUsageResponseData) GetEventSubtype() string {
+	if c == nil {
+		return ""
+	}
+	return c.EventSubtype
+}
+
+func (c *CompanyInferenceUsageResponseData) GetPoints() []*InferenceUsagePointResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Points
+}
+
+func (c *CompanyInferenceUsageResponseData) GetStartTime() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.StartTime
+}
+
+func (c *CompanyInferenceUsageResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanyInferenceUsageResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyInferenceUsageResponseData) SetCompanyID(companyID string) {
+	c.CompanyID = companyID
+	c.require(companyInferenceUsageResponseDataFieldCompanyID)
+}
+
+// SetEndTime sets the EndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyInferenceUsageResponseData) SetEndTime(endTime time.Time) {
+	c.EndTime = endTime
+	c.require(companyInferenceUsageResponseDataFieldEndTime)
+}
+
+// SetEventSubtype sets the EventSubtype field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyInferenceUsageResponseData) SetEventSubtype(eventSubtype string) {
+	c.EventSubtype = eventSubtype
+	c.require(companyInferenceUsageResponseDataFieldEventSubtype)
+}
+
+// SetPoints sets the Points field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyInferenceUsageResponseData) SetPoints(points []*InferenceUsagePointResponseData) {
+	c.Points = points
+	c.require(companyInferenceUsageResponseDataFieldPoints)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyInferenceUsageResponseData) SetStartTime(startTime time.Time) {
+	c.StartTime = startTime
+	c.require(companyInferenceUsageResponseDataFieldStartTime)
+}
+
+func (c *CompanyInferenceUsageResponseData) UnmarshalJSON(data []byte) error {
+	type embed CompanyInferenceUsageResponseData
+	var unmarshaler = struct {
+		embed
+		EndTime   *internal.DateTime `json:"end_time"`
+		StartTime *internal.DateTime `json:"start_time"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CompanyInferenceUsageResponseData(unmarshaler.embed)
+	c.EndTime = unmarshaler.EndTime.Time()
+	c.StartTime = unmarshaler.StartTime.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanyInferenceUsageResponseData) MarshalJSON() ([]byte, error) {
+	type embed CompanyInferenceUsageResponseData
+	var marshaler = struct {
+		embed
+		EndTime   *internal.DateTime `json:"end_time"`
+		StartTime *internal.DateTime `json:"start_time"`
+	}{
+		embed:     embed(*c),
+		EndTime:   internal.NewDateTime(c.EndTime),
+		StartTime: internal.NewDateTime(c.StartTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanyInferenceUsageResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	companyMembershipDetailResponseDataFieldCompany   = big.NewInt(1 << 0)
 	companyMembershipDetailResponseDataFieldCompanyID = big.NewInt(1 << 1)
 	companyMembershipDetailResponseDataFieldCreatedAt = big.NewInt(1 << 2)
@@ -3136,6 +3351,307 @@ func (e *EntityTraitValue) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	inferenceCreditBurnResponseDataFieldCreditID = big.NewInt(1 << 0)
+	inferenceCreditBurnResponseDataFieldQuantity = big.NewInt(1 << 1)
+)
+
+type InferenceCreditBurnResponseData struct {
+	// The credit that was burned
+	CreditID string `json:"credit_id" url:"credit_id"`
+	// Credits burned, net of refunds
+	Quantity float64 `json:"quantity" url:"quantity"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *InferenceCreditBurnResponseData) GetCreditID() string {
+	if i == nil {
+		return ""
+	}
+	return i.CreditID
+}
+
+func (i *InferenceCreditBurnResponseData) GetQuantity() float64 {
+	if i == nil {
+		return 0
+	}
+	return i.Quantity
+}
+
+func (i *InferenceCreditBurnResponseData) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *InferenceCreditBurnResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceCreditBurnResponseData) SetCreditID(creditID string) {
+	i.CreditID = creditID
+	i.require(inferenceCreditBurnResponseDataFieldCreditID)
+}
+
+// SetQuantity sets the Quantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceCreditBurnResponseData) SetQuantity(quantity float64) {
+	i.Quantity = quantity
+	i.require(inferenceCreditBurnResponseDataFieldQuantity)
+}
+
+func (i *InferenceCreditBurnResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler InferenceCreditBurnResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = InferenceCreditBurnResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *InferenceCreditBurnResponseData) MarshalJSON() ([]byte, error) {
+	type embed InferenceCreditBurnResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *InferenceCreditBurnResponseData) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	inferenceUsagePointResponseDataFieldCosts        = big.NewInt(1 << 0)
+	inferenceUsagePointResponseDataFieldCreditBurns  = big.NewInt(1 << 1)
+	inferenceUsagePointResponseDataFieldEventCount   = big.NewInt(1 << 2)
+	inferenceUsagePointResponseDataFieldInputTokens  = big.NewInt(1 << 3)
+	inferenceUsagePointResponseDataFieldOutputTokens = big.NewInt(1 << 4)
+	inferenceUsagePointResponseDataFieldRequests     = big.NewInt(1 << 5)
+	inferenceUsagePointResponseDataFieldTimestamp    = big.NewInt(1 << 6)
+)
+
+type InferenceUsagePointResponseData struct {
+	// Summed cost of the day's priced events, one entry per currency
+	Costs []*InferenceCostAmountResponseData `json:"costs" url:"costs"`
+	// Credits that inference events burned on the day, one entry per credit. A burn counts on the day it was recorded, which for a backdated event is later than the day the event counts on
+	CreditBurns []*InferenceCreditBurnResponseData `json:"credit_burns" url:"credit_burns"`
+	// Number of inference events captured on the day
+	EventCount int64 `json:"event_count" url:"event_count"`
+	// Input tokens summed over the day's events
+	InputTokens int64 `json:"input_tokens" url:"input_tokens"`
+	// Output tokens summed over the day's events
+	OutputTokens int64 `json:"output_tokens" url:"output_tokens"`
+	// Requests summed over the day's events
+	Requests int64 `json:"requests" url:"requests"`
+	// Start of the UTC day
+	Timestamp time.Time `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *InferenceUsagePointResponseData) GetCosts() []*InferenceCostAmountResponseData {
+	if i == nil {
+		return nil
+	}
+	return i.Costs
+}
+
+func (i *InferenceUsagePointResponseData) GetCreditBurns() []*InferenceCreditBurnResponseData {
+	if i == nil {
+		return nil
+	}
+	return i.CreditBurns
+}
+
+func (i *InferenceUsagePointResponseData) GetEventCount() int64 {
+	if i == nil {
+		return 0
+	}
+	return i.EventCount
+}
+
+func (i *InferenceUsagePointResponseData) GetInputTokens() int64 {
+	if i == nil {
+		return 0
+	}
+	return i.InputTokens
+}
+
+func (i *InferenceUsagePointResponseData) GetOutputTokens() int64 {
+	if i == nil {
+		return 0
+	}
+	return i.OutputTokens
+}
+
+func (i *InferenceUsagePointResponseData) GetRequests() int64 {
+	if i == nil {
+		return 0
+	}
+	return i.Requests
+}
+
+func (i *InferenceUsagePointResponseData) GetTimestamp() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Timestamp
+}
+
+func (i *InferenceUsagePointResponseData) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *InferenceUsagePointResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetCosts sets the Costs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetCosts(costs []*InferenceCostAmountResponseData) {
+	i.Costs = costs
+	i.require(inferenceUsagePointResponseDataFieldCosts)
+}
+
+// SetCreditBurns sets the CreditBurns field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetCreditBurns(creditBurns []*InferenceCreditBurnResponseData) {
+	i.CreditBurns = creditBurns
+	i.require(inferenceUsagePointResponseDataFieldCreditBurns)
+}
+
+// SetEventCount sets the EventCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetEventCount(eventCount int64) {
+	i.EventCount = eventCount
+	i.require(inferenceUsagePointResponseDataFieldEventCount)
+}
+
+// SetInputTokens sets the InputTokens field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetInputTokens(inputTokens int64) {
+	i.InputTokens = inputTokens
+	i.require(inferenceUsagePointResponseDataFieldInputTokens)
+}
+
+// SetOutputTokens sets the OutputTokens field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetOutputTokens(outputTokens int64) {
+	i.OutputTokens = outputTokens
+	i.require(inferenceUsagePointResponseDataFieldOutputTokens)
+}
+
+// SetRequests sets the Requests field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetRequests(requests int64) {
+	i.Requests = requests
+	i.require(inferenceUsagePointResponseDataFieldRequests)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InferenceUsagePointResponseData) SetTimestamp(timestamp time.Time) {
+	i.Timestamp = timestamp
+	i.require(inferenceUsagePointResponseDataFieldTimestamp)
+}
+
+func (i *InferenceUsagePointResponseData) UnmarshalJSON(data []byte) error {
+	type embed InferenceUsagePointResponseData
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = InferenceUsagePointResponseData(unmarshaler.embed)
+	i.Timestamp = unmarshaler.Timestamp.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *InferenceUsagePointResponseData) MarshalJSON() ([]byte, error) {
+	type embed InferenceUsagePointResponseData
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp"`
+	}{
+		embed:     embed(*i),
+		Timestamp: internal.NewDateTime(i.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *InferenceUsagePointResponseData) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
 }
 
 var (
@@ -9780,6 +10296,243 @@ func (g *GetCompanyInferenceCostResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetCompanyInferenceCostResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getCompanyInferenceUsageParamsFieldEndTime      = big.NewInt(1 << 0)
+	getCompanyInferenceUsageParamsFieldEventSubtype = big.NewInt(1 << 1)
+	getCompanyInferenceUsageParamsFieldStartTime    = big.NewInt(1 << 2)
+)
+
+// Input parameters
+type GetCompanyInferenceUsageParams struct {
+	// End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+	EndTime *time.Time `json:"end_time,omitempty" url:"end_time,omitempty"`
+	// The inference event label to read, as set on an inference feature's event_subtype. Omit to read every label together
+	EventSubtype *string `json:"event_subtype,omitempty" url:"event_subtype,omitempty"`
+	// Start of the window (inclusive). Pass together with end_time; when both are omitted, the company's current billing period is used
+	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetCompanyInferenceUsageParams) GetEndTime() *time.Time {
+	if g == nil {
+		return nil
+	}
+	return g.EndTime
+}
+
+func (g *GetCompanyInferenceUsageParams) GetEventSubtype() *string {
+	if g == nil {
+		return nil
+	}
+	return g.EventSubtype
+}
+
+func (g *GetCompanyInferenceUsageParams) GetStartTime() *time.Time {
+	if g == nil {
+		return nil
+	}
+	return g.StartTime
+}
+
+func (g *GetCompanyInferenceUsageParams) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetCompanyInferenceUsageParams) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetEndTime sets the EndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageParams) SetEndTime(endTime *time.Time) {
+	g.EndTime = endTime
+	g.require(getCompanyInferenceUsageParamsFieldEndTime)
+}
+
+// SetEventSubtype sets the EventSubtype field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageParams) SetEventSubtype(eventSubtype *string) {
+	g.EventSubtype = eventSubtype
+	g.require(getCompanyInferenceUsageParamsFieldEventSubtype)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageParams) SetStartTime(startTime *time.Time) {
+	g.StartTime = startTime
+	g.require(getCompanyInferenceUsageParamsFieldStartTime)
+}
+
+func (g *GetCompanyInferenceUsageParams) UnmarshalJSON(data []byte) error {
+	type embed GetCompanyInferenceUsageParams
+	var unmarshaler = struct {
+		embed
+		EndTime   *internal.DateTime `json:"end_time,omitempty"`
+		StartTime *internal.DateTime `json:"start_time,omitempty"`
+	}{
+		embed: embed(*g),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*g = GetCompanyInferenceUsageParams(unmarshaler.embed)
+	g.EndTime = unmarshaler.EndTime.TimePtr()
+	g.StartTime = unmarshaler.StartTime.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetCompanyInferenceUsageParams) MarshalJSON() ([]byte, error) {
+	type embed GetCompanyInferenceUsageParams
+	var marshaler = struct {
+		embed
+		EndTime   *internal.DateTime `json:"end_time,omitempty"`
+		StartTime *internal.DateTime `json:"start_time,omitempty"`
+	}{
+		embed:     embed(*g),
+		EndTime:   internal.NewOptionalDateTime(g.EndTime),
+		StartTime: internal.NewOptionalDateTime(g.StartTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetCompanyInferenceUsageParams) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getCompanyInferenceUsageResponseFieldData   = big.NewInt(1 << 0)
+	getCompanyInferenceUsageResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type GetCompanyInferenceUsageResponse struct {
+	Data *CompanyInferenceUsageResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params *GetCompanyInferenceUsageParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetCompanyInferenceUsageResponse) GetData() *CompanyInferenceUsageResponseData {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetCompanyInferenceUsageResponse) GetParams() *GetCompanyInferenceUsageParams {
+	if g == nil {
+		return nil
+	}
+	return g.Params
+}
+
+func (g *GetCompanyInferenceUsageResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetCompanyInferenceUsageResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageResponse) SetData(data *CompanyInferenceUsageResponseData) {
+	g.Data = data
+	g.require(getCompanyInferenceUsageResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCompanyInferenceUsageResponse) SetParams(params *GetCompanyInferenceUsageParams) {
+	g.Params = params
+	g.require(getCompanyInferenceUsageResponseFieldParams)
+}
+
+func (g *GetCompanyInferenceUsageResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetCompanyInferenceUsageResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetCompanyInferenceUsageResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetCompanyInferenceUsageResponse) MarshalJSON() ([]byte, error) {
+	type embed GetCompanyInferenceUsageResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetCompanyInferenceUsageResponse) String() string {
 	if g == nil {
 		return "<nil>"
 	}

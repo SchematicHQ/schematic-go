@@ -55,6 +55,13 @@ func NewClient(options *core.RequestOptions) *Client {
 //	            Quantity: int64(1000000),
 //	        },
 //	    },
+//	    CustomCreditAmounts: []*schematichq.UpdateCustomCreditAmountRequestBody{
+//	        &schematichq.UpdateCustomCreditAmountRequestBody{
+//	            CatalogID: "catalog_id",
+//	            CreditID: "credit_id",
+//	            Quantity: int64(1000000),
+//	        },
+//	    },
 //	    CustomFieldValues: []*schematichq.CheckoutFieldValue{
 //	        &schematichq.CheckoutFieldValue{
 //	            ID: "id",
@@ -134,6 +141,13 @@ func (c *Client) GetCheckoutData(
 //	    CreditBundles: []*schematichq.UpdateCreditBundleRequestBody{
 //	        &schematichq.UpdateCreditBundleRequestBody{
 //	            BundleID: "bundle_id",
+//	            Quantity: int64(1000000),
+//	        },
+//	    },
+//	    CustomCreditAmounts: []*schematichq.UpdateCustomCreditAmountRequestBody{
+//	        &schematichq.UpdateCustomCreditAmountRequestBody{
+//	            CatalogID: "catalog_id",
+//	            CreditID: "credit_id",
 //	            Quantity: int64(1000000),
 //	        },
 //	    },

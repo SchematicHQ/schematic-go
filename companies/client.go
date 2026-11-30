@@ -254,6 +254,47 @@ func (c *Client) GetCompanyInferenceCost(
 
 // Example:
 //
+//	request := &schematichq.GetCompanyInferenceUsageRequest{
+//	    EndTime: schematichq.Time(
+//	        schematichq.MustParseDateTime(
+//	            "2024-01-15T09:30:00Z",
+//	        ),
+//	    ),
+//	    EventSubtype: schematichq.String(
+//	        "event_subtype",
+//	    ),
+//	    StartTime: schematichq.Time(
+//	        schematichq.MustParseDateTime(
+//	            "2024-01-15T09:30:00Z",
+//	        ),
+//	    ),
+//	}
+//	_, err := client.Companies.GetCompanyInferenceUsage(
+//	    context.TODO(),
+//	    "company_id",
+//	    request,
+//	)
+func (c *Client) GetCompanyInferenceUsage(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	request *schematichq.GetCompanyInferenceUsageRequest,
+	opts ...option.RequestOption,
+) (*schematichq.GetCompanyInferenceUsageResponse, error) {
+	response, err := c.WithRawResponse.GetCompanyInferenceUsage(
+		ctx,
+		companyID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.CountCompaniesRequest{
 //	    CancelAtPeriodEnd: schematichq.Bool(
 //	        true,

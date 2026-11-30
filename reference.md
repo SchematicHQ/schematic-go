@@ -1644,6 +1644,318 @@ _, err := client.Billing.CountCustomers(
 </dl>
 </details>
 
+<details><summary><code>client.Billing.ListDiscounts() -> *schematichq.ListDiscountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.ListDiscountsRequest{
+    Archived: schematichq.Bool(
+        true,
+    ),
+    Q: schematichq.String(
+        "q",
+    ),
+    Limit: schematichq.Int64(
+        int64(1000000),
+    ),
+    Offset: schematichq.Int64(
+        int64(1000000),
+    ),
+}
+_, err := client.Billing.ListDiscounts(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**archived:** `*bool` — Only archived discounts, or only those still offered. Leave empty for both.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `*string` — Search by name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.CreateDiscount(request) -> *schematichq.CreateDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.UpsertDiscountRequestBody{
+    AppliesTo: schematichq.DiscountTargetBase,
+    Duration: schematichq.DiscountDurationForever,
+    Kind: schematichq.DiscountKindFixed,
+    Name: "name",
+}
+_, err := client.Billing.CreateDiscount(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `*schematichq.UpsertDiscountRequestBody` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.UpdateDiscount(DiscountID, request) -> *schematichq.UpdateDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.UpsertDiscountRequestBody{
+    AppliesTo: schematichq.DiscountTargetBase,
+    Duration: schematichq.DiscountDurationForever,
+    Kind: schematichq.DiscountKindFixed,
+    Name: "name",
+}
+_, err := client.Billing.UpdateDiscount(
+    context.TODO(),
+    "discount_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discountID:** `string` — discount_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `*schematichq.UpsertDiscountRequestBody` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.ArchiveDiscount(DiscountID) -> *schematichq.ArchiveDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Billing.ArchiveDiscount(
+    context.TODO(),
+    "discount_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discountID:** `string` — discount_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.CountDiscounts() -> *schematichq.CountDiscountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.CountDiscountsRequest{
+    Archived: schematichq.Bool(
+        true,
+    ),
+    Q: schematichq.String(
+        "q",
+    ),
+    Limit: schematichq.Int64(
+        int64(1000000),
+    ),
+    Offset: schematichq.Int64(
+        int64(1000000),
+    ),
+}
+_, err := client.Billing.CountDiscounts(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**archived:** `*bool` — Only archived discounts, or only those still offered. Leave empty for both.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `*string` — Search by name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Billing.ListInvoices() -> *schematichq.ListInvoicesResponse</code></summary>
 <dl>
 <dd>
@@ -4338,6 +4650,121 @@ _, err := client.Billing.GetCompanyNativeSubscription(
 <dd>
 
 **companyID:** `string` — company_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.ApplyCompanyDiscount(CompanyID, request) -> *schematichq.ApplyCompanyDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.ApplyDiscountRequestBody{
+    DiscountID: "discount_id",
+}
+_, err := client.Billing.ApplyCompanyDiscount(
+    context.TODO(),
+    "company_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**discountID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start:** `*schematichq.DiscountStart` — When the discount begins. Defaults to the subscription's next period.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.EndAppliedDiscount(CompanyID, AppliedDiscountID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+err := client.Billing.EndAppliedDiscount(
+    context.TODO(),
+    "company_id",
+    "applied_discount_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**appliedDiscountID:** `string` — applied_discount_id
     
 </dd>
 </dl>
@@ -9191,6 +9618,14 @@ _, err := client.Catalogs.UpdateConfiguration(
 <dl>
 <dd>
 
+**customCreditAmounts:** `[]*schematichq.CatalogCustomCreditAmount` — Credit types buyers may purchase in any amount, one entry per credit type, replacing the request environment's rules. An empty list turns the rule off.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **customPlanCtaText:** `*string` 
     
 </dd>
@@ -9715,6 +10150,13 @@ request := &schematichq.ChangeSubscriptionInternalRequestBody{
             Quantity: int64(1000000),
         },
     },
+    CustomCreditAmounts: []*schematichq.UpdateCustomCreditAmountRequestBody{
+        &schematichq.UpdateCustomCreditAmountRequestBody{
+            CatalogID: "catalog_id",
+            CreditID: "credit_id",
+            Quantity: int64(1000000),
+        },
+    },
     CustomFieldValues: []*schematichq.CheckoutFieldValue{
         &schematichq.CheckoutFieldValue{
             ID: "id",
@@ -9860,6 +10302,13 @@ request := &schematichq.ChangeSubscriptionInternalRequestBody{
     CreditBundles: []*schematichq.UpdateCreditBundleRequestBody{
         &schematichq.UpdateCreditBundleRequestBody{
             BundleID: "bundle_id",
+            Quantity: int64(1000000),
+        },
+    },
+    CustomCreditAmounts: []*schematichq.UpdateCustomCreditAmountRequestBody{
+        &schematichq.UpdateCustomCreditAmountRequestBody{
+            CatalogID: "catalog_id",
+            CreditID: "credit_id",
             Quantity: int64(1000000),
         },
     },
@@ -10912,6 +11361,89 @@ _, err := client.Companies.GetCompanyInferenceCost(
 <dd>
 
 **endTime:** `*time.Time` — End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**startTime:** `*time.Time` — Start of the window (inclusive). Pass together with end_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Companies.GetCompanyInferenceUsage(CompanyID) -> *schematichq.GetCompanyInferenceUsageResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.GetCompanyInferenceUsageRequest{
+    EndTime: schematichq.Time(
+        schematichq.MustParseDateTime(
+            "2024-01-15T09:30:00Z",
+        ),
+    ),
+    EventSubtype: schematichq.String(
+        "event_subtype",
+    ),
+    StartTime: schematichq.Time(
+        schematichq.MustParseDateTime(
+            "2024-01-15T09:30:00Z",
+        ),
+    ),
+}
+_, err := client.Companies.GetCompanyInferenceUsage(
+    context.TODO(),
+    "company_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**endTime:** `*time.Time` — End of the window (exclusive). Pass together with start_time; when both are omitted, the company's current billing period is used
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**eventSubtype:** `*string` — The inference event label to read, as set on an inference feature's event_subtype. Omit to read every label together
     
 </dd>
 </dl>
@@ -23844,6 +24376,33 @@ _, err := client.Integrationsapi.UninstallIntegration(
 </dl>
 </details>
 
+<details><summary><code>client.Integrationsapi.GetZuoraCalloutSigningSecret() -> *schematichq.GetZuoraCalloutSigningSecretResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
+    context.TODO(),
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Integrationsapi.GetZuoraConnectionHealth() -> *schematichq.GetZuoraConnectionHealthResponse</code></summary>
 <dl>
 <dd>
@@ -23858,6 +24417,33 @@ _, err := client.Integrationsapi.UninstallIntegration(
 
 ```go
 _, err := client.Integrationsapi.GetZuoraConnectionHealth(
+    context.TODO(),
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrationsapi.GetZuoraNotifications() -> *schematichq.GetZuoraNotificationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Integrationsapi.GetZuoraNotifications(
     context.TODO(),
 )
 ```

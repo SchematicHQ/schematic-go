@@ -2108,54 +2108,56 @@ var (
 	componentPreviewResponseDataFieldCreditBundles                         = big.NewInt(1 << 8)
 	componentPreviewResponseDataFieldCreditGrants                          = big.NewInt(1 << 9)
 	componentPreviewResponseDataFieldCustomCheckoutFields                  = big.NewInt(1 << 10)
-	componentPreviewResponseDataFieldDefaultPlan                           = big.NewInt(1 << 11)
-	componentPreviewResponseDataFieldDisplaySettings                       = big.NewInt(1 << 12)
-	componentPreviewResponseDataFieldFeatureUsage                          = big.NewInt(1 << 13)
-	componentPreviewResponseDataFieldInvoices                              = big.NewInt(1 << 14)
-	componentPreviewResponseDataFieldPostTrialPlan                         = big.NewInt(1 << 15)
-	componentPreviewResponseDataFieldPreventSelfServiceDowngrade           = big.NewInt(1 << 16)
-	componentPreviewResponseDataFieldPreventSelfServiceDowngradeButtonText = big.NewInt(1 << 17)
-	componentPreviewResponseDataFieldPreventSelfServiceDowngradeURL        = big.NewInt(1 << 18)
-	componentPreviewResponseDataFieldScheduledDowngrade                    = big.NewInt(1 << 19)
-	componentPreviewResponseDataFieldShowAsMonthlyPrices                   = big.NewInt(1 << 20)
-	componentPreviewResponseDataFieldShowCredits                           = big.NewInt(1 << 21)
-	componentPreviewResponseDataFieldShowPeriodToggle                      = big.NewInt(1 << 22)
-	componentPreviewResponseDataFieldShowZeroPriceAsFree                   = big.NewInt(1 << 23)
-	componentPreviewResponseDataFieldStripeEmbed                           = big.NewInt(1 << 24)
-	componentPreviewResponseDataFieldSubscription                          = big.NewInt(1 << 25)
-	componentPreviewResponseDataFieldTrialPaymentMethodRequired            = big.NewInt(1 << 26)
-	componentPreviewResponseDataFieldUpcomingInvoice                       = big.NewInt(1 << 27)
+	componentPreviewResponseDataFieldCustomCreditAmounts                   = big.NewInt(1 << 11)
+	componentPreviewResponseDataFieldDefaultPlan                           = big.NewInt(1 << 12)
+	componentPreviewResponseDataFieldDisplaySettings                       = big.NewInt(1 << 13)
+	componentPreviewResponseDataFieldFeatureUsage                          = big.NewInt(1 << 14)
+	componentPreviewResponseDataFieldInvoices                              = big.NewInt(1 << 15)
+	componentPreviewResponseDataFieldPostTrialPlan                         = big.NewInt(1 << 16)
+	componentPreviewResponseDataFieldPreventSelfServiceDowngrade           = big.NewInt(1 << 17)
+	componentPreviewResponseDataFieldPreventSelfServiceDowngradeButtonText = big.NewInt(1 << 18)
+	componentPreviewResponseDataFieldPreventSelfServiceDowngradeURL        = big.NewInt(1 << 19)
+	componentPreviewResponseDataFieldScheduledDowngrade                    = big.NewInt(1 << 20)
+	componentPreviewResponseDataFieldShowAsMonthlyPrices                   = big.NewInt(1 << 21)
+	componentPreviewResponseDataFieldShowCredits                           = big.NewInt(1 << 22)
+	componentPreviewResponseDataFieldShowPeriodToggle                      = big.NewInt(1 << 23)
+	componentPreviewResponseDataFieldShowZeroPriceAsFree                   = big.NewInt(1 << 24)
+	componentPreviewResponseDataFieldStripeEmbed                           = big.NewInt(1 << 25)
+	componentPreviewResponseDataFieldSubscription                          = big.NewInt(1 << 26)
+	componentPreviewResponseDataFieldTrialPaymentMethodRequired            = big.NewInt(1 << 27)
+	componentPreviewResponseDataFieldUpcomingInvoice                       = big.NewInt(1 << 28)
 )
 
 type ComponentPreviewResponseData struct {
-	ActiveAddOns                          []*CompanyPlanDetailResponseData     `json:"active_add_ons" url:"active_add_ons"`
-	ActivePlans                           []*CompanyPlanDetailResponseData     `json:"active_plans" url:"active_plans"`
-	ActiveUsageBasedEntitlements          []*UsageBasedEntitlementResponseData `json:"active_usage_based_entitlements" url:"active_usage_based_entitlements"`
-	AddOnCompatibilities                  []*CompatiblePlans                   `json:"add_on_compatibilities" url:"add_on_compatibilities"`
-	Capabilities                          *ComponentCapabilities               `json:"capabilities,omitempty" url:"capabilities,omitempty"`
-	CheckoutSettings                      *ComponentCheckoutSettings           `json:"checkout_settings" url:"checkout_settings"`
-	Company                               *CompanyDetailResponseData           `json:"company,omitempty" url:"company,omitempty"`
-	Component                             *ComponentResponseData               `json:"component,omitempty" url:"component,omitempty"`
-	CreditBundles                         []*BillingCreditBundleView           `json:"credit_bundles" url:"credit_bundles"`
-	CreditGrants                          []*CreditCompanyGrantView            `json:"credit_grants" url:"credit_grants"`
-	CustomCheckoutFields                  []*CheckoutFieldWithValue            `json:"custom_checkout_fields" url:"custom_checkout_fields"`
-	DefaultPlan                           *PlanDetailResponseData              `json:"default_plan,omitempty" url:"default_plan,omitempty"`
-	DisplaySettings                       *ComponentDisplaySettings            `json:"display_settings" url:"display_settings"`
-	FeatureUsage                          *FeatureUsageDetailResponseData      `json:"feature_usage,omitempty" url:"feature_usage,omitempty"`
-	Invoices                              []*InvoiceResponseData               `json:"invoices" url:"invoices"`
-	PostTrialPlan                         *PlanDetailResponseData              `json:"post_trial_plan,omitempty" url:"post_trial_plan,omitempty"`
-	PreventSelfServiceDowngrade           bool                                 `json:"prevent_self_service_downgrade" url:"prevent_self_service_downgrade"`
-	PreventSelfServiceDowngradeButtonText *string                              `json:"prevent_self_service_downgrade_button_text,omitempty" url:"prevent_self_service_downgrade_button_text,omitempty"`
-	PreventSelfServiceDowngradeURL        *string                              `json:"prevent_self_service_downgrade_url,omitempty" url:"prevent_self_service_downgrade_url,omitempty"`
-	ScheduledDowngrade                    *ScheduledDowngradeResponseData      `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
-	ShowAsMonthlyPrices                   bool                                 `json:"show_as_monthly_prices" url:"show_as_monthly_prices"`
-	ShowCredits                           bool                                 `json:"show_credits" url:"show_credits"`
-	ShowPeriodToggle                      bool                                 `json:"show_period_toggle" url:"show_period_toggle"`
-	ShowZeroPriceAsFree                   bool                                 `json:"show_zero_price_as_free" url:"show_zero_price_as_free"`
-	StripeEmbed                           *StripeEmbedInfo                     `json:"stripe_embed,omitempty" url:"stripe_embed,omitempty"`
-	Subscription                          *CompanySubscriptionResponseData     `json:"subscription,omitempty" url:"subscription,omitempty"`
-	TrialPaymentMethodRequired            *bool                                `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
-	UpcomingInvoice                       *UpcomingInvoiceResponseData         `json:"upcoming_invoice,omitempty" url:"upcoming_invoice,omitempty"`
+	ActiveAddOns                          []*CompanyPlanDetailResponseData         `json:"active_add_ons" url:"active_add_ons"`
+	ActivePlans                           []*CompanyPlanDetailResponseData         `json:"active_plans" url:"active_plans"`
+	ActiveUsageBasedEntitlements          []*UsageBasedEntitlementResponseData     `json:"active_usage_based_entitlements" url:"active_usage_based_entitlements"`
+	AddOnCompatibilities                  []*CompatiblePlans                       `json:"add_on_compatibilities" url:"add_on_compatibilities"`
+	Capabilities                          *ComponentCapabilities                   `json:"capabilities,omitempty" url:"capabilities,omitempty"`
+	CheckoutSettings                      *ComponentCheckoutSettings               `json:"checkout_settings" url:"checkout_settings"`
+	Company                               *CompanyDetailResponseData               `json:"company,omitempty" url:"company,omitempty"`
+	Component                             *ComponentResponseData                   `json:"component,omitempty" url:"component,omitempty"`
+	CreditBundles                         []*BillingCreditBundleView               `json:"credit_bundles" url:"credit_bundles"`
+	CreditGrants                          []*CreditCompanyGrantView                `json:"credit_grants" url:"credit_grants"`
+	CustomCheckoutFields                  []*CheckoutFieldWithValue                `json:"custom_checkout_fields" url:"custom_checkout_fields"`
+	CustomCreditAmounts                   []*CatalogCustomCreditAmountResponseData `json:"custom_credit_amounts" url:"custom_credit_amounts"`
+	DefaultPlan                           *PlanDetailResponseData                  `json:"default_plan,omitempty" url:"default_plan,omitempty"`
+	DisplaySettings                       *ComponentDisplaySettings                `json:"display_settings" url:"display_settings"`
+	FeatureUsage                          *FeatureUsageDetailResponseData          `json:"feature_usage,omitempty" url:"feature_usage,omitempty"`
+	Invoices                              []*InvoiceResponseData                   `json:"invoices" url:"invoices"`
+	PostTrialPlan                         *PlanDetailResponseData                  `json:"post_trial_plan,omitempty" url:"post_trial_plan,omitempty"`
+	PreventSelfServiceDowngrade           bool                                     `json:"prevent_self_service_downgrade" url:"prevent_self_service_downgrade"`
+	PreventSelfServiceDowngradeButtonText *string                                  `json:"prevent_self_service_downgrade_button_text,omitempty" url:"prevent_self_service_downgrade_button_text,omitempty"`
+	PreventSelfServiceDowngradeURL        *string                                  `json:"prevent_self_service_downgrade_url,omitempty" url:"prevent_self_service_downgrade_url,omitempty"`
+	ScheduledDowngrade                    *ScheduledDowngradeResponseData          `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
+	ShowAsMonthlyPrices                   bool                                     `json:"show_as_monthly_prices" url:"show_as_monthly_prices"`
+	ShowCredits                           bool                                     `json:"show_credits" url:"show_credits"`
+	ShowPeriodToggle                      bool                                     `json:"show_period_toggle" url:"show_period_toggle"`
+	ShowZeroPriceAsFree                   bool                                     `json:"show_zero_price_as_free" url:"show_zero_price_as_free"`
+	StripeEmbed                           *StripeEmbedInfo                         `json:"stripe_embed,omitempty" url:"stripe_embed,omitempty"`
+	Subscription                          *CompanySubscriptionResponseData         `json:"subscription,omitempty" url:"subscription,omitempty"`
+	TrialPaymentMethodRequired            *bool                                    `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
+	UpcomingInvoice                       *UpcomingInvoiceResponseData             `json:"upcoming_invoice,omitempty" url:"upcoming_invoice,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2239,6 +2241,13 @@ func (c *ComponentPreviewResponseData) GetCustomCheckoutFields() []*CheckoutFiel
 		return nil
 	}
 	return c.CustomCheckoutFields
+}
+
+func (c *ComponentPreviewResponseData) GetCustomCreditAmounts() []*CatalogCustomCreditAmountResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.CustomCreditAmounts
 }
 
 func (c *ComponentPreviewResponseData) GetDefaultPlan() *PlanDetailResponseData {
@@ -2451,6 +2460,13 @@ func (c *ComponentPreviewResponseData) SetCreditGrants(creditGrants []*CreditCom
 func (c *ComponentPreviewResponseData) SetCustomCheckoutFields(customCheckoutFields []*CheckoutFieldWithValue) {
 	c.CustomCheckoutFields = customCheckoutFields
 	c.require(componentPreviewResponseDataFieldCustomCheckoutFields)
+}
+
+// SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ComponentPreviewResponseData) SetCustomCreditAmounts(customCreditAmounts []*CatalogCustomCreditAmountResponseData) {
+	c.CustomCreditAmounts = customCreditAmounts
+	c.require(componentPreviewResponseDataFieldCustomCreditAmounts)
 }
 
 // SetDefaultPlan sets the DefaultPlan field and marks it as non-optional;

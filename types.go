@@ -3041,34 +3041,37 @@ var (
 	billingInvoiceWebhookFieldCompanyID       = big.NewInt(1 << 3)
 	billingInvoiceWebhookFieldContractID      = big.NewInt(1 << 4)
 	billingInvoiceWebhookFieldCurrency        = big.NewInt(1 << 5)
-	billingInvoiceWebhookFieldDueDate         = big.NewInt(1 << 6)
-	billingInvoiceWebhookFieldID              = big.NewInt(1 << 7)
-	billingInvoiceWebhookFieldNumber          = big.NewInt(1 << 8)
-	billingInvoiceWebhookFieldPeriodEnd       = big.NewInt(1 << 9)
-	billingInvoiceWebhookFieldPeriodStart     = big.NewInt(1 << 10)
-	billingInvoiceWebhookFieldStatus          = big.NewInt(1 << 11)
-	billingInvoiceWebhookFieldSubtotal        = big.NewInt(1 << 12)
-	billingInvoiceWebhookFieldTax             = big.NewInt(1 << 13)
-	billingInvoiceWebhookFieldTotal           = big.NewInt(1 << 14)
-	billingInvoiceWebhookFieldURL             = big.NewInt(1 << 15)
+	billingInvoiceWebhookFieldDiscount        = big.NewInt(1 << 6)
+	billingInvoiceWebhookFieldDueDate         = big.NewInt(1 << 7)
+	billingInvoiceWebhookFieldID              = big.NewInt(1 << 8)
+	billingInvoiceWebhookFieldNumber          = big.NewInt(1 << 9)
+	billingInvoiceWebhookFieldPeriodEnd       = big.NewInt(1 << 10)
+	billingInvoiceWebhookFieldPeriodStart     = big.NewInt(1 << 11)
+	billingInvoiceWebhookFieldStatus          = big.NewInt(1 << 12)
+	billingInvoiceWebhookFieldSubtotal        = big.NewInt(1 << 13)
+	billingInvoiceWebhookFieldTax             = big.NewInt(1 << 14)
+	billingInvoiceWebhookFieldTotal           = big.NewInt(1 << 15)
+	billingInvoiceWebhookFieldURL             = big.NewInt(1 << 16)
 )
 
 type BillingInvoiceWebhook struct {
-	AmountDue       int64          `json:"amount_due" url:"amount_due"`
-	AmountPaid      int64          `json:"amount_paid" url:"amount_paid"`
-	AmountRemaining int64          `json:"amount_remaining" url:"amount_remaining"`
-	CompanyID       string         `json:"company_id" url:"company_id"`
-	ContractID      *string        `json:"contract_id,omitempty" url:"contract_id,omitempty"`
-	Currency        Currency       `json:"currency" url:"currency"`
-	DueDate         *time.Time     `json:"due_date,omitempty" url:"due_date,omitempty"`
-	ID              string         `json:"id" url:"id"`
-	Number          *string        `json:"number,omitempty" url:"number,omitempty"`
-	PeriodEnd       *time.Time     `json:"period_end,omitempty" url:"period_end,omitempty"`
-	PeriodStart     *time.Time     `json:"period_start,omitempty" url:"period_start,omitempty"`
-	Status          *InvoiceStatus `json:"status,omitempty" url:"status,omitempty"`
-	Subtotal        int64          `json:"subtotal" url:"subtotal"`
-	Tax             int64          `json:"tax" url:"tax"`
-	Total           int64          `json:"total" url:"total"`
+	AmountDue       int64    `json:"amount_due" url:"amount_due"`
+	AmountPaid      int64    `json:"amount_paid" url:"amount_paid"`
+	AmountRemaining int64    `json:"amount_remaining" url:"amount_remaining"`
+	CompanyID       string   `json:"company_id" url:"company_id"`
+	ContractID      *string  `json:"contract_id,omitempty" url:"contract_id,omitempty"`
+	Currency        Currency `json:"currency" url:"currency"`
+	// What discounts took off the subtotal, before tax.
+	Discount    int64          `json:"discount" url:"discount"`
+	DueDate     *time.Time     `json:"due_date,omitempty" url:"due_date,omitempty"`
+	ID          string         `json:"id" url:"id"`
+	Number      *string        `json:"number,omitempty" url:"number,omitempty"`
+	PeriodEnd   *time.Time     `json:"period_end,omitempty" url:"period_end,omitempty"`
+	PeriodStart *time.Time     `json:"period_start,omitempty" url:"period_start,omitempty"`
+	Status      *InvoiceStatus `json:"status,omitempty" url:"status,omitempty"`
+	Subtotal    int64          `json:"subtotal" url:"subtotal"`
+	Tax         int64          `json:"tax" url:"tax"`
+	Total       int64          `json:"total" url:"total"`
 	// The invoice's hosted page. Null until the invoice has one.
 	URL *string `json:"url,omitempty" url:"url,omitempty"`
 
@@ -3119,6 +3122,13 @@ func (b *BillingInvoiceWebhook) GetCurrency() Currency {
 		return ""
 	}
 	return b.Currency
+}
+
+func (b *BillingInvoiceWebhook) GetDiscount() int64 {
+	if b == nil {
+		return 0
+	}
+	return b.Discount
 }
 
 func (b *BillingInvoiceWebhook) GetDueDate() *time.Time {
@@ -3247,6 +3257,13 @@ func (b *BillingInvoiceWebhook) SetContractID(contractID *string) {
 func (b *BillingInvoiceWebhook) SetCurrency(currency Currency) {
 	b.Currency = currency
 	b.require(billingInvoiceWebhookFieldCurrency)
+}
+
+// SetDiscount sets the Discount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingInvoiceWebhook) SetDiscount(discount int64) {
+	b.Discount = discount
+	b.require(billingInvoiceWebhookFieldDiscount)
 }
 
 // SetDueDate sets the DueDate field and marks it as non-optional;
@@ -7203,6 +7220,7 @@ const (
 	BillingProviderTypeOrb       BillingProviderType = "orb"
 	BillingProviderTypeSchematic BillingProviderType = "schematic"
 	BillingProviderTypeStripe    BillingProviderType = "stripe"
+	BillingProviderTypeZuora     BillingProviderType = "zuora"
 )
 
 func NewBillingProviderTypeFromString(s string) (BillingProviderType, error) {
@@ -7215,6 +7233,8 @@ func NewBillingProviderTypeFromString(s string) (BillingProviderType, error) {
 		return BillingProviderTypeSchematic, nil
 	case "stripe":
 		return BillingProviderTypeStripe, nil
+	case "zuora":
+		return BillingProviderTypeZuora, nil
 	}
 	var t BillingProviderType
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -8829,6 +8849,405 @@ func (c *CaptureRawEventBatch) String() string {
 }
 
 var (
+	catalogBundleCurrencyPriceResponseDataFieldCurrency  = big.NewInt(1 << 0)
+	catalogBundleCurrencyPriceResponseDataFieldPrice     = big.NewInt(1 << 1)
+	catalogBundleCurrencyPriceResponseDataFieldUnitPrice = big.NewInt(1 << 2)
+)
+
+type CatalogBundleCurrencyPriceResponseData struct {
+	Currency  Currency                  `json:"currency" url:"currency"`
+	Price     *CatalogPriceResponseData `json:"price,omitempty" url:"price,omitempty"`
+	UnitPrice *CatalogPriceResponseData `json:"unit_price,omitempty" url:"unit_price,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) GetCurrency() Currency {
+	if c == nil {
+		return ""
+	}
+	return c.Currency
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) GetPrice() *CatalogPriceResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Price
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) GetUnitPrice() *CatalogPriceResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.UnitPrice
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogBundleCurrencyPriceResponseData) SetCurrency(currency Currency) {
+	c.Currency = currency
+	c.require(catalogBundleCurrencyPriceResponseDataFieldCurrency)
+}
+
+// SetPrice sets the Price field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogBundleCurrencyPriceResponseData) SetPrice(price *CatalogPriceResponseData) {
+	c.Price = price
+	c.require(catalogBundleCurrencyPriceResponseDataFieldPrice)
+}
+
+// SetUnitPrice sets the UnitPrice field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogBundleCurrencyPriceResponseData) SetUnitPrice(unitPrice *CatalogPriceResponseData) {
+	c.UnitPrice = unitPrice
+	c.require(catalogBundleCurrencyPriceResponseDataFieldUnitPrice)
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CatalogBundleCurrencyPriceResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CatalogBundleCurrencyPriceResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) MarshalJSON() ([]byte, error) {
+	type embed CatalogBundleCurrencyPriceResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CatalogBundleCurrencyPriceResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	catalogCustomCreditAmountResponseDataFieldCatalogID          = big.NewInt(1 << 0)
+	catalogCustomCreditAmountResponseDataFieldCreditIcon         = big.NewInt(1 << 1)
+	catalogCustomCreditAmountResponseDataFieldCreditID           = big.NewInt(1 << 2)
+	catalogCustomCreditAmountResponseDataFieldCreditName         = big.NewInt(1 << 3)
+	catalogCustomCreditAmountResponseDataFieldCreditPluralName   = big.NewInt(1 << 4)
+	catalogCustomCreditAmountResponseDataFieldCreditSingularName = big.NewInt(1 << 5)
+	catalogCustomCreditAmountResponseDataFieldCurrencyPrices     = big.NewInt(1 << 6)
+	catalogCustomCreditAmountResponseDataFieldExpiryType         = big.NewInt(1 << 7)
+	catalogCustomCreditAmountResponseDataFieldExpiryUnit         = big.NewInt(1 << 8)
+	catalogCustomCreditAmountResponseDataFieldExpiryUnitCount    = big.NewInt(1 << 9)
+	catalogCustomCreditAmountResponseDataFieldMaxQuantity        = big.NewInt(1 << 10)
+	catalogCustomCreditAmountResponseDataFieldMinQuantity        = big.NewInt(1 << 11)
+	catalogCustomCreditAmountResponseDataFieldUnitPrice          = big.NewInt(1 << 12)
+)
+
+type CatalogCustomCreditAmountResponseData struct {
+	CatalogID          string                                    `json:"catalog_id" url:"catalog_id"`
+	CreditIcon         *string                                   `json:"credit_icon,omitempty" url:"credit_icon,omitempty"`
+	CreditID           string                                    `json:"credit_id" url:"credit_id"`
+	CreditName         string                                    `json:"credit_name" url:"credit_name"`
+	CreditPluralName   *string                                   `json:"credit_plural_name,omitempty" url:"credit_plural_name,omitempty"`
+	CreditSingularName *string                                   `json:"credit_singular_name,omitempty" url:"credit_singular_name,omitempty"`
+	CurrencyPrices     []*CatalogBundleCurrencyPriceResponseData `json:"currency_prices" url:"currency_prices"`
+	ExpiryType         BillingCreditExpiryType                   `json:"expiry_type" url:"expiry_type"`
+	ExpiryUnit         *BillingCreditExpiryUnit                  `json:"expiry_unit,omitempty" url:"expiry_unit,omitempty"`
+	ExpiryUnitCount    *int64                                    `json:"expiry_unit_count,omitempty" url:"expiry_unit_count,omitempty"`
+	// The most credits a buyer may purchase at once.
+	MaxQuantity int64 `json:"max_quantity" url:"max_quantity"`
+	// The fewest credits a buyer may purchase at once.
+	MinQuantity int64 `json:"min_quantity" url:"min_quantity"`
+	// The price of one credit in the credit's primary currency. A price the catalog sets replaces the credit's own price. currency_prices carries every currency.
+	UnitPrice *CatalogPriceResponseData `json:"unit_price,omitempty" url:"unit_price,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCatalogID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CatalogID
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCreditIcon() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CreditIcon
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCreditID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CreditID
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCreditName() string {
+	if c == nil {
+		return ""
+	}
+	return c.CreditName
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCreditPluralName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CreditPluralName
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCreditSingularName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CreditSingularName
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetCurrencyPrices() []*CatalogBundleCurrencyPriceResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.CurrencyPrices
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetExpiryType() BillingCreditExpiryType {
+	if c == nil {
+		return ""
+	}
+	return c.ExpiryType
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetExpiryUnit() *BillingCreditExpiryUnit {
+	if c == nil {
+		return nil
+	}
+	return c.ExpiryUnit
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetExpiryUnitCount() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.ExpiryUnitCount
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetMaxQuantity() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.MaxQuantity
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetMinQuantity() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.MinQuantity
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetUnitPrice() *CatalogPriceResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.UnitPrice
+}
+
+func (c *CatalogCustomCreditAmountResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CatalogCustomCreditAmountResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCatalogID sets the CatalogID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCatalogID(catalogID string) {
+	c.CatalogID = catalogID
+	c.require(catalogCustomCreditAmountResponseDataFieldCatalogID)
+}
+
+// SetCreditIcon sets the CreditIcon field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCreditIcon(creditIcon *string) {
+	c.CreditIcon = creditIcon
+	c.require(catalogCustomCreditAmountResponseDataFieldCreditIcon)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCreditID(creditID string) {
+	c.CreditID = creditID
+	c.require(catalogCustomCreditAmountResponseDataFieldCreditID)
+}
+
+// SetCreditName sets the CreditName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCreditName(creditName string) {
+	c.CreditName = creditName
+	c.require(catalogCustomCreditAmountResponseDataFieldCreditName)
+}
+
+// SetCreditPluralName sets the CreditPluralName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCreditPluralName(creditPluralName *string) {
+	c.CreditPluralName = creditPluralName
+	c.require(catalogCustomCreditAmountResponseDataFieldCreditPluralName)
+}
+
+// SetCreditSingularName sets the CreditSingularName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCreditSingularName(creditSingularName *string) {
+	c.CreditSingularName = creditSingularName
+	c.require(catalogCustomCreditAmountResponseDataFieldCreditSingularName)
+}
+
+// SetCurrencyPrices sets the CurrencyPrices field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetCurrencyPrices(currencyPrices []*CatalogBundleCurrencyPriceResponseData) {
+	c.CurrencyPrices = currencyPrices
+	c.require(catalogCustomCreditAmountResponseDataFieldCurrencyPrices)
+}
+
+// SetExpiryType sets the ExpiryType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetExpiryType(expiryType BillingCreditExpiryType) {
+	c.ExpiryType = expiryType
+	c.require(catalogCustomCreditAmountResponseDataFieldExpiryType)
+}
+
+// SetExpiryUnit sets the ExpiryUnit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetExpiryUnit(expiryUnit *BillingCreditExpiryUnit) {
+	c.ExpiryUnit = expiryUnit
+	c.require(catalogCustomCreditAmountResponseDataFieldExpiryUnit)
+}
+
+// SetExpiryUnitCount sets the ExpiryUnitCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetExpiryUnitCount(expiryUnitCount *int64) {
+	c.ExpiryUnitCount = expiryUnitCount
+	c.require(catalogCustomCreditAmountResponseDataFieldExpiryUnitCount)
+}
+
+// SetMaxQuantity sets the MaxQuantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetMaxQuantity(maxQuantity int64) {
+	c.MaxQuantity = maxQuantity
+	c.require(catalogCustomCreditAmountResponseDataFieldMaxQuantity)
+}
+
+// SetMinQuantity sets the MinQuantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetMinQuantity(minQuantity int64) {
+	c.MinQuantity = minQuantity
+	c.require(catalogCustomCreditAmountResponseDataFieldMinQuantity)
+}
+
+// SetUnitPrice sets the UnitPrice field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogCustomCreditAmountResponseData) SetUnitPrice(unitPrice *CatalogPriceResponseData) {
+	c.UnitPrice = unitPrice
+	c.require(catalogCustomCreditAmountResponseDataFieldUnitPrice)
+}
+
+func (c *CatalogCustomCreditAmountResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CatalogCustomCreditAmountResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CatalogCustomCreditAmountResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CatalogCustomCreditAmountResponseData) MarshalJSON() ([]byte, error) {
+	type embed CatalogCustomCreditAmountResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CatalogCustomCreditAmountResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	catalogDetailResponseDataFieldCapabilities    = big.NewInt(1 << 0)
 	catalogDetailResponseDataFieldCustomPlanCta   = big.NewInt(1 << 1)
 	catalogDetailResponseDataFieldDefaultCurrency = big.NewInt(1 << 2)
@@ -9534,20 +9953,421 @@ func (c *CatalogEntitlementResponseData) String() string {
 }
 
 var (
-	changeSubscriptionRequestBodyFieldAddOnIDs           = big.NewInt(1 << 0)
-	changeSubscriptionRequestBodyFieldAutoTopupOverrides = big.NewInt(1 << 1)
-	changeSubscriptionRequestBodyFieldBillingEntityID    = big.NewInt(1 << 2)
-	changeSubscriptionRequestBodyFieldCouponExternalID   = big.NewInt(1 << 3)
-	changeSubscriptionRequestBodyFieldCreditBundles      = big.NewInt(1 << 4)
-	changeSubscriptionRequestBodyFieldCurrency           = big.NewInt(1 << 5)
-	changeSubscriptionRequestBodyFieldCustomFieldValues  = big.NewInt(1 << 6)
-	changeSubscriptionRequestBodyFieldNewPlanID          = big.NewInt(1 << 7)
-	changeSubscriptionRequestBodyFieldNewPriceID         = big.NewInt(1 << 8)
-	changeSubscriptionRequestBodyFieldOptInAccepted      = big.NewInt(1 << 9)
-	changeSubscriptionRequestBodyFieldPayInAdvance       = big.NewInt(1 << 10)
-	changeSubscriptionRequestBodyFieldPaymentMethodID    = big.NewInt(1 << 11)
-	changeSubscriptionRequestBodyFieldPromoCode          = big.NewInt(1 << 12)
-	changeSubscriptionRequestBodyFieldSkipTrial          = big.NewInt(1 << 13)
+	catalogPriceResponseDataFieldCurrency                = big.NewInt(1 << 0)
+	catalogPriceResponseDataFieldID                      = big.NewInt(1 << 1)
+	catalogPriceResponseDataFieldInterval                = big.NewInt(1 << 2)
+	catalogPriceResponseDataFieldIntervalCount           = big.NewInt(1 << 3)
+	catalogPriceResponseDataFieldOverageUnitPriceDecimal = big.NewInt(1 << 4)
+	catalogPriceResponseDataFieldPackageSize             = big.NewInt(1 << 5)
+	catalogPriceResponseDataFieldPrice                   = big.NewInt(1 << 6)
+	catalogPriceResponseDataFieldPriceDecimal            = big.NewInt(1 << 7)
+	catalogPriceResponseDataFieldPriceTiers              = big.NewInt(1 << 8)
+	catalogPriceResponseDataFieldScheme                  = big.NewInt(1 << 9)
+	catalogPriceResponseDataFieldTiersMode               = big.NewInt(1 << 10)
+)
+
+type CatalogPriceResponseData struct {
+	Currency      Currency                    `json:"currency" url:"currency"`
+	ID            string                      `json:"id" url:"id"`
+	Interval      BillingProductPriceInterval `json:"interval" url:"interval"`
+	IntervalCount int64                       `json:"interval_count" url:"interval_count"`
+	// Per-unit price of the final tier, precomputed for overage display.
+	OverageUnitPriceDecimal *string `json:"overage_unit_price_decimal,omitempty" url:"overage_unit_price_decimal,omitempty"`
+	// Units covered per priced package; a price of $10 with package_size 1000 charges $10 per 1000 units.
+	PackageSize  int64                           `json:"package_size" url:"package_size"`
+	Price        int64                           `json:"price" url:"price"`
+	PriceDecimal *string                         `json:"price_decimal,omitempty" url:"price_decimal,omitempty"`
+	PriceTiers   []*CatalogPriceTierResponseData `json:"price_tiers" url:"price_tiers"`
+	Scheme       BillingPriceScheme              `json:"scheme" url:"scheme"`
+	TiersMode    *BillingTiersMode               `json:"tiers_mode,omitempty" url:"tiers_mode,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CatalogPriceResponseData) GetCurrency() Currency {
+	if c == nil {
+		return ""
+	}
+	return c.Currency
+}
+
+func (c *CatalogPriceResponseData) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CatalogPriceResponseData) GetInterval() BillingProductPriceInterval {
+	if c == nil {
+		return ""
+	}
+	return c.Interval
+}
+
+func (c *CatalogPriceResponseData) GetIntervalCount() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.IntervalCount
+}
+
+func (c *CatalogPriceResponseData) GetOverageUnitPriceDecimal() *string {
+	if c == nil {
+		return nil
+	}
+	return c.OverageUnitPriceDecimal
+}
+
+func (c *CatalogPriceResponseData) GetPackageSize() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.PackageSize
+}
+
+func (c *CatalogPriceResponseData) GetPrice() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.Price
+}
+
+func (c *CatalogPriceResponseData) GetPriceDecimal() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PriceDecimal
+}
+
+func (c *CatalogPriceResponseData) GetPriceTiers() []*CatalogPriceTierResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.PriceTiers
+}
+
+func (c *CatalogPriceResponseData) GetScheme() BillingPriceScheme {
+	if c == nil {
+		return ""
+	}
+	return c.Scheme
+}
+
+func (c *CatalogPriceResponseData) GetTiersMode() *BillingTiersMode {
+	if c == nil {
+		return nil
+	}
+	return c.TiersMode
+}
+
+func (c *CatalogPriceResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CatalogPriceResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetCurrency(currency Currency) {
+	c.Currency = currency
+	c.require(catalogPriceResponseDataFieldCurrency)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetID(id string) {
+	c.ID = id
+	c.require(catalogPriceResponseDataFieldID)
+}
+
+// SetInterval sets the Interval field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetInterval(interval BillingProductPriceInterval) {
+	c.Interval = interval
+	c.require(catalogPriceResponseDataFieldInterval)
+}
+
+// SetIntervalCount sets the IntervalCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetIntervalCount(intervalCount int64) {
+	c.IntervalCount = intervalCount
+	c.require(catalogPriceResponseDataFieldIntervalCount)
+}
+
+// SetOverageUnitPriceDecimal sets the OverageUnitPriceDecimal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetOverageUnitPriceDecimal(overageUnitPriceDecimal *string) {
+	c.OverageUnitPriceDecimal = overageUnitPriceDecimal
+	c.require(catalogPriceResponseDataFieldOverageUnitPriceDecimal)
+}
+
+// SetPackageSize sets the PackageSize field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetPackageSize(packageSize int64) {
+	c.PackageSize = packageSize
+	c.require(catalogPriceResponseDataFieldPackageSize)
+}
+
+// SetPrice sets the Price field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetPrice(price int64) {
+	c.Price = price
+	c.require(catalogPriceResponseDataFieldPrice)
+}
+
+// SetPriceDecimal sets the PriceDecimal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetPriceDecimal(priceDecimal *string) {
+	c.PriceDecimal = priceDecimal
+	c.require(catalogPriceResponseDataFieldPriceDecimal)
+}
+
+// SetPriceTiers sets the PriceTiers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetPriceTiers(priceTiers []*CatalogPriceTierResponseData) {
+	c.PriceTiers = priceTiers
+	c.require(catalogPriceResponseDataFieldPriceTiers)
+}
+
+// SetScheme sets the Scheme field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetScheme(scheme BillingPriceScheme) {
+	c.Scheme = scheme
+	c.require(catalogPriceResponseDataFieldScheme)
+}
+
+// SetTiersMode sets the TiersMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceResponseData) SetTiersMode(tiersMode *BillingTiersMode) {
+	c.TiersMode = tiersMode
+	c.require(catalogPriceResponseDataFieldTiersMode)
+}
+
+func (c *CatalogPriceResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CatalogPriceResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CatalogPriceResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CatalogPriceResponseData) MarshalJSON() ([]byte, error) {
+	type embed CatalogPriceResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CatalogPriceResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	catalogPriceTierResponseDataFieldFlatPrice           = big.NewInt(1 << 0)
+	catalogPriceTierResponseDataFieldFrom                = big.NewInt(1 << 1)
+	catalogPriceTierResponseDataFieldPerUnitPrice        = big.NewInt(1 << 2)
+	catalogPriceTierResponseDataFieldPerUnitPriceDecimal = big.NewInt(1 << 3)
+	catalogPriceTierResponseDataFieldTo                  = big.NewInt(1 << 4)
+)
+
+type CatalogPriceTierResponseData struct {
+	FlatPrice *int64 `json:"flat_price,omitempty" url:"flat_price,omitempty"`
+	// Lower bound of the tier (inclusive).
+	From                int64   `json:"from" url:"from"`
+	PerUnitPrice        *int64  `json:"per_unit_price,omitempty" url:"per_unit_price,omitempty"`
+	PerUnitPriceDecimal *string `json:"per_unit_price_decimal,omitempty" url:"per_unit_price_decimal,omitempty"`
+	// Upper bound of the tier (inclusive); null means unbounded.
+	To *int64 `json:"to,omitempty" url:"to,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CatalogPriceTierResponseData) GetFlatPrice() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.FlatPrice
+}
+
+func (c *CatalogPriceTierResponseData) GetFrom() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.From
+}
+
+func (c *CatalogPriceTierResponseData) GetPerUnitPrice() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.PerUnitPrice
+}
+
+func (c *CatalogPriceTierResponseData) GetPerUnitPriceDecimal() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PerUnitPriceDecimal
+}
+
+func (c *CatalogPriceTierResponseData) GetTo() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.To
+}
+
+func (c *CatalogPriceTierResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CatalogPriceTierResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetFlatPrice sets the FlatPrice field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceTierResponseData) SetFlatPrice(flatPrice *int64) {
+	c.FlatPrice = flatPrice
+	c.require(catalogPriceTierResponseDataFieldFlatPrice)
+}
+
+// SetFrom sets the From field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceTierResponseData) SetFrom(from int64) {
+	c.From = from
+	c.require(catalogPriceTierResponseDataFieldFrom)
+}
+
+// SetPerUnitPrice sets the PerUnitPrice field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceTierResponseData) SetPerUnitPrice(perUnitPrice *int64) {
+	c.PerUnitPrice = perUnitPrice
+	c.require(catalogPriceTierResponseDataFieldPerUnitPrice)
+}
+
+// SetPerUnitPriceDecimal sets the PerUnitPriceDecimal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceTierResponseData) SetPerUnitPriceDecimal(perUnitPriceDecimal *string) {
+	c.PerUnitPriceDecimal = perUnitPriceDecimal
+	c.require(catalogPriceTierResponseDataFieldPerUnitPriceDecimal)
+}
+
+// SetTo sets the To field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogPriceTierResponseData) SetTo(to *int64) {
+	c.To = to
+	c.require(catalogPriceTierResponseDataFieldTo)
+}
+
+func (c *CatalogPriceTierResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CatalogPriceTierResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CatalogPriceTierResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CatalogPriceTierResponseData) MarshalJSON() ([]byte, error) {
+	type embed CatalogPriceTierResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CatalogPriceTierResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeSubscriptionRequestBodyFieldAddOnIDs            = big.NewInt(1 << 0)
+	changeSubscriptionRequestBodyFieldAutoTopupOverrides  = big.NewInt(1 << 1)
+	changeSubscriptionRequestBodyFieldBillingEntityID     = big.NewInt(1 << 2)
+	changeSubscriptionRequestBodyFieldCouponExternalID    = big.NewInt(1 << 3)
+	changeSubscriptionRequestBodyFieldCreditBundles       = big.NewInt(1 << 4)
+	changeSubscriptionRequestBodyFieldCurrency            = big.NewInt(1 << 5)
+	changeSubscriptionRequestBodyFieldCustomCreditAmounts = big.NewInt(1 << 6)
+	changeSubscriptionRequestBodyFieldCustomFieldValues   = big.NewInt(1 << 7)
+	changeSubscriptionRequestBodyFieldNewPlanID           = big.NewInt(1 << 8)
+	changeSubscriptionRequestBodyFieldNewPriceID          = big.NewInt(1 << 9)
+	changeSubscriptionRequestBodyFieldOptInAccepted       = big.NewInt(1 << 10)
+	changeSubscriptionRequestBodyFieldPayInAdvance        = big.NewInt(1 << 11)
+	changeSubscriptionRequestBodyFieldPaymentMethodID     = big.NewInt(1 << 12)
+	changeSubscriptionRequestBodyFieldPromoCode           = big.NewInt(1 << 13)
+	changeSubscriptionRequestBodyFieldSkipTrial           = big.NewInt(1 << 14)
 )
 
 type ChangeSubscriptionRequestBody struct {
@@ -9557,15 +10377,17 @@ type ChangeSubscriptionRequestBody struct {
 	CouponExternalID   *string                               `json:"coupon_external_id,omitempty" url:"coupon_external_id,omitempty"`
 	CreditBundles      []*UpdateCreditBundleRequestBody      `json:"credit_bundles" url:"credit_bundles"`
 	// ISO 4217 currency this cart is being built in. Prices are still selected by id; this records the intent, and a cart that prices in another currency is reported as a problem.
-	Currency          *Currency                        `json:"currency,omitempty" url:"currency,omitempty"`
-	CustomFieldValues []*CheckoutFieldValue            `json:"custom_field_values" url:"custom_field_values"`
-	NewPlanID         string                           `json:"new_plan_id" url:"new_plan_id"`
-	NewPriceID        string                           `json:"new_price_id" url:"new_price_id"`
-	OptInAccepted     *bool                            `json:"opt_in_accepted,omitempty" url:"opt_in_accepted,omitempty"`
-	PayInAdvance      []*UpdatePayInAdvanceRequestBody `json:"pay_in_advance" url:"pay_in_advance"`
-	PaymentMethodID   *string                          `json:"payment_method_id,omitempty" url:"payment_method_id,omitempty"`
-	PromoCode         *string                          `json:"promo_code,omitempty" url:"promo_code,omitempty"`
-	SkipTrial         bool                             `json:"skip_trial" url:"skip_trial"`
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
+	// Credits bought in a custom amount, each under a catalog's custom credit amount rule for that credit type.
+	CustomCreditAmounts []*UpdateCustomCreditAmountRequestBody `json:"custom_credit_amounts" url:"custom_credit_amounts"`
+	CustomFieldValues   []*CheckoutFieldValue                  `json:"custom_field_values" url:"custom_field_values"`
+	NewPlanID           string                                 `json:"new_plan_id" url:"new_plan_id"`
+	NewPriceID          string                                 `json:"new_price_id" url:"new_price_id"`
+	OptInAccepted       *bool                                  `json:"opt_in_accepted,omitempty" url:"opt_in_accepted,omitempty"`
+	PayInAdvance        []*UpdatePayInAdvanceRequestBody       `json:"pay_in_advance" url:"pay_in_advance"`
+	PaymentMethodID     *string                                `json:"payment_method_id,omitempty" url:"payment_method_id,omitempty"`
+	PromoCode           *string                                `json:"promo_code,omitempty" url:"promo_code,omitempty"`
+	SkipTrial           bool                                   `json:"skip_trial" url:"skip_trial"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -9614,6 +10436,13 @@ func (c *ChangeSubscriptionRequestBody) GetCurrency() *Currency {
 		return nil
 	}
 	return c.Currency
+}
+
+func (c *ChangeSubscriptionRequestBody) GetCustomCreditAmounts() []*UpdateCustomCreditAmountRequestBody {
+	if c == nil {
+		return nil
+	}
+	return c.CustomCreditAmounts
 }
 
 func (c *ChangeSubscriptionRequestBody) GetCustomFieldValues() []*CheckoutFieldValue {
@@ -9728,6 +10557,13 @@ func (c *ChangeSubscriptionRequestBody) SetCreditBundles(creditBundles []*Update
 func (c *ChangeSubscriptionRequestBody) SetCurrency(currency *Currency) {
 	c.Currency = currency
 	c.require(changeSubscriptionRequestBodyFieldCurrency)
+}
+
+// SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeSubscriptionRequestBody) SetCustomCreditAmounts(customCreditAmounts []*UpdateCustomCreditAmountRequestBody) {
+	c.CustomCreditAmounts = customCreditAmounts
+	c.require(changeSubscriptionRequestBodyFieldCustomCreditAmounts)
 }
 
 // SetCustomFieldValues sets the CustomFieldValues field and marks it as non-optional;
@@ -10183,6 +11019,8 @@ const (
 	CheckoutProblemCodeCreditBundleUnavailable                  CheckoutProblemCode = "credit_bundle_unavailable"
 	CheckoutProblemCodeCreditBundlesActivateOnPayment           CheckoutProblemCode = "credit_bundles_activate_on_payment"
 	CheckoutProblemCodeCurrencyMismatch                         CheckoutProblemCode = "currency_mismatch"
+	CheckoutProblemCodeCustomCreditAmountOutOfRange             CheckoutProblemCode = "custom_credit_amount_out_of_range"
+	CheckoutProblemCodeCustomCreditAmountUnavailable            CheckoutProblemCode = "custom_credit_amount_unavailable"
 	CheckoutProblemCodeCustomFieldRequired                      CheckoutProblemCode = "custom_field_required"
 	CheckoutProblemCodeDiscountIneligible                       CheckoutProblemCode = "discount_ineligible"
 	CheckoutProblemCodeDowngradeNotPermitted                    CheckoutProblemCode = "downgrade_not_permitted"
@@ -10253,6 +11091,10 @@ func NewCheckoutProblemCodeFromString(s string) (CheckoutProblemCode, error) {
 		return CheckoutProblemCodeCreditBundlesActivateOnPayment, nil
 	case "currency_mismatch":
 		return CheckoutProblemCodeCurrencyMismatch, nil
+	case "custom_credit_amount_out_of_range":
+		return CheckoutProblemCodeCustomCreditAmountOutOfRange, nil
+	case "custom_credit_amount_unavailable":
+		return CheckoutProblemCodeCustomCreditAmountUnavailable, nil
 	case "custom_field_required":
 		return CheckoutProblemCodeCustomFieldRequired, nil
 	case "discount_ineligible":
@@ -10326,15 +11168,16 @@ var (
 	checkoutProblemResponseDataFieldBlocking        = big.NewInt(1 << 0)
 	checkoutProblemResponseDataFieldBundleID        = big.NewInt(1 << 1)
 	checkoutProblemResponseDataFieldCode            = big.NewInt(1 << 2)
-	checkoutProblemResponseDataFieldCurrency        = big.NewInt(1 << 3)
-	checkoutProblemResponseDataFieldDetail          = big.NewInt(1 << 4)
-	checkoutProblemResponseDataFieldFeatureID       = big.NewInt(1 << 5)
-	checkoutProblemResponseDataFieldFieldID         = big.NewInt(1 << 6)
-	checkoutProblemResponseDataFieldMessage         = big.NewInt(1 << 7)
-	checkoutProblemResponseDataFieldPaymentMethodID = big.NewInt(1 << 8)
-	checkoutProblemResponseDataFieldPlanID          = big.NewInt(1 << 9)
-	checkoutProblemResponseDataFieldPriceID         = big.NewInt(1 << 10)
-	checkoutProblemResponseDataFieldSource          = big.NewInt(1 << 11)
+	checkoutProblemResponseDataFieldCreditID        = big.NewInt(1 << 3)
+	checkoutProblemResponseDataFieldCurrency        = big.NewInt(1 << 4)
+	checkoutProblemResponseDataFieldDetail          = big.NewInt(1 << 5)
+	checkoutProblemResponseDataFieldFeatureID       = big.NewInt(1 << 6)
+	checkoutProblemResponseDataFieldFieldID         = big.NewInt(1 << 7)
+	checkoutProblemResponseDataFieldMessage         = big.NewInt(1 << 8)
+	checkoutProblemResponseDataFieldPaymentMethodID = big.NewInt(1 << 9)
+	checkoutProblemResponseDataFieldPlanID          = big.NewInt(1 << 10)
+	checkoutProblemResponseDataFieldPriceID         = big.NewInt(1 << 11)
+	checkoutProblemResponseDataFieldSource          = big.NewInt(1 << 12)
 )
 
 type CheckoutProblemResponseData struct {
@@ -10342,6 +11185,7 @@ type CheckoutProblemResponseData struct {
 	Blocking bool                `json:"blocking" url:"blocking"`
 	BundleID *string             `json:"bundle_id,omitempty" url:"bundle_id,omitempty"`
 	Code     CheckoutProblemCode `json:"code" url:"code"`
+	CreditID *string             `json:"credit_id,omitempty" url:"credit_id,omitempty"`
 	// The currency this problem is about, when it is about one.
 	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
 	// Diagnostic detail for operators, including what the billing provider said. Never shown to a customer.
@@ -10381,6 +11225,13 @@ func (c *CheckoutProblemResponseData) GetCode() CheckoutProblemCode {
 		return ""
 	}
 	return c.Code
+}
+
+func (c *CheckoutProblemResponseData) GetCreditID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CreditID
 }
 
 func (c *CheckoutProblemResponseData) GetCurrency() *Currency {
@@ -10481,6 +11332,13 @@ func (c *CheckoutProblemResponseData) SetBundleID(bundleID *string) {
 func (c *CheckoutProblemResponseData) SetCode(code CheckoutProblemCode) {
 	c.Code = code
 	c.require(checkoutProblemResponseDataFieldCode)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutProblemResponseData) SetCreditID(creditID *string) {
+	c.CreditID = creditID
+	c.require(checkoutProblemResponseDataFieldCreditID)
 }
 
 // SetCurrency sets the Currency field and marks it as non-optional;
@@ -15003,52 +15861,54 @@ var (
 	componentHydrateResponseDataFieldCreditBundles                         = big.NewInt(1 << 8)
 	componentHydrateResponseDataFieldCreditGrants                          = big.NewInt(1 << 9)
 	componentHydrateResponseDataFieldCustomCheckoutFields                  = big.NewInt(1 << 10)
-	componentHydrateResponseDataFieldDefaultPlan                           = big.NewInt(1 << 11)
-	componentHydrateResponseDataFieldDisplaySettings                       = big.NewInt(1 << 12)
-	componentHydrateResponseDataFieldFeatureUsage                          = big.NewInt(1 << 13)
-	componentHydrateResponseDataFieldPostTrialPlan                         = big.NewInt(1 << 14)
-	componentHydrateResponseDataFieldPreventSelfServiceDowngrade           = big.NewInt(1 << 15)
-	componentHydrateResponseDataFieldPreventSelfServiceDowngradeButtonText = big.NewInt(1 << 16)
-	componentHydrateResponseDataFieldPreventSelfServiceDowngradeURL        = big.NewInt(1 << 17)
-	componentHydrateResponseDataFieldScheduledDowngrade                    = big.NewInt(1 << 18)
-	componentHydrateResponseDataFieldShowAsMonthlyPrices                   = big.NewInt(1 << 19)
-	componentHydrateResponseDataFieldShowCredits                           = big.NewInt(1 << 20)
-	componentHydrateResponseDataFieldShowPeriodToggle                      = big.NewInt(1 << 21)
-	componentHydrateResponseDataFieldShowZeroPriceAsFree                   = big.NewInt(1 << 22)
-	componentHydrateResponseDataFieldStripeEmbed                           = big.NewInt(1 << 23)
-	componentHydrateResponseDataFieldSubscription                          = big.NewInt(1 << 24)
-	componentHydrateResponseDataFieldTrialPaymentMethodRequired            = big.NewInt(1 << 25)
-	componentHydrateResponseDataFieldUpcomingInvoice                       = big.NewInt(1 << 26)
+	componentHydrateResponseDataFieldCustomCreditAmounts                   = big.NewInt(1 << 11)
+	componentHydrateResponseDataFieldDefaultPlan                           = big.NewInt(1 << 12)
+	componentHydrateResponseDataFieldDisplaySettings                       = big.NewInt(1 << 13)
+	componentHydrateResponseDataFieldFeatureUsage                          = big.NewInt(1 << 14)
+	componentHydrateResponseDataFieldPostTrialPlan                         = big.NewInt(1 << 15)
+	componentHydrateResponseDataFieldPreventSelfServiceDowngrade           = big.NewInt(1 << 16)
+	componentHydrateResponseDataFieldPreventSelfServiceDowngradeButtonText = big.NewInt(1 << 17)
+	componentHydrateResponseDataFieldPreventSelfServiceDowngradeURL        = big.NewInt(1 << 18)
+	componentHydrateResponseDataFieldScheduledDowngrade                    = big.NewInt(1 << 19)
+	componentHydrateResponseDataFieldShowAsMonthlyPrices                   = big.NewInt(1 << 20)
+	componentHydrateResponseDataFieldShowCredits                           = big.NewInt(1 << 21)
+	componentHydrateResponseDataFieldShowPeriodToggle                      = big.NewInt(1 << 22)
+	componentHydrateResponseDataFieldShowZeroPriceAsFree                   = big.NewInt(1 << 23)
+	componentHydrateResponseDataFieldStripeEmbed                           = big.NewInt(1 << 24)
+	componentHydrateResponseDataFieldSubscription                          = big.NewInt(1 << 25)
+	componentHydrateResponseDataFieldTrialPaymentMethodRequired            = big.NewInt(1 << 26)
+	componentHydrateResponseDataFieldUpcomingInvoice                       = big.NewInt(1 << 27)
 )
 
 type ComponentHydrateResponseData struct {
-	ActiveAddOns                          []*CompanyPlanDetailResponseData     `json:"active_add_ons" url:"active_add_ons"`
-	ActivePlans                           []*CompanyPlanDetailResponseData     `json:"active_plans" url:"active_plans"`
-	ActiveUsageBasedEntitlements          []*UsageBasedEntitlementResponseData `json:"active_usage_based_entitlements" url:"active_usage_based_entitlements"`
-	AddOnCompatibilities                  []*CompatiblePlans                   `json:"add_on_compatibilities" url:"add_on_compatibilities"`
-	Capabilities                          *ComponentCapabilities               `json:"capabilities,omitempty" url:"capabilities,omitempty"`
-	CheckoutSettings                      *ComponentCheckoutSettings           `json:"checkout_settings" url:"checkout_settings"`
-	Company                               *CompanyDetailResponseData           `json:"company,omitempty" url:"company,omitempty"`
-	Component                             *ComponentResponseData               `json:"component,omitempty" url:"component,omitempty"`
-	CreditBundles                         []*BillingCreditBundleView           `json:"credit_bundles" url:"credit_bundles"`
-	CreditGrants                          []*CreditCompanyGrantView            `json:"credit_grants" url:"credit_grants"`
-	CustomCheckoutFields                  []*CheckoutFieldWithValue            `json:"custom_checkout_fields" url:"custom_checkout_fields"`
-	DefaultPlan                           *PlanDetailResponseData              `json:"default_plan,omitempty" url:"default_plan,omitempty"`
-	DisplaySettings                       *ComponentDisplaySettings            `json:"display_settings" url:"display_settings"`
-	FeatureUsage                          *FeatureUsageDetailResponseData      `json:"feature_usage,omitempty" url:"feature_usage,omitempty"`
-	PostTrialPlan                         *PlanDetailResponseData              `json:"post_trial_plan,omitempty" url:"post_trial_plan,omitempty"`
-	PreventSelfServiceDowngrade           bool                                 `json:"prevent_self_service_downgrade" url:"prevent_self_service_downgrade"`
-	PreventSelfServiceDowngradeButtonText *string                              `json:"prevent_self_service_downgrade_button_text,omitempty" url:"prevent_self_service_downgrade_button_text,omitempty"`
-	PreventSelfServiceDowngradeURL        *string                              `json:"prevent_self_service_downgrade_url,omitempty" url:"prevent_self_service_downgrade_url,omitempty"`
-	ScheduledDowngrade                    *ScheduledDowngradeResponseData      `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
-	ShowAsMonthlyPrices                   bool                                 `json:"show_as_monthly_prices" url:"show_as_monthly_prices"`
-	ShowCredits                           bool                                 `json:"show_credits" url:"show_credits"`
-	ShowPeriodToggle                      bool                                 `json:"show_period_toggle" url:"show_period_toggle"`
-	ShowZeroPriceAsFree                   bool                                 `json:"show_zero_price_as_free" url:"show_zero_price_as_free"`
-	StripeEmbed                           *StripeEmbedInfo                     `json:"stripe_embed,omitempty" url:"stripe_embed,omitempty"`
-	Subscription                          *CompanySubscriptionResponseData     `json:"subscription,omitempty" url:"subscription,omitempty"`
-	TrialPaymentMethodRequired            *bool                                `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
-	UpcomingInvoice                       *UpcomingInvoiceResponseData         `json:"upcoming_invoice,omitempty" url:"upcoming_invoice,omitempty"`
+	ActiveAddOns                          []*CompanyPlanDetailResponseData         `json:"active_add_ons" url:"active_add_ons"`
+	ActivePlans                           []*CompanyPlanDetailResponseData         `json:"active_plans" url:"active_plans"`
+	ActiveUsageBasedEntitlements          []*UsageBasedEntitlementResponseData     `json:"active_usage_based_entitlements" url:"active_usage_based_entitlements"`
+	AddOnCompatibilities                  []*CompatiblePlans                       `json:"add_on_compatibilities" url:"add_on_compatibilities"`
+	Capabilities                          *ComponentCapabilities                   `json:"capabilities,omitempty" url:"capabilities,omitempty"`
+	CheckoutSettings                      *ComponentCheckoutSettings               `json:"checkout_settings" url:"checkout_settings"`
+	Company                               *CompanyDetailResponseData               `json:"company,omitempty" url:"company,omitempty"`
+	Component                             *ComponentResponseData                   `json:"component,omitempty" url:"component,omitempty"`
+	CreditBundles                         []*BillingCreditBundleView               `json:"credit_bundles" url:"credit_bundles"`
+	CreditGrants                          []*CreditCompanyGrantView                `json:"credit_grants" url:"credit_grants"`
+	CustomCheckoutFields                  []*CheckoutFieldWithValue                `json:"custom_checkout_fields" url:"custom_checkout_fields"`
+	CustomCreditAmounts                   []*CatalogCustomCreditAmountResponseData `json:"custom_credit_amounts" url:"custom_credit_amounts"`
+	DefaultPlan                           *PlanDetailResponseData                  `json:"default_plan,omitempty" url:"default_plan,omitempty"`
+	DisplaySettings                       *ComponentDisplaySettings                `json:"display_settings" url:"display_settings"`
+	FeatureUsage                          *FeatureUsageDetailResponseData          `json:"feature_usage,omitempty" url:"feature_usage,omitempty"`
+	PostTrialPlan                         *PlanDetailResponseData                  `json:"post_trial_plan,omitempty" url:"post_trial_plan,omitempty"`
+	PreventSelfServiceDowngrade           bool                                     `json:"prevent_self_service_downgrade" url:"prevent_self_service_downgrade"`
+	PreventSelfServiceDowngradeButtonText *string                                  `json:"prevent_self_service_downgrade_button_text,omitempty" url:"prevent_self_service_downgrade_button_text,omitempty"`
+	PreventSelfServiceDowngradeURL        *string                                  `json:"prevent_self_service_downgrade_url,omitempty" url:"prevent_self_service_downgrade_url,omitempty"`
+	ScheduledDowngrade                    *ScheduledDowngradeResponseData          `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
+	ShowAsMonthlyPrices                   bool                                     `json:"show_as_monthly_prices" url:"show_as_monthly_prices"`
+	ShowCredits                           bool                                     `json:"show_credits" url:"show_credits"`
+	ShowPeriodToggle                      bool                                     `json:"show_period_toggle" url:"show_period_toggle"`
+	ShowZeroPriceAsFree                   bool                                     `json:"show_zero_price_as_free" url:"show_zero_price_as_free"`
+	StripeEmbed                           *StripeEmbedInfo                         `json:"stripe_embed,omitempty" url:"stripe_embed,omitempty"`
+	Subscription                          *CompanySubscriptionResponseData         `json:"subscription,omitempty" url:"subscription,omitempty"`
+	TrialPaymentMethodRequired            *bool                                    `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
+	UpcomingInvoice                       *UpcomingInvoiceResponseData             `json:"upcoming_invoice,omitempty" url:"upcoming_invoice,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -15132,6 +15992,13 @@ func (c *ComponentHydrateResponseData) GetCustomCheckoutFields() []*CheckoutFiel
 		return nil
 	}
 	return c.CustomCheckoutFields
+}
+
+func (c *ComponentHydrateResponseData) GetCustomCreditAmounts() []*CatalogCustomCreditAmountResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.CustomCreditAmounts
 }
 
 func (c *ComponentHydrateResponseData) GetDefaultPlan() *PlanDetailResponseData {
@@ -15337,6 +16204,13 @@ func (c *ComponentHydrateResponseData) SetCreditGrants(creditGrants []*CreditCom
 func (c *ComponentHydrateResponseData) SetCustomCheckoutFields(customCheckoutFields []*CheckoutFieldWithValue) {
 	c.CustomCheckoutFields = customCheckoutFields
 	c.require(componentHydrateResponseDataFieldCustomCheckoutFields)
+}
+
+// SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ComponentHydrateResponseData) SetCustomCreditAmounts(customCreditAmounts []*CatalogCustomCreditAmountResponseData) {
+	c.CustomCreditAmounts = customCreditAmounts
+	c.require(componentHydrateResponseDataFieldCustomCreditAmounts)
 }
 
 // SetDefaultPlan sets the DefaultPlan field and marks it as non-optional;

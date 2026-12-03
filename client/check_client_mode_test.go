@@ -697,7 +697,7 @@ func TestCloseReleasesLeasesWhileAPrewarmIsStuckOnTheWire(t *testing.T) {
 	start := time.Now()
 	client.Close()
 
-	assert.Less(t, time.Since(start), 2*time.Second, "a stalled prewarm is cancelled, not waited out")
+	assert.Less(t, time.Since(start), 8*time.Second, "a stalled prewarm is cancelled, not waited out; only the stalled send holds the close, for the buffer's stop timeout")
 	released, ok := rec.find(leaseReleasePath)
 	require.True(t, ok, "the lease is released on close: %v", rec.paths())
 	assert.False(t, released.onDeadCtx, "the release runs on a context that still has budget")

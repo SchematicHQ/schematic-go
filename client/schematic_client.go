@@ -43,6 +43,7 @@ type SchematicClient struct {
 	reservations            leases.ReservationStore
 	serverReservationTTL    time.Duration
 	stopWorker              chan struct{}
+	workerDone              chan struct{}
 	workerInterval          time.Duration
 
 	// tracers picks which tracer each span is recorded on; see tracing.Resolver.
@@ -108,6 +109,7 @@ func NewSchematicClient(opts ...option.RequestOption) *SchematicClient {
 		logger:                  options.Logger,
 		options:                 options,
 		stopWorker:              make(chan struct{}),
+		workerDone:              make(chan struct{}),
 		workerInterval:          5 * time.Second,
 		tracers:                 tracing.NewResolver(options.TracerProvider, options.TracingEnabled),
 	}
@@ -696,6 +698,17 @@ func (c *SchematicClient) Close() {
 
 	close(c.stopWorker)
 
+	// On its own budget rather than what is left of the shared one: a slow lease
+	// release must not cost the buffered events, which are what a process
+	// exiting behind Close would otherwise lose.
+	flushWait := time.NewTimer(closeTimeout)
+	defer flushWait.Stop()
+	select {
+	case <-c.workerDone:
+	case <-flushWait.C:
+		c.logger.Error(context.Background(), "Gave up waiting for buffered events to be sent on close; some may be lost")
+	}
+
 	if c.datastreamClient != nil {
 		c.datastreamClient.Close()
 	}
@@ -995,6 +1008,7 @@ func (c *SchematicClient) getFlagDefault(
 }
 
 func (c *SchematicClient) worker() {
+	defer close(c.workerDone)
 	defer func() {
 		if r := recover(); r != nil {
 			c.logger.Error(context.Background(), fmt.Sprintf("Panic occurred in worker %v", r))
@@ -1015,6 +1029,17 @@ func (c *SchematicClient) worker() {
 		c.eventBufferPeriod,
 	)
 
+	drainQueued := func() {
+		for {
+			select {
+			case event := <-c.events:
+				buffer.Push(event)
+			default:
+				return
+			}
+		}
+	}
+
 	for {
 		select {
 		case event := <-c.events:
@@ -1027,14 +1052,7 @@ func (c *SchematicClient) worker() {
 			// Enqueueing an event only hands it to this loop, so drain what is
 			// already queued first: a caller that enqueued and then asked for a
 			// flush means the flush to cover that event.
-			for drained := true; drained; {
-				select {
-				case event := <-c.events:
-					buffer.Push(event)
-				default:
-					drained = false
-				}
-			}
+			drainQueued()
 			// The send itself runs elsewhere. It retries for seconds, and this
 			// loop is the only reader of c.events, so a send here would back
 			// every enqueueEvent up behind the API, a client-mode check's
@@ -1046,6 +1064,9 @@ func (c *SchematicClient) worker() {
 				close(ack)
 			}()
 		case <-c.stopWorker:
+			// select picks among ready cases at random, so events still queued
+			// here when Close lands would otherwise never reach the buffer.
+			drainQueued()
 			buffer.Stop()
 			return
 		}

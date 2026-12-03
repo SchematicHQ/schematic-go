@@ -32,6 +32,7 @@ client/check.go
 client/check_client_mode_test.go
 client/check_internal_test.go
 client/check_test.go
+client/close_test.go
 client/conversion_test.go
 client/event_options.go
 client/schematic_client.go

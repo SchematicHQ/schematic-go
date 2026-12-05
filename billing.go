@@ -12,6 +12,64 @@ import (
 )
 
 var (
+	applyDiscountRequestBodyFieldDiscountID = big.NewInt(1 << 0)
+	applyDiscountRequestBodyFieldStart      = big.NewInt(1 << 1)
+)
+
+type ApplyDiscountRequestBody struct {
+	DiscountID string `json:"discount_id" url:"-"`
+	// When the discount begins. Defaults to the subscription's next period.
+	Start *DiscountStart `json:"start,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *ApplyDiscountRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetDiscountID sets the DiscountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApplyDiscountRequestBody) SetDiscountID(discountID string) {
+	a.DiscountID = discountID
+	a.require(applyDiscountRequestBodyFieldDiscountID)
+}
+
+// SetStart sets the Start field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApplyDiscountRequestBody) SetStart(start *DiscountStart) {
+	a.Start = start
+	a.require(applyDiscountRequestBodyFieldStart)
+}
+
+func (a *ApplyDiscountRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler ApplyDiscountRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = ApplyDiscountRequestBody(body)
+	return nil
+}
+
+func (a *ApplyDiscountRequestBody) MarshalJSON() ([]byte, error) {
+	type embed ApplyDiscountRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	countBillingInvoicesRequestFieldCompanyID     = big.NewInt(1 << 0)
 	countBillingInvoicesRequestFieldContractID    = big.NewInt(1 << 1)
 	countBillingInvoicesRequestFieldDocumentState = big.NewInt(1 << 2)
@@ -330,6 +388,64 @@ func (c *CountCustomersRequest) SetLimit(limit *int64) {
 func (c *CountCustomersRequest) SetOffset(offset *int64) {
 	c.Offset = offset
 	c.require(countCustomersRequestFieldOffset)
+}
+
+var (
+	countDiscountsRequestFieldArchived = big.NewInt(1 << 0)
+	countDiscountsRequestFieldQ        = big.NewInt(1 << 1)
+	countDiscountsRequestFieldLimit    = big.NewInt(1 << 2)
+	countDiscountsRequestFieldOffset   = big.NewInt(1 << 3)
+)
+
+type CountDiscountsRequest struct {
+	// Only archived discounts, or only those still offered. Leave empty for both.
+	Archived *bool `json:"-" url:"archived,omitempty"`
+	// Search by name.
+	Q *string `json:"-" url:"q,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"-" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"-" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CountDiscountsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetArchived sets the Archived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsRequest) SetArchived(archived *bool) {
+	c.Archived = archived
+	c.require(countDiscountsRequestFieldArchived)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsRequest) SetQ(q *string) {
+	c.Q = q
+	c.require(countDiscountsRequestFieldQ)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsRequest) SetLimit(limit *int64) {
+	c.Limit = limit
+	c.require(countDiscountsRequestFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsRequest) SetOffset(offset *int64) {
+	c.Offset = offset
+	c.require(countDiscountsRequestFieldOffset)
 }
 
 var (
@@ -1153,6 +1269,64 @@ func (l *ListCustomersWithSubscriptionsRequest) SetOffset(offset *int64) {
 }
 
 var (
+	listDiscountsRequestFieldArchived = big.NewInt(1 << 0)
+	listDiscountsRequestFieldQ        = big.NewInt(1 << 1)
+	listDiscountsRequestFieldLimit    = big.NewInt(1 << 2)
+	listDiscountsRequestFieldOffset   = big.NewInt(1 << 3)
+)
+
+type ListDiscountsRequest struct {
+	// Only archived discounts, or only those still offered. Leave empty for both.
+	Archived *bool `json:"-" url:"archived,omitempty"`
+	// Search by name.
+	Q *string `json:"-" url:"q,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"-" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"-" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListDiscountsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetArchived sets the Archived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsRequest) SetArchived(archived *bool) {
+	l.Archived = archived
+	l.require(listDiscountsRequestFieldArchived)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsRequest) SetQ(q *string) {
+	l.Q = q
+	l.require(listDiscountsRequestFieldQ)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsRequest) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listDiscountsRequestFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsRequest) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listDiscountsRequestFieldOffset)
+}
+
+var (
 	listInvoicesRequestFieldCompanyID              = big.NewInt(1 << 0)
 	listInvoicesRequestFieldCustomerExternalID     = big.NewInt(1 << 1)
 	listInvoicesRequestFieldSubscriptionExternalID = big.NewInt(1 << 2)
@@ -1501,6 +1675,255 @@ func (s *StartCompanyTrialRequestBody) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
 	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	billingAppliedDiscountResponseDataFieldAppliesTo      = big.NewInt(1 << 0)
+	billingAppliedDiscountResponseDataFieldCompanyID      = big.NewInt(1 << 1)
+	billingAppliedDiscountResponseDataFieldCreatedAt      = big.NewInt(1 << 2)
+	billingAppliedDiscountResponseDataFieldDiscount       = big.NewInt(1 << 3)
+	billingAppliedDiscountResponseDataFieldEndedAt        = big.NewInt(1 << 4)
+	billingAppliedDiscountResponseDataFieldID             = big.NewInt(1 << 5)
+	billingAppliedDiscountResponseDataFieldPeriodsUsed    = big.NewInt(1 << 6)
+	billingAppliedDiscountResponseDataFieldStartsAt       = big.NewInt(1 << 7)
+	billingAppliedDiscountResponseDataFieldStatus         = big.NewInt(1 << 8)
+	billingAppliedDiscountResponseDataFieldSubscriptionID = big.NewInt(1 << 9)
+)
+
+type BillingAppliedDiscountResponseData struct {
+	AppliesTo DiscountTarget               `json:"applies_to" url:"applies_to"`
+	CompanyID string                       `json:"company_id" url:"company_id"`
+	CreatedAt time.Time                    `json:"created_at" url:"created_at"`
+	Discount  *BillingDiscountResponseData `json:"discount,omitempty" url:"discount,omitempty"`
+	// When the discount was ended. Null while it runs or waits to begin.
+	EndedAt *time.Time `json:"ended_at,omitempty" url:"ended_at,omitempty"`
+	ID      string     `json:"id" url:"id"`
+	// How many billing periods the discount has taken money off.
+	PeriodsUsed int64     `json:"periods_used" url:"periods_used"`
+	StartsAt    time.Time `json:"starts_at" url:"starts_at"`
+	// scheduled until it begins, active while it reduces what is billed, then used_up when its duration has run out or ended when it was ended.
+	Status         DiscountStatus `json:"status" url:"status"`
+	SubscriptionID string         `json:"subscription_id" url:"subscription_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BillingAppliedDiscountResponseData) GetAppliesTo() DiscountTarget {
+	if b == nil {
+		return ""
+	}
+	return b.AppliesTo
+}
+
+func (b *BillingAppliedDiscountResponseData) GetCompanyID() string {
+	if b == nil {
+		return ""
+	}
+	return b.CompanyID
+}
+
+func (b *BillingAppliedDiscountResponseData) GetCreatedAt() time.Time {
+	if b == nil {
+		return time.Time{}
+	}
+	return b.CreatedAt
+}
+
+func (b *BillingAppliedDiscountResponseData) GetDiscount() *BillingDiscountResponseData {
+	if b == nil {
+		return nil
+	}
+	return b.Discount
+}
+
+func (b *BillingAppliedDiscountResponseData) GetEndedAt() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.EndedAt
+}
+
+func (b *BillingAppliedDiscountResponseData) GetID() string {
+	if b == nil {
+		return ""
+	}
+	return b.ID
+}
+
+func (b *BillingAppliedDiscountResponseData) GetPeriodsUsed() int64 {
+	if b == nil {
+		return 0
+	}
+	return b.PeriodsUsed
+}
+
+func (b *BillingAppliedDiscountResponseData) GetStartsAt() time.Time {
+	if b == nil {
+		return time.Time{}
+	}
+	return b.StartsAt
+}
+
+func (b *BillingAppliedDiscountResponseData) GetStatus() DiscountStatus {
+	if b == nil {
+		return ""
+	}
+	return b.Status
+}
+
+func (b *BillingAppliedDiscountResponseData) GetSubscriptionID() string {
+	if b == nil {
+		return ""
+	}
+	return b.SubscriptionID
+}
+
+func (b *BillingAppliedDiscountResponseData) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BillingAppliedDiscountResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetAppliesTo(appliesTo DiscountTarget) {
+	b.AppliesTo = appliesTo
+	b.require(billingAppliedDiscountResponseDataFieldAppliesTo)
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetCompanyID(companyID string) {
+	b.CompanyID = companyID
+	b.require(billingAppliedDiscountResponseDataFieldCompanyID)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetCreatedAt(createdAt time.Time) {
+	b.CreatedAt = createdAt
+	b.require(billingAppliedDiscountResponseDataFieldCreatedAt)
+}
+
+// SetDiscount sets the Discount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetDiscount(discount *BillingDiscountResponseData) {
+	b.Discount = discount
+	b.require(billingAppliedDiscountResponseDataFieldDiscount)
+}
+
+// SetEndedAt sets the EndedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetEndedAt(endedAt *time.Time) {
+	b.EndedAt = endedAt
+	b.require(billingAppliedDiscountResponseDataFieldEndedAt)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetID(id string) {
+	b.ID = id
+	b.require(billingAppliedDiscountResponseDataFieldID)
+}
+
+// SetPeriodsUsed sets the PeriodsUsed field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetPeriodsUsed(periodsUsed int64) {
+	b.PeriodsUsed = periodsUsed
+	b.require(billingAppliedDiscountResponseDataFieldPeriodsUsed)
+}
+
+// SetStartsAt sets the StartsAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetStartsAt(startsAt time.Time) {
+	b.StartsAt = startsAt
+	b.require(billingAppliedDiscountResponseDataFieldStartsAt)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetStatus(status DiscountStatus) {
+	b.Status = status
+	b.require(billingAppliedDiscountResponseDataFieldStatus)
+}
+
+// SetSubscriptionID sets the SubscriptionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingAppliedDiscountResponseData) SetSubscriptionID(subscriptionID string) {
+	b.SubscriptionID = subscriptionID
+	b.require(billingAppliedDiscountResponseDataFieldSubscriptionID)
+}
+
+func (b *BillingAppliedDiscountResponseData) UnmarshalJSON(data []byte) error {
+	type embed BillingAppliedDiscountResponseData
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		EndedAt   *internal.DateTime `json:"ended_at,omitempty"`
+		StartsAt  *internal.DateTime `json:"starts_at"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BillingAppliedDiscountResponseData(unmarshaler.embed)
+	b.CreatedAt = unmarshaler.CreatedAt.Time()
+	b.EndedAt = unmarshaler.EndedAt.TimePtr()
+	b.StartsAt = unmarshaler.StartsAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BillingAppliedDiscountResponseData) MarshalJSON() ([]byte, error) {
+	type embed BillingAppliedDiscountResponseData
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		EndedAt   *internal.DateTime `json:"ended_at,omitempty"`
+		StartsAt  *internal.DateTime `json:"starts_at"`
+	}{
+		embed:     embed(*b),
+		CreatedAt: internal.NewDateTime(b.CreatedAt),
+		EndedAt:   internal.NewOptionalDateTime(b.EndedAt),
+		StartsAt:  internal.NewDateTime(b.StartsAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BillingAppliedDiscountResponseData) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
 }
 
 var (
@@ -2484,6 +2907,306 @@ func (b *BillingCustomerWithSubscriptionsResponseData) String() string {
 }
 
 var (
+	billingDiscountResponseDataFieldAmountOff       = big.NewInt(1 << 0)
+	billingDiscountResponseDataFieldAppliesTo       = big.NewInt(1 << 1)
+	billingDiscountResponseDataFieldArchivedAt      = big.NewInt(1 << 2)
+	billingDiscountResponseDataFieldCreatedAt       = big.NewInt(1 << 3)
+	billingDiscountResponseDataFieldCurrency        = big.NewInt(1 << 4)
+	billingDiscountResponseDataFieldDescription     = big.NewInt(1 << 5)
+	billingDiscountResponseDataFieldDuration        = big.NewInt(1 << 6)
+	billingDiscountResponseDataFieldDurationPeriods = big.NewInt(1 << 7)
+	billingDiscountResponseDataFieldID              = big.NewInt(1 << 8)
+	billingDiscountResponseDataFieldKind            = big.NewInt(1 << 9)
+	billingDiscountResponseDataFieldName            = big.NewInt(1 << 10)
+	billingDiscountResponseDataFieldPercentOff      = big.NewInt(1 << 11)
+	billingDiscountResponseDataFieldUpdatedAt       = big.NewInt(1 << 12)
+)
+
+type BillingDiscountResponseData struct {
+	// For a fixed discount, the amount off in minor units of currency.
+	AmountOff *int64 `json:"amount_off,omitempty" url:"amount_off,omitempty"`
+	// What the discount reduces: the plan base price, or the whole subscription after any discount on a line.
+	AppliesTo DiscountTarget `json:"applies_to" url:"applies_to"`
+	// When the discount stopped being offered. Subscriptions that carry it keep it.
+	ArchivedAt *time.Time `json:"archived_at,omitempty" url:"archived_at,omitempty"`
+	CreatedAt  time.Time  `json:"created_at" url:"created_at"`
+	Currency   *Currency  `json:"currency,omitempty" url:"currency,omitempty"`
+	// A note for dashboard users.
+	Description *string          `json:"description,omitempty" url:"description,omitempty"`
+	Duration    DiscountDuration `json:"duration" url:"duration"`
+	// For a discount that repeats, how many billing periods it lasts.
+	DurationPeriods *int64       `json:"duration_periods,omitempty" url:"duration_periods,omitempty"`
+	ID              string       `json:"id" url:"id"`
+	Kind            DiscountKind `json:"kind" url:"kind"`
+	Name            string       `json:"name" url:"name"`
+	// For a percentage discount, the percentage off.
+	PercentOff *float64  `json:"percent_off,omitempty" url:"percent_off,omitempty"`
+	UpdatedAt  time.Time `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BillingDiscountResponseData) GetAmountOff() *int64 {
+	if b == nil {
+		return nil
+	}
+	return b.AmountOff
+}
+
+func (b *BillingDiscountResponseData) GetAppliesTo() DiscountTarget {
+	if b == nil {
+		return ""
+	}
+	return b.AppliesTo
+}
+
+func (b *BillingDiscountResponseData) GetArchivedAt() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.ArchivedAt
+}
+
+func (b *BillingDiscountResponseData) GetCreatedAt() time.Time {
+	if b == nil {
+		return time.Time{}
+	}
+	return b.CreatedAt
+}
+
+func (b *BillingDiscountResponseData) GetCurrency() *Currency {
+	if b == nil {
+		return nil
+	}
+	return b.Currency
+}
+
+func (b *BillingDiscountResponseData) GetDescription() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Description
+}
+
+func (b *BillingDiscountResponseData) GetDuration() DiscountDuration {
+	if b == nil {
+		return ""
+	}
+	return b.Duration
+}
+
+func (b *BillingDiscountResponseData) GetDurationPeriods() *int64 {
+	if b == nil {
+		return nil
+	}
+	return b.DurationPeriods
+}
+
+func (b *BillingDiscountResponseData) GetID() string {
+	if b == nil {
+		return ""
+	}
+	return b.ID
+}
+
+func (b *BillingDiscountResponseData) GetKind() DiscountKind {
+	if b == nil {
+		return ""
+	}
+	return b.Kind
+}
+
+func (b *BillingDiscountResponseData) GetName() string {
+	if b == nil {
+		return ""
+	}
+	return b.Name
+}
+
+func (b *BillingDiscountResponseData) GetPercentOff() *float64 {
+	if b == nil {
+		return nil
+	}
+	return b.PercentOff
+}
+
+func (b *BillingDiscountResponseData) GetUpdatedAt() time.Time {
+	if b == nil {
+		return time.Time{}
+	}
+	return b.UpdatedAt
+}
+
+func (b *BillingDiscountResponseData) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BillingDiscountResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetAmountOff sets the AmountOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetAmountOff(amountOff *int64) {
+	b.AmountOff = amountOff
+	b.require(billingDiscountResponseDataFieldAmountOff)
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetAppliesTo(appliesTo DiscountTarget) {
+	b.AppliesTo = appliesTo
+	b.require(billingDiscountResponseDataFieldAppliesTo)
+}
+
+// SetArchivedAt sets the ArchivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetArchivedAt(archivedAt *time.Time) {
+	b.ArchivedAt = archivedAt
+	b.require(billingDiscountResponseDataFieldArchivedAt)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetCreatedAt(createdAt time.Time) {
+	b.CreatedAt = createdAt
+	b.require(billingDiscountResponseDataFieldCreatedAt)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetCurrency(currency *Currency) {
+	b.Currency = currency
+	b.require(billingDiscountResponseDataFieldCurrency)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetDescription(description *string) {
+	b.Description = description
+	b.require(billingDiscountResponseDataFieldDescription)
+}
+
+// SetDuration sets the Duration field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetDuration(duration DiscountDuration) {
+	b.Duration = duration
+	b.require(billingDiscountResponseDataFieldDuration)
+}
+
+// SetDurationPeriods sets the DurationPeriods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetDurationPeriods(durationPeriods *int64) {
+	b.DurationPeriods = durationPeriods
+	b.require(billingDiscountResponseDataFieldDurationPeriods)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetID(id string) {
+	b.ID = id
+	b.require(billingDiscountResponseDataFieldID)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetKind(kind DiscountKind) {
+	b.Kind = kind
+	b.require(billingDiscountResponseDataFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetName(name string) {
+	b.Name = name
+	b.require(billingDiscountResponseDataFieldName)
+}
+
+// SetPercentOff sets the PercentOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetPercentOff(percentOff *float64) {
+	b.PercentOff = percentOff
+	b.require(billingDiscountResponseDataFieldPercentOff)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingDiscountResponseData) SetUpdatedAt(updatedAt time.Time) {
+	b.UpdatedAt = updatedAt
+	b.require(billingDiscountResponseDataFieldUpdatedAt)
+}
+
+func (b *BillingDiscountResponseData) UnmarshalJSON(data []byte) error {
+	type embed BillingDiscountResponseData
+	var unmarshaler = struct {
+		embed
+		ArchivedAt *internal.DateTime `json:"archived_at,omitempty"`
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BillingDiscountResponseData(unmarshaler.embed)
+	b.ArchivedAt = unmarshaler.ArchivedAt.TimePtr()
+	b.CreatedAt = unmarshaler.CreatedAt.Time()
+	b.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BillingDiscountResponseData) MarshalJSON() ([]byte, error) {
+	type embed BillingDiscountResponseData
+	var marshaler = struct {
+		embed
+		ArchivedAt *internal.DateTime `json:"archived_at,omitempty"`
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed:      embed(*b),
+		ArchivedAt: internal.NewOptionalDateTime(b.ArchivedAt),
+		CreatedAt:  internal.NewDateTime(b.CreatedAt),
+		UpdatedAt:  internal.NewDateTime(b.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BillingDiscountResponseData) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
 	billingInvoiceAddressResponseDataFieldCity       = big.NewInt(1 << 0)
 	billingInvoiceAddressResponseDataFieldCountry    = big.NewInt(1 << 1)
 	billingInvoiceAddressResponseDataFieldLine1      = big.NewInt(1 << 2)
@@ -2849,7 +3572,7 @@ type BillingInvoiceDetailResponseData struct {
 	ContractID *string   `json:"contract_id,omitempty" url:"contract_id,omitempty"`
 	CreatedAt  time.Time `json:"created_at" url:"created_at"`
 	Currency   Currency  `json:"currency" url:"currency"`
-	// What discounts took off the subtotal, in minor units of the invoice's currency. Zero on an invoice Schematic issued.
+	// What discounts took off the subtotal, in minor units of the invoice's currency.
 	Discount int64 `json:"discount" url:"discount"`
 	// Null on a Stripe invoice.
 	DocumentState *InvoiceDocumentState `json:"document_state,omitempty" url:"document_state,omitempty"`
@@ -5558,17 +6281,18 @@ var (
 	billingNativeSubscriptionResponseDataFieldCancelAt         = big.NewInt(1 << 1)
 	billingNativeSubscriptionResponseDataFieldCompanyID        = big.NewInt(1 << 2)
 	billingNativeSubscriptionResponseDataFieldCurrency         = big.NewInt(1 << 3)
-	billingNativeSubscriptionResponseDataFieldID               = big.NewInt(1 << 4)
-	billingNativeSubscriptionResponseDataFieldLines            = big.NewInt(1 << 5)
-	billingNativeSubscriptionResponseDataFieldPeriodEnd        = big.NewInt(1 << 6)
-	billingNativeSubscriptionResponseDataFieldPeriodStart      = big.NewInt(1 << 7)
-	billingNativeSubscriptionResponseDataFieldScheduledChanges = big.NewInt(1 << 8)
-	billingNativeSubscriptionResponseDataFieldStartedAt        = big.NewInt(1 << 9)
-	billingNativeSubscriptionResponseDataFieldStatement        = big.NewInt(1 << 10)
-	billingNativeSubscriptionResponseDataFieldStatus           = big.NewInt(1 << 11)
-	billingNativeSubscriptionResponseDataFieldTerms            = big.NewInt(1 << 12)
-	billingNativeSubscriptionResponseDataFieldTrialEnd         = big.NewInt(1 << 13)
-	billingNativeSubscriptionResponseDataFieldTrialEndSetting  = big.NewInt(1 << 14)
+	billingNativeSubscriptionResponseDataFieldDiscounts        = big.NewInt(1 << 4)
+	billingNativeSubscriptionResponseDataFieldID               = big.NewInt(1 << 5)
+	billingNativeSubscriptionResponseDataFieldLines            = big.NewInt(1 << 6)
+	billingNativeSubscriptionResponseDataFieldPeriodEnd        = big.NewInt(1 << 7)
+	billingNativeSubscriptionResponseDataFieldPeriodStart      = big.NewInt(1 << 8)
+	billingNativeSubscriptionResponseDataFieldScheduledChanges = big.NewInt(1 << 9)
+	billingNativeSubscriptionResponseDataFieldStartedAt        = big.NewInt(1 << 10)
+	billingNativeSubscriptionResponseDataFieldStatement        = big.NewInt(1 << 11)
+	billingNativeSubscriptionResponseDataFieldStatus           = big.NewInt(1 << 12)
+	billingNativeSubscriptionResponseDataFieldTerms            = big.NewInt(1 << 13)
+	billingNativeSubscriptionResponseDataFieldTrialEnd         = big.NewInt(1 << 14)
+	billingNativeSubscriptionResponseDataFieldTrialEndSetting  = big.NewInt(1 << 15)
 )
 
 type BillingNativeSubscriptionResponseData struct {
@@ -5577,7 +6301,9 @@ type BillingNativeSubscriptionResponseData struct {
 	CancelAt  *time.Time `json:"cancel_at,omitempty" url:"cancel_at,omitempty"`
 	CompanyID string     `json:"company_id" url:"company_id"`
 	Currency  Currency   `json:"currency" url:"currency"`
-	ID        string     `json:"id" url:"id"`
+	// Every discount the subscription has carried, oldest first, with where each is in its duration.
+	Discounts []*BillingAppliedDiscountResponseData `json:"discounts" url:"discounts"`
+	ID        string                                `json:"id" url:"id"`
 	// The lines in effect now.
 	Lines       []*BillingNativeSubscriptionLineResponseData `json:"lines" url:"lines"`
 	PeriodEnd   time.Time                                    `json:"period_end" url:"period_end"`
@@ -5628,6 +6354,13 @@ func (b *BillingNativeSubscriptionResponseData) GetCurrency() Currency {
 		return ""
 	}
 	return b.Currency
+}
+
+func (b *BillingNativeSubscriptionResponseData) GetDiscounts() []*BillingAppliedDiscountResponseData {
+	if b == nil {
+		return nil
+	}
+	return b.Discounts
 }
 
 func (b *BillingNativeSubscriptionResponseData) GetID() string {
@@ -5749,6 +6482,13 @@ func (b *BillingNativeSubscriptionResponseData) SetCompanyID(companyID string) {
 func (b *BillingNativeSubscriptionResponseData) SetCurrency(currency Currency) {
 	b.Currency = currency
 	b.require(billingNativeSubscriptionResponseDataFieldCurrency)
+}
+
+// SetDiscounts sets the Discounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingNativeSubscriptionResponseData) SetDiscounts(discounts []*BillingAppliedDiscountResponseData) {
+	b.Discounts = discounts
+	b.require(billingNativeSubscriptionResponseDataFieldDiscounts)
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -7380,7 +8120,7 @@ type BillingUpcomingInvoiceResponseData struct {
 	// The subscription change that raises the invoice. Null on an invoice that closes a billing period, and on a Stripe invoice.
 	ChangeID *string  `json:"change_id,omitempty" url:"change_id,omitempty"`
 	Currency Currency `json:"currency" url:"currency"`
-	// What discounts take off the subtotal, in minor units of the invoice's currency. Zero on a Schematic invoice.
+	// What discounts take off the subtotal, in minor units of the invoice's currency.
 	Discount int64      `json:"discount" url:"discount"`
 	DueAt    *time.Time `json:"due_at,omitempty" url:"due_at,omitempty"`
 	// The company's balance after this invoice, in minor units. Below zero is credit the next invoice takes off what is due.
@@ -9387,6 +10127,125 @@ func (c *CreateBillingPriceTierRequestBody) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+type DiscountDuration string
+
+const (
+	DiscountDurationForever   DiscountDuration = "forever"
+	DiscountDurationOnce      DiscountDuration = "once"
+	DiscountDurationRepeating DiscountDuration = "repeating"
+)
+
+func NewDiscountDurationFromString(s string) (DiscountDuration, error) {
+	switch s {
+	case "forever":
+		return DiscountDurationForever, nil
+	case "once":
+		return DiscountDurationOnce, nil
+	case "repeating":
+		return DiscountDurationRepeating, nil
+	}
+	var t DiscountDuration
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountDuration) Ptr() *DiscountDuration {
+	return &d
+}
+
+type DiscountKind string
+
+const (
+	DiscountKindFixed   DiscountKind = "fixed"
+	DiscountKindPercent DiscountKind = "percent"
+)
+
+func NewDiscountKindFromString(s string) (DiscountKind, error) {
+	switch s {
+	case "fixed":
+		return DiscountKindFixed, nil
+	case "percent":
+		return DiscountKindPercent, nil
+	}
+	var t DiscountKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountKind) Ptr() *DiscountKind {
+	return &d
+}
+
+type DiscountStart string
+
+const (
+	DiscountStartNextPeriod DiscountStart = "next_period"
+	DiscountStartNow        DiscountStart = "now"
+)
+
+func NewDiscountStartFromString(s string) (DiscountStart, error) {
+	switch s {
+	case "next_period":
+		return DiscountStartNextPeriod, nil
+	case "now":
+		return DiscountStartNow, nil
+	}
+	var t DiscountStart
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountStart) Ptr() *DiscountStart {
+	return &d
+}
+
+type DiscountStatus string
+
+const (
+	DiscountStatusActive    DiscountStatus = "active"
+	DiscountStatusEnded     DiscountStatus = "ended"
+	DiscountStatusScheduled DiscountStatus = "scheduled"
+	DiscountStatusUsedUp    DiscountStatus = "used_up"
+)
+
+func NewDiscountStatusFromString(s string) (DiscountStatus, error) {
+	switch s {
+	case "active":
+		return DiscountStatusActive, nil
+	case "ended":
+		return DiscountStatusEnded, nil
+	case "scheduled":
+		return DiscountStatusScheduled, nil
+	case "used_up":
+		return DiscountStatusUsedUp, nil
+	}
+	var t DiscountStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountStatus) Ptr() *DiscountStatus {
+	return &d
+}
+
+type DiscountTarget string
+
+const (
+	DiscountTargetBase         DiscountTarget = "base"
+	DiscountTargetSubscription DiscountTarget = "subscription"
+)
+
+func NewDiscountTargetFromString(s string) (DiscountTarget, error) {
+	switch s {
+	case "base":
+		return DiscountTargetBase, nil
+	case "subscription":
+		return DiscountTargetSubscription, nil
+	}
+	var t DiscountTarget
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountTarget) Ptr() *DiscountTarget {
+	return &d
+}
+
 type InvoiceCollectionState string
 
 const (
@@ -9456,6 +10315,7 @@ type InvoiceLineKind string
 
 const (
 	InvoiceLineKindAdjustment     InvoiceLineKind = "adjustment"
+	InvoiceLineKindDiscount       InvoiceLineKind = "discount"
 	InvoiceLineKindPurchase       InvoiceLineKind = "purchase"
 	InvoiceLineKindReconciliation InvoiceLineKind = "reconciliation"
 	InvoiceLineKindSubscription   InvoiceLineKind = "subscription"
@@ -9466,6 +10326,8 @@ func NewInvoiceLineKindFromString(s string) (InvoiceLineKind, error) {
 	switch s {
 	case "adjustment":
 		return InvoiceLineKindAdjustment, nil
+	case "discount":
+		return InvoiceLineKindDiscount, nil
 	case "purchase":
 		return InvoiceLineKindPurchase, nil
 	case "reconciliation":
@@ -9677,6 +10539,432 @@ func NewTrialSourceFromString(s string) (TrialSource, error) {
 
 func (t TrialSource) Ptr() *TrialSource {
 	return &t
+}
+
+var (
+	upsertDiscountRequestBodyFieldAmountOff       = big.NewInt(1 << 0)
+	upsertDiscountRequestBodyFieldAppliesTo       = big.NewInt(1 << 1)
+	upsertDiscountRequestBodyFieldCurrency        = big.NewInt(1 << 2)
+	upsertDiscountRequestBodyFieldDescription     = big.NewInt(1 << 3)
+	upsertDiscountRequestBodyFieldDuration        = big.NewInt(1 << 4)
+	upsertDiscountRequestBodyFieldDurationPeriods = big.NewInt(1 << 5)
+	upsertDiscountRequestBodyFieldKind            = big.NewInt(1 << 6)
+	upsertDiscountRequestBodyFieldName            = big.NewInt(1 << 7)
+	upsertDiscountRequestBodyFieldPercentOff      = big.NewInt(1 << 8)
+)
+
+type UpsertDiscountRequestBody struct {
+	// For a fixed discount, the amount off in minor units of currency.
+	AmountOff *int64 `json:"amount_off,omitempty" url:"amount_off,omitempty"`
+	// What the discount reduces: the plan base price, or the whole subscription after any discount on a line.
+	AppliesTo DiscountTarget `json:"applies_to" url:"applies_to"`
+	// For a fixed discount, the currency of amount_off. It must match the subscriptions it is applied to.
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
+	// A note for dashboard users. Customers never see it.
+	Description *string          `json:"description,omitempty" url:"description,omitempty"`
+	Duration    DiscountDuration `json:"duration" url:"duration"`
+	// For a discount that repeats, how many billing periods it lasts.
+	DurationPeriods *int64       `json:"duration_periods,omitempty" url:"duration_periods,omitempty"`
+	Kind            DiscountKind `json:"kind" url:"kind"`
+	Name            string       `json:"name" url:"name"`
+	// For a percentage discount, the percentage off, above 0 and up to 100.
+	PercentOff *float64 `json:"percent_off,omitempty" url:"percent_off,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpsertDiscountRequestBody) GetAmountOff() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.AmountOff
+}
+
+func (u *UpsertDiscountRequestBody) GetAppliesTo() DiscountTarget {
+	if u == nil {
+		return ""
+	}
+	return u.AppliesTo
+}
+
+func (u *UpsertDiscountRequestBody) GetCurrency() *Currency {
+	if u == nil {
+		return nil
+	}
+	return u.Currency
+}
+
+func (u *UpsertDiscountRequestBody) GetDescription() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Description
+}
+
+func (u *UpsertDiscountRequestBody) GetDuration() DiscountDuration {
+	if u == nil {
+		return ""
+	}
+	return u.Duration
+}
+
+func (u *UpsertDiscountRequestBody) GetDurationPeriods() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.DurationPeriods
+}
+
+func (u *UpsertDiscountRequestBody) GetKind() DiscountKind {
+	if u == nil {
+		return ""
+	}
+	return u.Kind
+}
+
+func (u *UpsertDiscountRequestBody) GetName() string {
+	if u == nil {
+		return ""
+	}
+	return u.Name
+}
+
+func (u *UpsertDiscountRequestBody) GetPercentOff() *float64 {
+	if u == nil {
+		return nil
+	}
+	return u.PercentOff
+}
+
+func (u *UpsertDiscountRequestBody) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpsertDiscountRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetAmountOff sets the AmountOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetAmountOff(amountOff *int64) {
+	u.AmountOff = amountOff
+	u.require(upsertDiscountRequestBodyFieldAmountOff)
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetAppliesTo(appliesTo DiscountTarget) {
+	u.AppliesTo = appliesTo
+	u.require(upsertDiscountRequestBodyFieldAppliesTo)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetCurrency(currency *Currency) {
+	u.Currency = currency
+	u.require(upsertDiscountRequestBodyFieldCurrency)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDescription(description *string) {
+	u.Description = description
+	u.require(upsertDiscountRequestBodyFieldDescription)
+}
+
+// SetDuration sets the Duration field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDuration(duration DiscountDuration) {
+	u.Duration = duration
+	u.require(upsertDiscountRequestBodyFieldDuration)
+}
+
+// SetDurationPeriods sets the DurationPeriods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDurationPeriods(durationPeriods *int64) {
+	u.DurationPeriods = durationPeriods
+	u.require(upsertDiscountRequestBodyFieldDurationPeriods)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetKind(kind DiscountKind) {
+	u.Kind = kind
+	u.require(upsertDiscountRequestBodyFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetName(name string) {
+	u.Name = name
+	u.require(upsertDiscountRequestBodyFieldName)
+}
+
+// SetPercentOff sets the PercentOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetPercentOff(percentOff *float64) {
+	u.PercentOff = percentOff
+	u.require(upsertDiscountRequestBodyFieldPercentOff)
+}
+
+func (u *UpsertDiscountRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpsertDiscountRequestBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpsertDiscountRequestBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpsertDiscountRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpsertDiscountRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpsertDiscountRequestBody) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	applyCompanyDiscountResponseFieldData   = big.NewInt(1 << 0)
+	applyCompanyDiscountResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ApplyCompanyDiscountResponse struct {
+	Data *BillingAppliedDiscountResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *ApplyCompanyDiscountResponse) GetData() *BillingAppliedDiscountResponseData {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *ApplyCompanyDiscountResponse) GetParams() map[string]any {
+	if a == nil {
+		return nil
+	}
+	return a.Params
+}
+
+func (a *ApplyCompanyDiscountResponse) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *ApplyCompanyDiscountResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApplyCompanyDiscountResponse) SetData(data *BillingAppliedDiscountResponseData) {
+	a.Data = data
+	a.require(applyCompanyDiscountResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApplyCompanyDiscountResponse) SetParams(params map[string]any) {
+	a.Params = params
+	a.require(applyCompanyDiscountResponseFieldParams)
+}
+
+func (a *ApplyCompanyDiscountResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ApplyCompanyDiscountResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = ApplyCompanyDiscountResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *ApplyCompanyDiscountResponse) MarshalJSON() ([]byte, error) {
+	type embed ApplyCompanyDiscountResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *ApplyCompanyDiscountResponse) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	archiveDiscountResponseFieldData   = big.NewInt(1 << 0)
+	archiveDiscountResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ArchiveDiscountResponse struct {
+	Data *BillingDiscountResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *ArchiveDiscountResponse) GetData() *BillingDiscountResponseData {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *ArchiveDiscountResponse) GetParams() map[string]any {
+	if a == nil {
+		return nil
+	}
+	return a.Params
+}
+
+func (a *ArchiveDiscountResponse) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *ArchiveDiscountResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ArchiveDiscountResponse) SetData(data *BillingDiscountResponseData) {
+	a.Data = data
+	a.require(archiveDiscountResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ArchiveDiscountResponse) SetParams(params map[string]any) {
+	a.Params = params
+	a.require(archiveDiscountResponseFieldParams)
+}
+
+func (a *ArchiveDiscountResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ArchiveDiscountResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = ArchiveDiscountResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *ArchiveDiscountResponse) MarshalJSON() ([]byte, error) {
+	type embed ArchiveDiscountResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *ArchiveDiscountResponse) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
 }
 
 var (
@@ -10856,6 +12144,351 @@ func (c *CountCustomersResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (c *CountCustomersResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	countDiscountsParamsFieldArchived = big.NewInt(1 << 0)
+	countDiscountsParamsFieldLimit    = big.NewInt(1 << 1)
+	countDiscountsParamsFieldOffset   = big.NewInt(1 << 2)
+	countDiscountsParamsFieldQ        = big.NewInt(1 << 3)
+)
+
+// Input parameters
+type CountDiscountsParams struct {
+	// Only archived discounts, or only those still offered. Leave empty for both.
+	Archived *bool `json:"archived,omitempty" url:"archived,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"limit,omitempty" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// Search by name.
+	Q *string `json:"q,omitempty" url:"q,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CountDiscountsParams) GetArchived() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Archived
+}
+
+func (c *CountDiscountsParams) GetLimit() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.Limit
+}
+
+func (c *CountDiscountsParams) GetOffset() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.Offset
+}
+
+func (c *CountDiscountsParams) GetQ() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Q
+}
+
+func (c *CountDiscountsParams) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CountDiscountsParams) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetArchived sets the Archived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsParams) SetArchived(archived *bool) {
+	c.Archived = archived
+	c.require(countDiscountsParamsFieldArchived)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsParams) SetLimit(limit *int64) {
+	c.Limit = limit
+	c.require(countDiscountsParamsFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsParams) SetOffset(offset *int64) {
+	c.Offset = offset
+	c.require(countDiscountsParamsFieldOffset)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsParams) SetQ(q *string) {
+	c.Q = q
+	c.require(countDiscountsParamsFieldQ)
+}
+
+func (c *CountDiscountsParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler CountDiscountsParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CountDiscountsParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CountDiscountsParams) MarshalJSON() ([]byte, error) {
+	type embed CountDiscountsParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CountDiscountsParams) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	countDiscountsResponseFieldData   = big.NewInt(1 << 0)
+	countDiscountsResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type CountDiscountsResponse struct {
+	Data *CountResponse `json:"data" url:"data"`
+	// Input parameters
+	Params *CountDiscountsParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CountDiscountsResponse) GetData() *CountResponse {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CountDiscountsResponse) GetParams() *CountDiscountsParams {
+	if c == nil {
+		return nil
+	}
+	return c.Params
+}
+
+func (c *CountDiscountsResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CountDiscountsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsResponse) SetData(data *CountResponse) {
+	c.Data = data
+	c.require(countDiscountsResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountDiscountsResponse) SetParams(params *CountDiscountsParams) {
+	c.Params = params
+	c.require(countDiscountsResponseFieldParams)
+}
+
+func (c *CountDiscountsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CountDiscountsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CountDiscountsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CountDiscountsResponse) MarshalJSON() ([]byte, error) {
+	type embed CountDiscountsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CountDiscountsResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	createDiscountResponseFieldData   = big.NewInt(1 << 0)
+	createDiscountResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type CreateDiscountResponse struct {
+	Data *BillingDiscountResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateDiscountResponse) GetData() *BillingDiscountResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CreateDiscountResponse) GetParams() map[string]any {
+	if c == nil {
+		return nil
+	}
+	return c.Params
+}
+
+func (c *CreateDiscountResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateDiscountResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateDiscountResponse) SetData(data *BillingDiscountResponseData) {
+	c.Data = data
+	c.require(createDiscountResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateDiscountResponse) SetParams(params map[string]any) {
+	c.Params = params
+	c.require(createDiscountResponseFieldParams)
+}
+
+func (c *CreateDiscountResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateDiscountResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateDiscountResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateDiscountResponse) MarshalJSON() ([]byte, error) {
+	type embed CreateDiscountResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateDiscountResponse) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -14839,6 +16472,248 @@ func (l *ListCustomersWithSubscriptionsResponse) String() string {
 }
 
 var (
+	listDiscountsParamsFieldArchived = big.NewInt(1 << 0)
+	listDiscountsParamsFieldLimit    = big.NewInt(1 << 1)
+	listDiscountsParamsFieldOffset   = big.NewInt(1 << 2)
+	listDiscountsParamsFieldQ        = big.NewInt(1 << 3)
+)
+
+// Input parameters
+type ListDiscountsParams struct {
+	// Only archived discounts, or only those still offered. Leave empty for both.
+	Archived *bool `json:"archived,omitempty" url:"archived,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"limit,omitempty" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// Search by name.
+	Q *string `json:"q,omitempty" url:"q,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListDiscountsParams) GetArchived() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Archived
+}
+
+func (l *ListDiscountsParams) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListDiscountsParams) GetOffset() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Offset
+}
+
+func (l *ListDiscountsParams) GetQ() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Q
+}
+
+func (l *ListDiscountsParams) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListDiscountsParams) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetArchived sets the Archived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsParams) SetArchived(archived *bool) {
+	l.Archived = archived
+	l.require(listDiscountsParamsFieldArchived)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsParams) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listDiscountsParamsFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsParams) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listDiscountsParamsFieldOffset)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsParams) SetQ(q *string) {
+	l.Q = q
+	l.require(listDiscountsParamsFieldQ)
+}
+
+func (l *ListDiscountsParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListDiscountsParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListDiscountsParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListDiscountsParams) MarshalJSON() ([]byte, error) {
+	type embed ListDiscountsParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListDiscountsParams) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listDiscountsResponseFieldData   = big.NewInt(1 << 0)
+	listDiscountsResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ListDiscountsResponse struct {
+	Data []*BillingDiscountResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params *ListDiscountsParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListDiscountsResponse) GetData() []*BillingDiscountResponseData {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListDiscountsResponse) GetParams() *ListDiscountsParams {
+	if l == nil {
+		return nil
+	}
+	return l.Params
+}
+
+func (l *ListDiscountsResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListDiscountsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsResponse) SetData(data []*BillingDiscountResponseData) {
+	l.Data = data
+	l.require(listDiscountsResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListDiscountsResponse) SetParams(params *ListDiscountsParams) {
+	l.Params = params
+	l.require(listDiscountsResponseFieldParams)
+}
+
+func (l *ListDiscountsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListDiscountsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListDiscountsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListDiscountsResponse) MarshalJSON() ([]byte, error) {
+	type embed ListDiscountsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListDiscountsResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
 	listInvoicesParamsFieldCompanyID              = big.NewInt(1 << 0)
 	listInvoicesParamsFieldCustomerExternalID     = big.NewInt(1 << 1)
 	listInvoicesParamsFieldLimit                  = big.NewInt(1 << 2)
@@ -16368,6 +18243,109 @@ func (u *UpdateCompanyTrialResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (u *UpdateCompanyTrialResponse) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateDiscountResponseFieldData   = big.NewInt(1 << 0)
+	updateDiscountResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type UpdateDiscountResponse struct {
+	Data *BillingDiscountResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateDiscountResponse) GetData() *BillingDiscountResponseData {
+	if u == nil {
+		return nil
+	}
+	return u.Data
+}
+
+func (u *UpdateDiscountResponse) GetParams() map[string]any {
+	if u == nil {
+		return nil
+	}
+	return u.Params
+}
+
+func (u *UpdateDiscountResponse) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateDiscountResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateDiscountResponse) SetData(data *BillingDiscountResponseData) {
+	u.Data = data
+	u.require(updateDiscountResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateDiscountResponse) SetParams(params map[string]any) {
+	u.Params = params
+	u.require(updateDiscountResponseFieldParams)
+}
+
+func (u *UpdateDiscountResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateDiscountResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateDiscountResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpdateDiscountResponse) MarshalJSON() ([]byte, error) {
+	type embed UpdateDiscountResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateDiscountResponse) String() string {
 	if u == nil {
 		return "<nil>"
 	}

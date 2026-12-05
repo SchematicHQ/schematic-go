@@ -280,21 +280,22 @@ func (r *ResumeSubscriptionRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	changeSubscriptionInternalRequestBodyFieldAddOnIDs           = big.NewInt(1 << 0)
-	changeSubscriptionInternalRequestBodyFieldAutoTopupOverrides = big.NewInt(1 << 1)
-	changeSubscriptionInternalRequestBodyFieldBillingEntityID    = big.NewInt(1 << 2)
-	changeSubscriptionInternalRequestBodyFieldCompanyID          = big.NewInt(1 << 3)
-	changeSubscriptionInternalRequestBodyFieldCouponExternalID   = big.NewInt(1 << 4)
-	changeSubscriptionInternalRequestBodyFieldCreditBundles      = big.NewInt(1 << 5)
-	changeSubscriptionInternalRequestBodyFieldCurrency           = big.NewInt(1 << 6)
-	changeSubscriptionInternalRequestBodyFieldCustomFieldValues  = big.NewInt(1 << 7)
-	changeSubscriptionInternalRequestBodyFieldNewPlanID          = big.NewInt(1 << 8)
-	changeSubscriptionInternalRequestBodyFieldNewPriceID         = big.NewInt(1 << 9)
-	changeSubscriptionInternalRequestBodyFieldOptInAccepted      = big.NewInt(1 << 10)
-	changeSubscriptionInternalRequestBodyFieldPayInAdvance       = big.NewInt(1 << 11)
-	changeSubscriptionInternalRequestBodyFieldPaymentMethodID    = big.NewInt(1 << 12)
-	changeSubscriptionInternalRequestBodyFieldPromoCode          = big.NewInt(1 << 13)
-	changeSubscriptionInternalRequestBodyFieldSkipTrial          = big.NewInt(1 << 14)
+	changeSubscriptionInternalRequestBodyFieldAddOnIDs            = big.NewInt(1 << 0)
+	changeSubscriptionInternalRequestBodyFieldAutoTopupOverrides  = big.NewInt(1 << 1)
+	changeSubscriptionInternalRequestBodyFieldBillingEntityID     = big.NewInt(1 << 2)
+	changeSubscriptionInternalRequestBodyFieldCompanyID           = big.NewInt(1 << 3)
+	changeSubscriptionInternalRequestBodyFieldCouponExternalID    = big.NewInt(1 << 4)
+	changeSubscriptionInternalRequestBodyFieldCreditBundles       = big.NewInt(1 << 5)
+	changeSubscriptionInternalRequestBodyFieldCurrency            = big.NewInt(1 << 6)
+	changeSubscriptionInternalRequestBodyFieldCustomCreditAmounts = big.NewInt(1 << 7)
+	changeSubscriptionInternalRequestBodyFieldCustomFieldValues   = big.NewInt(1 << 8)
+	changeSubscriptionInternalRequestBodyFieldNewPlanID           = big.NewInt(1 << 9)
+	changeSubscriptionInternalRequestBodyFieldNewPriceID          = big.NewInt(1 << 10)
+	changeSubscriptionInternalRequestBodyFieldOptInAccepted       = big.NewInt(1 << 11)
+	changeSubscriptionInternalRequestBodyFieldPayInAdvance        = big.NewInt(1 << 12)
+	changeSubscriptionInternalRequestBodyFieldPaymentMethodID     = big.NewInt(1 << 13)
+	changeSubscriptionInternalRequestBodyFieldPromoCode           = big.NewInt(1 << 14)
+	changeSubscriptionInternalRequestBodyFieldSkipTrial           = big.NewInt(1 << 15)
 )
 
 type ChangeSubscriptionInternalRequestBody struct {
@@ -305,15 +306,17 @@ type ChangeSubscriptionInternalRequestBody struct {
 	CouponExternalID   *string                               `json:"coupon_external_id,omitempty" url:"coupon_external_id,omitempty"`
 	CreditBundles      []*UpdateCreditBundleRequestBody      `json:"credit_bundles" url:"credit_bundles"`
 	// ISO 4217 currency this cart is being built in. Prices are still selected by id; this records the intent, and a cart that prices in another currency is reported as a problem.
-	Currency          *Currency                        `json:"currency,omitempty" url:"currency,omitempty"`
-	CustomFieldValues []*CheckoutFieldValue            `json:"custom_field_values" url:"custom_field_values"`
-	NewPlanID         string                           `json:"new_plan_id" url:"new_plan_id"`
-	NewPriceID        string                           `json:"new_price_id" url:"new_price_id"`
-	OptInAccepted     *bool                            `json:"opt_in_accepted,omitempty" url:"opt_in_accepted,omitempty"`
-	PayInAdvance      []*UpdatePayInAdvanceRequestBody `json:"pay_in_advance" url:"pay_in_advance"`
-	PaymentMethodID   *string                          `json:"payment_method_id,omitempty" url:"payment_method_id,omitempty"`
-	PromoCode         *string                          `json:"promo_code,omitempty" url:"promo_code,omitempty"`
-	SkipTrial         bool                             `json:"skip_trial" url:"skip_trial"`
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
+	// Credits bought in a custom amount, each under a catalog's custom credit amount rule for that credit type.
+	CustomCreditAmounts []*UpdateCustomCreditAmountRequestBody `json:"custom_credit_amounts" url:"custom_credit_amounts"`
+	CustomFieldValues   []*CheckoutFieldValue                  `json:"custom_field_values" url:"custom_field_values"`
+	NewPlanID           string                                 `json:"new_plan_id" url:"new_plan_id"`
+	NewPriceID          string                                 `json:"new_price_id" url:"new_price_id"`
+	OptInAccepted       *bool                                  `json:"opt_in_accepted,omitempty" url:"opt_in_accepted,omitempty"`
+	PayInAdvance        []*UpdatePayInAdvanceRequestBody       `json:"pay_in_advance" url:"pay_in_advance"`
+	PaymentMethodID     *string                                `json:"payment_method_id,omitempty" url:"payment_method_id,omitempty"`
+	PromoCode           *string                                `json:"promo_code,omitempty" url:"promo_code,omitempty"`
+	SkipTrial           bool                                   `json:"skip_trial" url:"skip_trial"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -369,6 +372,13 @@ func (c *ChangeSubscriptionInternalRequestBody) GetCurrency() *Currency {
 		return nil
 	}
 	return c.Currency
+}
+
+func (c *ChangeSubscriptionInternalRequestBody) GetCustomCreditAmounts() []*UpdateCustomCreditAmountRequestBody {
+	if c == nil {
+		return nil
+	}
+	return c.CustomCreditAmounts
 }
 
 func (c *ChangeSubscriptionInternalRequestBody) GetCustomFieldValues() []*CheckoutFieldValue {
@@ -490,6 +500,13 @@ func (c *ChangeSubscriptionInternalRequestBody) SetCreditBundles(creditBundles [
 func (c *ChangeSubscriptionInternalRequestBody) SetCurrency(currency *Currency) {
 	c.Currency = currency
 	c.require(changeSubscriptionInternalRequestBodyFieldCurrency)
+}
+
+// SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeSubscriptionInternalRequestBody) SetCustomCreditAmounts(customCreditAmounts []*UpdateCustomCreditAmountRequestBody) {
+	c.CustomCreditAmounts = customCreditAmounts
+	c.require(changeSubscriptionInternalRequestBodyFieldCustomCreditAmounts)
 }
 
 // SetCustomFieldValues sets the CustomFieldValues field and marks it as non-optional;
@@ -5007,6 +5024,125 @@ func (u *UpdateCreditBundleRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 func (u *UpdateCreditBundleRequestBody) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateCustomCreditAmountRequestBodyFieldCatalogID = big.NewInt(1 << 0)
+	updateCustomCreditAmountRequestBodyFieldCreditID  = big.NewInt(1 << 1)
+	updateCustomCreditAmountRequestBodyFieldQuantity  = big.NewInt(1 << 2)
+)
+
+type UpdateCustomCreditAmountRequestBody struct {
+	CatalogID string `json:"catalog_id" url:"catalog_id"`
+	CreditID  string `json:"credit_id" url:"credit_id"`
+	// The number of credits to buy.
+	Quantity int64 `json:"quantity" url:"quantity"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) GetCatalogID() string {
+	if u == nil {
+		return ""
+	}
+	return u.CatalogID
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) GetCreditID() string {
+	if u == nil {
+		return ""
+	}
+	return u.CreditID
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) GetQuantity() int64 {
+	if u == nil {
+		return 0
+	}
+	return u.Quantity
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetCatalogID sets the CatalogID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomCreditAmountRequestBody) SetCatalogID(catalogID string) {
+	u.CatalogID = catalogID
+	u.require(updateCustomCreditAmountRequestBodyFieldCatalogID)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomCreditAmountRequestBody) SetCreditID(creditID string) {
+	u.CreditID = creditID
+	u.require(updateCustomCreditAmountRequestBodyFieldCreditID)
+}
+
+// SetQuantity sets the Quantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomCreditAmountRequestBody) SetQuantity(quantity int64) {
+	u.Quantity = quantity
+	u.require(updateCustomCreditAmountRequestBodyFieldQuantity)
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateCustomCreditAmountRequestBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateCustomCreditAmountRequestBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpdateCustomCreditAmountRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateCustomCreditAmountRequestBody) String() string {
 	if u == nil {
 		return "<nil>"
 	}

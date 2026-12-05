@@ -374,6 +374,25 @@ func (c *Client) UninstallIntegration(
 
 // Example:
 //
+//	_, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
+//	    context.TODO(),
+//	)
+func (c *Client) GetZuoraCalloutSigningSecret(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) (*schematichq.GetZuoraCalloutSigningSecretResponse, error) {
+	response, err := c.WithRawResponse.GetZuoraCalloutSigningSecret(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	_, err := client.Integrationsapi.GetZuoraConnectionHealth(
 //	    context.TODO(),
 //	)
@@ -382,6 +401,25 @@ func (c *Client) GetZuoraConnectionHealth(
 	opts ...option.RequestOption,
 ) (*schematichq.GetZuoraConnectionHealthResponse, error) {
 	response, err := c.WithRawResponse.GetZuoraConnectionHealth(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Integrationsapi.GetZuoraNotifications(
+//	    context.TODO(),
+//	)
+func (c *Client) GetZuoraNotifications(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) (*schematichq.GetZuoraNotificationsResponse, error) {
+	response, err := c.WithRawResponse.GetZuoraNotifications(
 		ctx,
 		opts...,
 	)

@@ -263,12 +263,15 @@ type Company struct {
 	Entitlements   JSONSlice[*FeatureEntitlement] `json:"entitlements,omitempty"`
 	Keys           map[string]string              `json:"keys,omitempty"`
 	Metrics        CompanyMetricCollection        `json:"metrics"`
-	ParentID       *string                        `json:"parent_id,omitempty"`
-	PlanIDs        JSONSlice[string]              `json:"plan_ids"`
-	PlanVersionIDs JSONSlice[string]              `json:"plan_version_ids"`
-	Rules          JSONSlice[*Rule]               `json:"rules"`
-	Subscription   *Subscription                  `json:"subscription"`
-	Traits         JSONSlice[*Trait]              `json:"traits"`
+	// The credits a child draws from its parent, listed only on the child's own
+	// view. A pooled or older payload carries none, so nothing pools twice.
+	ParentCreditIDs JSONSlice[string] `json:"parent_credit_ids,omitempty"`
+	ParentID        *string           `json:"parent_id,omitempty"`
+	PlanIDs         JSONSlice[string] `json:"plan_ids"`
+	PlanVersionIDs  JSONSlice[string] `json:"plan_version_ids"`
+	Rules           JSONSlice[*Rule]  `json:"rules"`
+	Subscription    *Subscription     `json:"subscription"`
+	Traits          JSONSlice[*Trait] `json:"traits"`
 }
 
 // CreditPostpaidConfig is one credit's entry in Company.CreditPostpaid.

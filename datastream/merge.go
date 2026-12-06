@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"slices"
 
 	"github.com/schematichq/schematic-go/rulesengine"
 )
@@ -100,6 +101,12 @@ func PartialCompany(existing *rulesengine.Company, partialJSON json.RawMessage) 
 			}
 			merged.Metrics = upsertMetrics(merged.Metrics, incoming)
 			metricsUpdated = true
+		case "parent_credit_ids":
+			var ids []string
+			if err := json.Unmarshal(raw, &ids); err != nil {
+				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
+			}
+			merged.ParentCreditIDs = ids
 		case "parent_id":
 			if err := json.Unmarshal(raw, &merged.ParentID); err != nil {
 				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
@@ -207,12 +214,20 @@ func syncEntitlementDerivedFields(
 }
 
 // MergeParentCredits returns a copy of child with the parent's spendable
-// credits pooled in, the way the API pools them for a child. Only credit
-// balances and the credit figures on the child's entitlements change; child is
-// not mutated.
+// credits pooled in, the way the API pools them for a child, for the credits
+// the child's ParentCreditIDs lists. Only credit balances and the credit
+// figures on the child's entitlements change; child is not mutated.
 func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company {
 	merged := DeepCopyCompany(child)
-	if merged == nil || parent == nil || !sharesCredits(parent) {
+	if merged == nil {
+		return nil
+	}
+
+	// Merged figures already hold the parent's share; clearing the list makes
+	// merging them again a no-op instead of a double count.
+	parentCreditIDs := merged.ParentCreditIDs
+	merged.ParentCreditIDs = nil
+	if parent == nil || !sharesCredits(parent) {
 		return merged
 	}
 
@@ -224,6 +239,9 @@ func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company
 	}
 
 	for creditID, parentBalance := range parent.CreditBalances {
+		if !slices.Contains(parentCreditIDs, creditID) {
+			continue
+		}
 		spendable := max(parentBalance, 0)
 		if spendable <= 0 {
 			continue
@@ -371,6 +389,10 @@ func DeepCopyCompany(c *rulesengine.Company) *rulesengine.Company {
 	}
 
 	maps.Copy(cp.Keys, c.Keys)
+
+	if c.ParentCreditIDs != nil {
+		cp.ParentCreditIDs = append([]string{}, c.ParentCreditIDs...)
+	}
 
 	if c.ParentID != nil {
 		v := *c.ParentID

@@ -52,7 +52,9 @@ func pooledCompany(id string, keys map[string]string, parentID *string, balance 
 }
 
 func pooledChild(balance float64) *rulesengine.Company {
-	return pooledCompany(pooledChildID, pooledChildKeys, ptr(pooledParentID), balance)
+	child := pooledCompany(pooledChildID, pooledChildKeys, ptr(pooledParentID), balance)
+	child.ParentCreditIDs = []string{pooledCreditID}
+	return child
 }
 
 func pooledParent(balance float64) *rulesengine.Company {

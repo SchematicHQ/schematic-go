@@ -28,3 +28,17 @@ const (
 	cacheKeyPrefixFlags   = "flags"
 	cacheKeyPrefixUser    = "user"
 )
+
+// Connect header and capability token the server reads to send a child company
+// its own credit figures, leaving the parent's share for the SDK to pool.
+const (
+	capabilityParentCompanies    = "parent-companies"
+	datastreamCapabilitiesHeader = "X-Schematic-Datastream-Capabilities"
+)
+
+// A company is subscribed to by its ID with keys {"id": "comp_..."}, the form
+// the server resolves without an entity-key lookup.
+const (
+	companyIDKey    = "id"
+	companyIDPrefix = "comp_"
+)

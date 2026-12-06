@@ -263,6 +263,7 @@ type Company struct {
 	Entitlements   JSONSlice[*FeatureEntitlement] `json:"entitlements,omitempty"`
 	Keys           map[string]string              `json:"keys,omitempty"`
 	Metrics        CompanyMetricCollection        `json:"metrics"`
+	ParentID       *string                        `json:"parent_id,omitempty"`
 	PlanIDs        JSONSlice[string]              `json:"plan_ids"`
 	PlanVersionIDs JSONSlice[string]              `json:"plan_version_ids"`
 	Rules          JSONSlice[*Rule]               `json:"rules"`

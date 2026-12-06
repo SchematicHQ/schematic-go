@@ -100,6 +100,10 @@ func PartialCompany(existing *rulesengine.Company, partialJSON json.RawMessage) 
 			}
 			merged.Metrics = upsertMetrics(merged.Metrics, incoming)
 			metricsUpdated = true
+		case "parent_id":
+			if err := json.Unmarshal(raw, &merged.ParentID); err != nil {
+				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
+			}
 		case "plan_ids":
 			var ids []string
 			if err := json.Unmarshal(raw, &ids); err != nil {
@@ -202,6 +206,78 @@ func syncEntitlementDerivedFields(
 	return result
 }
 
+// MergeParentCredits returns a copy of child with the parent's spendable
+// credits pooled in, the way the API pools them for a child. Only credit
+// balances and the credit figures on the child's entitlements change; child is
+// not mutated.
+func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company {
+	merged := DeepCopyCompany(child)
+	if merged == nil || parent == nil || !sharesCredits(parent) {
+		return merged
+	}
+
+	for i, ent := range merged.Entitlements {
+		if ent != nil {
+			entCopy := *ent
+			merged.Entitlements[i] = &entCopy
+		}
+	}
+
+	for creditID, parentBalance := range parent.CreditBalances {
+		spendable := max(parentBalance, 0)
+		if spendable <= 0 {
+			continue
+		}
+		if merged.CreditBalances == nil {
+			merged.CreditBalances = make(map[string]float64, len(parent.CreditBalances))
+		}
+		merged.CreditBalances[creditID] += spendable
+
+		parentTotal := parentCreditTotal(parent, creditID)
+		for _, ent := range merged.Entitlements {
+			if ent == nil || ent.CreditID == nil || *ent.CreditID != creditID || ent.CreditRemaining == nil {
+				continue
+			}
+			remaining := *ent.CreditRemaining + spendable
+			reserved := 0.0
+			if ent.CreditReserved != nil {
+				reserved = *ent.CreditReserved
+			}
+			ent.CreditRemaining = new(remaining)
+			ent.CreditSettled = new(remaining + reserved)
+
+			if parentTotal == nil {
+				continue
+			}
+			total := *parentTotal
+			if ent.CreditTotal != nil {
+				total += *ent.CreditTotal
+			}
+			ent.CreditTotal = new(total)
+			if ent.CreditUsed != nil {
+				ent.CreditUsed = new(max(total-remaining, 0))
+			}
+		}
+	}
+
+	return merged
+}
+
+func parentCreditTotal(parent *rulesengine.Company, creditID string) *float64 {
+	for _, ent := range parent.Entitlements {
+		if ent != nil && ent.CreditID != nil && *ent.CreditID == creditID && ent.CreditTotal != nil {
+			return ent.CreditTotal
+		}
+	}
+	return nil
+}
+
+// The payload has no revoked flag, so read it off the shape the API builds for
+// one: a subscription kept with its base plan and add-ons stripped.
+func sharesCredits(parent *rulesengine.Company) bool {
+	return parent.Subscription == nil || parent.BasePlanID != nil || len(parent.PlanIDs) > 0
+}
+
 // PartialUser merges a partial JSON update into an existing User and returns
 // the result. The original is not mutated.
 func PartialUser(existing *rulesengine.User, partialJSON json.RawMessage) (*rulesengine.User, error) {
@@ -295,6 +371,11 @@ func DeepCopyCompany(c *rulesengine.Company) *rulesengine.Company {
 	}
 
 	maps.Copy(cp.Keys, c.Keys)
+
+	if c.ParentID != nil {
+		v := *c.ParentID
+		cp.ParentID = &v
+	}
 
 	if c.Subscription != nil {
 		sub := *c.Subscription

@@ -110,7 +110,7 @@ func (c *recordingCompanyCache) stored(t *testing.T, id string) *rulesengine.Com
 	key, ok := c.keysByID[id]
 	c.mu.Unlock()
 	require.True(t, ok)
-	company, found := c.CacheProvider.Get(context.Background(), key)
+	company, found := c.Get(context.Background(), key)
 	require.True(t, found)
 	return company
 }

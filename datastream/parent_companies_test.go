@@ -52,9 +52,7 @@ func pooledCompany(id string, keys map[string]string, parentID *string, balance 
 }
 
 func pooledChild(balance float64) *rulesengine.Company {
-	child := pooledCompany(pooledChildID, pooledChildKeys, ptr(pooledParentID), balance)
-	child.ParentCreditIDs = []string{pooledCreditID}
-	return child
+	return pooledCompany(pooledChildID, pooledChildKeys, ptr(pooledParentID), balance)
 }
 
 func pooledParent(balance float64) *rulesengine.Company {
@@ -257,6 +255,24 @@ func TestCheckFlagPoolsParentCreditsOnceTheParentArrives(t *testing.T) {
 	assert.False(t, own.Value)
 
 	h.outgoing <- fullCompanyMessage(pooledParent(100))
+	h.awaitCached(t, pooledParentKeys)
+
+	assert.True(t, h.check(t))
+}
+
+func TestCheckFlagPoolsAParentHoldingOnlyPacks(t *testing.T) {
+	h := newParentHarness(t, nil)
+	parent := pooledParent(100)
+	parent.Subscription = &rulesengine.Subscription{
+		ID:          "sub_parent",
+		PeriodStart: time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC),
+		PeriodEnd:   time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
+	require.True(t, parent.BasePlanID == nil && len(parent.PlanIDs) == 0)
+
+	h.outgoing <- fullCompanyMessage(pooledChild(2))
+	h.awaitRequest(t, pooledParentKeys)
+	h.outgoing <- fullCompanyMessage(parent)
 	h.awaitCached(t, pooledParentKeys)
 
 	assert.True(t, h.check(t))

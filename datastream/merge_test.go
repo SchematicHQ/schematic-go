@@ -851,13 +851,12 @@ func creditEntitlement(remaining, reserved float64, total, used *float64) *rules
 
 func childCompany(balance float64, ent *rulesengine.FeatureEntitlement) *rulesengine.Company {
 	return &rulesengine.Company{
-		ID:              "comp_child",
-		AccountID:       "acct_1",
-		EnvironmentID:   "env_1",
-		CreditBalances:  map[string]float64{testCreditID: balance, "cred_other": 12},
-		Entitlements:    []*rulesengine.FeatureEntitlement{ent},
-		ParentCreditIDs: []string{testCreditID},
-		ParentID:        new(testParentID),
+		ID:             "comp_child",
+		AccountID:      "acct_1",
+		EnvironmentID:  "env_1",
+		CreditBalances: map[string]float64{testCreditID: balance, "cred_other": 12},
+		Entitlements:   []*rulesengine.FeatureEntitlement{ent},
+		ParentID:       new(testParentID),
 	}
 }
 
@@ -895,7 +894,7 @@ func TestMergeParentCredits_PoolsTheParentBalanceIntoTheChild(t *testing.T) {
 	assert.Nil(t, ent.CreditTotal)
 	assert.Nil(t, ent.CreditUsed)
 	assert.Empty(t, merged.CreditPostpaid)
-	assert.Equal(t, testParentID, *merged.ParentID)
+	assert.Nil(t, merged.ParentID)
 }
 
 func TestMergeParentCredits_PoolsTheParentTotalAndRecomputesUsed(t *testing.T) {
@@ -936,39 +935,12 @@ func TestMergeParentCredits_ParentAtOrBelowZeroSharesNothing(t *testing.T) {
 	}
 }
 
-func TestMergeParentCredits_RevokedParentSharesNothing(t *testing.T) {
-	child := childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0)))
-	parent := parentCompany(100, new(300.0))
-	parent.Subscription = parentSubscription()
-
-	require.False(t, sharesCredits(parent))
-	merged := MergeParentCredits(child, parent)
-
-	assert.Equal(t, 10.0, merged.CreditBalances[testCreditID])
-	ent := merged.Entitlements[0]
-	assert.Equal(t, 10.0, *ent.CreditRemaining)
-	assert.Equal(t, 15.0, *ent.CreditSettled)
-	assert.Equal(t, 50.0, *ent.CreditTotal)
-	assert.Equal(t, 40.0, *ent.CreditUsed)
-}
-
-func TestMergeParentCredits_ParentWithSubscriptionAndPlanShares(t *testing.T) {
+func TestMergeParentCredits_ParentHoldingOnlyPacksShares(t *testing.T) {
 	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
 	parent := parentCompany(100, nil)
 	parent.Subscription = parentSubscription()
-	parent.BasePlanID = new("plan_parent")
-	parent.PlanIDs = []string{"plan_parent"}
 
-	merged := MergeParentCredits(child, parent)
-
-	assert.Equal(t, 110.0, merged.CreditBalances[testCreditID])
-}
-
-func TestMergeParentCredits_ParentWithNoSubscriptionAndNoPlanShares(t *testing.T) {
-	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
-	parent := parentCompany(100, nil)
-
-	require.True(t, parent.Subscription == nil && len(parent.PlanIDs) == 0)
+	require.True(t, parent.BasePlanID == nil && len(parent.PlanIDs) == 0 && len(parent.PlanVersionIDs) == 0)
 	merged := MergeParentCredits(child, parent)
 
 	assert.Equal(t, 110.0, merged.CreditBalances[testCreditID])
@@ -976,7 +948,7 @@ func TestMergeParentCredits_ParentWithNoSubscriptionAndNoPlanShares(t *testing.T
 }
 
 func TestMergeParentCredits_InsertsACreditTheChildLacks(t *testing.T) {
-	child := &rulesengine.Company{ID: "comp_child", ParentCreditIDs: []string{testCreditID}, ParentID: new(testParentID)}
+	child := &rulesengine.Company{ID: "comp_child", ParentID: new(testParentID)}
 
 	merged := MergeParentCredits(child, parentCompany(100, nil))
 
@@ -984,26 +956,26 @@ func TestMergeParentCredits_InsertsACreditTheChildLacks(t *testing.T) {
 	assert.Empty(t, merged.Entitlements)
 }
 
-func TestMergeParentCredits_PoolsOnlyListedCredits(t *testing.T) {
+func TestMergeParentCredits_PoolsEveryCreditTheParentHolds(t *testing.T) {
 	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
 	parent := parentCompany(100, nil)
 	parent.CreditBalances["cred_other"] = 40
-	parent.CreditBalances["cred_unlisted"] = 70
+	parent.CreditBalances["cred_parent_only"] = 70
 
 	merged := MergeParentCredits(child, parent)
 
-	assert.Equal(t, map[string]float64{testCreditID: 110, "cred_other": 12}, merged.CreditBalances)
+	assert.Equal(t, map[string]float64{testCreditID: 110, "cred_other": 52, "cred_parent_only": 70}, merged.CreditBalances)
 }
 
-func TestMergeParentCredits_ClearsTheListSoASecondMergeIsANoOp(t *testing.T) {
+func TestMergeParentCredits_ClearsParentIDSoASecondMergeIsANoOp(t *testing.T) {
 	child := childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0)))
 	parent := parentCompany(100, new(300.0))
 
 	merged := MergeParentCredits(child, parent)
 	again := MergeParentCredits(merged, parent)
 
-	assert.Empty(t, merged.ParentCreditIDs)
-	assert.Equal(t, []string{testCreditID}, []string(child.ParentCreditIDs))
+	assert.Nil(t, merged.ParentID)
+	assert.Equal(t, testParentID, *child.ParentID)
 	assert.Equal(t, merged.CreditBalances, again.CreditBalances)
 	assert.Equal(t, 110.0, again.CreditBalances[testCreditID])
 	ent := again.Entitlements[0]
@@ -1013,18 +985,48 @@ func TestMergeParentCredits_ClearsTheListSoASecondMergeIsANoOp(t *testing.T) {
 	assert.Equal(t, 240.0, *ent.CreditUsed)
 }
 
-func TestMergeParentCredits_EmptyListPoolsNothing(t *testing.T) {
-	child := childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0)))
-	child.ParentCreditIDs = nil
+func TestMergeParentCredits_LeavesAloneAChildItCannotMerge(t *testing.T) {
+	tests := []struct {
+		name   string
+		child  func() *rulesengine.Company
+		parent *rulesengine.Company
+	}{
+		{
+			name: "no parent id",
+			child: func() *rulesengine.Company {
+				child := childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0)))
+				child.ParentID = nil
+				return child
+			},
+			parent: parentCompany(100, new(300.0)),
+		},
+		{
+			name:   "another company's parent",
+			child:  func() *rulesengine.Company { return childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0))) },
+			parent: &rulesengine.Company{ID: "comp_stranger", CreditBalances: map[string]float64{testCreditID: 100}},
+		},
+		{
+			name:   "no parent",
+			child:  func() *rulesengine.Company { return childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0))) },
+			parent: nil,
+		},
+	}
 
-	merged := MergeParentCredits(child, parentCompany(100, new(300.0)))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			child := tt.child()
 
-	assert.Equal(t, map[string]float64{testCreditID: 10, "cred_other": 12}, merged.CreditBalances)
-	ent := merged.Entitlements[0]
-	assert.Equal(t, 10.0, *ent.CreditRemaining)
-	assert.Equal(t, 15.0, *ent.CreditSettled)
-	assert.Equal(t, 50.0, *ent.CreditTotal)
-	assert.Equal(t, 40.0, *ent.CreditUsed)
+			merged := MergeParentCredits(child, tt.parent)
+
+			assert.Equal(t, child.ParentID, merged.ParentID)
+			assert.Equal(t, map[string]float64{testCreditID: 10, "cred_other": 12}, merged.CreditBalances)
+			ent := merged.Entitlements[0]
+			assert.Equal(t, 10.0, *ent.CreditRemaining)
+			assert.Equal(t, 15.0, *ent.CreditSettled)
+			assert.Equal(t, 50.0, *ent.CreditTotal)
+			assert.Equal(t, 40.0, *ent.CreditUsed)
+		})
+	}
 }
 
 func TestMergeParentCredits_LeavesTheChildUnchanged(t *testing.T) {
@@ -1053,36 +1055,6 @@ func TestPartialCompany_ParentID(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, cleared.ParentID)
 	assert.Equal(t, "comp_parent", *merged.ParentID)
-}
-
-func TestPartialCompany_ParentCreditIDs(t *testing.T) {
-	existing := baseCompany()
-	existing.ParentCreditIDs = []string{"credit-1", "credit-2"}
-
-	merged, err := PartialCompany(existing, json.RawMessage(`{"parent_credit_ids":["credit-3"]}`))
-	require.NoError(t, err)
-	assert.Equal(t, []string{"credit-3"}, []string(merged.ParentCreditIDs))
-	assert.Equal(t, []string{"credit-1", "credit-2"}, []string(existing.ParentCreditIDs))
-}
-
-func TestPartialCompany_CreditBalancesKeepParentCreditIDs(t *testing.T) {
-	existing := baseCompany()
-	existing.ParentCreditIDs = []string{"credit-1"}
-	existing.Entitlements = []*rulesengine.FeatureEntitlement{{CreditID: new("credit-1"), CreditRemaining: new(100.0)}}
-
-	merged, err := PartialCompany(existing, json.RawMessage(`{"credit_balances":{"credit-1":40.0}}`))
-	require.NoError(t, err)
-	assert.Equal(t, []string{"credit-1"}, []string(merged.ParentCreditIDs))
-	assert.Equal(t, 40.0, *merged.Entitlements[0].CreditRemaining)
-}
-
-func TestDeepCopyCompany_ParentCreditIDs(t *testing.T) {
-	orig := &rulesengine.Company{ID: "comp_child", ParentCreditIDs: []string{testCreditID}}
-
-	cp := DeepCopyCompany(orig)
-	cp.ParentCreditIDs[0] = "cred_other"
-
-	assert.Equal(t, testCreditID, orig.ParentCreditIDs[0])
 }
 
 func TestDeepCopyCompany_ParentID(t *testing.T) {

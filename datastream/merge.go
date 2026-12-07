@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"slices"
 
 	"github.com/schematichq/schematic-go/rulesengine"
 )
@@ -101,12 +100,6 @@ func PartialCompany(existing *rulesengine.Company, partialJSON json.RawMessage) 
 			}
 			merged.Metrics = upsertMetrics(merged.Metrics, incoming)
 			metricsUpdated = true
-		case "parent_credit_ids":
-			var ids []string
-			if err := json.Unmarshal(raw, &ids); err != nil {
-				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
-			}
-			merged.ParentCreditIDs = ids
 		case "parent_id":
 			if err := json.Unmarshal(raw, &merged.ParentID); err != nil {
 				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
@@ -213,23 +206,20 @@ func syncEntitlementDerivedFields(
 	return result
 }
 
-// MergeParentCredits returns a copy of child with the parent's spendable
-// credits pooled in, the way the API pools them for a child, for the credits
-// the child's ParentCreditIDs lists. Only credit balances and the credit
-// figures on the child's entitlements change; child is not mutated.
+// MergeParentCredits returns a copy of child with every spendable credit
+// balance its parent holds pooled in, the way the API pools them for a child.
+// Only ParentID, credit balances and the credit figures on the child's
+// entitlements change; child is not mutated. A child without a ParentID, or a
+// parent that isn't the one it names, comes back as an unchanged copy.
 func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company {
 	merged := DeepCopyCompany(child)
-	if merged == nil {
-		return nil
-	}
-
-	// Merged figures already hold the parent's share; clearing the list makes
-	// merging them again a no-op instead of a double count.
-	parentCreditIDs := merged.ParentCreditIDs
-	merged.ParentCreditIDs = nil
-	if parent == nil || !sharesCredits(parent) {
+	if merged == nil || merged.ParentID == nil || parent == nil || parent.ID != *merged.ParentID {
 		return merged
 	}
+
+	// Merged figures already hold the parent's share; clearing ParentID makes
+	// merging them again a no-op instead of a double count.
+	merged.ParentID = nil
 
 	for i, ent := range merged.Entitlements {
 		if ent != nil {
@@ -239,9 +229,6 @@ func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company
 	}
 
 	for creditID, parentBalance := range parent.CreditBalances {
-		if !slices.Contains(parentCreditIDs, creditID) {
-			continue
-		}
 		spendable := max(parentBalance, 0)
 		if spendable <= 0 {
 			continue
@@ -288,12 +275,6 @@ func parentCreditTotal(parent *rulesengine.Company, creditID string) *float64 {
 		}
 	}
 	return nil
-}
-
-// The payload has no revoked flag, so read it off the shape the API builds for
-// one: a subscription kept with its base plan and add-ons stripped.
-func sharesCredits(parent *rulesengine.Company) bool {
-	return parent.Subscription == nil || parent.BasePlanID != nil || len(parent.PlanIDs) > 0
 }
 
 // PartialUser merges a partial JSON update into an existing User and returns
@@ -389,10 +370,6 @@ func DeepCopyCompany(c *rulesengine.Company) *rulesengine.Company {
 	}
 
 	maps.Copy(cp.Keys, c.Keys)
-
-	if c.ParentCreditIDs != nil {
-		cp.ParentCreditIDs = append([]string{}, c.ParentCreditIDs...)
-	}
 
 	if c.ParentID != nil {
 		v := *c.ParentID

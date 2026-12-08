@@ -40,11 +40,17 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    CancelAtPeriodEnd: schematichq.Bool(
 //	        true,
 //	    ),
+//	    CompanyType: schematichq.String(
+//	        "company_type",
+//	    ),
 //	    CreditTypeIDs: []*string{
 //	        schematichq.String(
 //	            "credit_type_ids",
 //	        ),
 //	    },
+//	    ExcludeChildren: schematichq.Bool(
+//	        true,
+//	    ),
 //	    HasScheduledDowngrade: schematichq.Bool(
 //	        true,
 //	    ),
@@ -55,6 +61,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    },
 //	    MonetizedSubscriptions: schematichq.Bool(
 //	        true,
+//	    ),
+//	    ParentID: schematichq.String(
+//	        "parent_id",
 //	    ),
 //	    PlanID: schematichq.String(
 //	        "plan_id",
@@ -295,15 +304,71 @@ func (c *Client) GetCompanyInferenceUsage(
 
 // Example:
 //
+//	request := &schematichq.SetCompanyParentRequestBody{}
+//	_, err := client.Companies.SetCompanyParent(
+//	    context.TODO(),
+//	    "company_id",
+//	    request,
+//	)
+func (c *Client) SetCompanyParent(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	request *schematichq.SetCompanyParentRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.SetCompanyParentResponse, error) {
+	response, err := c.WithRawResponse.SetCompanyParent(
+		ctx,
+		companyID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Companies.ClearCompanyParent(
+//	    context.TODO(),
+//	    "company_id",
+//	)
+func (c *Client) ClearCompanyParent(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	opts ...option.RequestOption,
+) (*schematichq.ClearCompanyParentResponse, error) {
+	response, err := c.WithRawResponse.ClearCompanyParent(
+		ctx,
+		companyID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.CountCompaniesRequest{
 //	    CancelAtPeriodEnd: schematichq.Bool(
 //	        true,
+//	    ),
+//	    CompanyType: schematichq.String(
+//	        "company_type",
 //	    ),
 //	    CreditTypeIDs: []*string{
 //	        schematichq.String(
 //	            "credit_type_ids",
 //	        ),
 //	    },
+//	    ExcludeChildren: schematichq.Bool(
+//	        true,
+//	    ),
 //	    HasScheduledDowngrade: schematichq.Bool(
 //	        true,
 //	    ),
@@ -314,6 +379,9 @@ func (c *Client) GetCompanyInferenceUsage(
 //	    },
 //	    MonetizedSubscriptions: schematichq.Bool(
 //	        true,
+//	    ),
+//	    ParentID: schematichq.String(
+//	        "parent_id",
 //	    ),
 //	    PlanID: schematichq.String(
 //	        "plan_id",

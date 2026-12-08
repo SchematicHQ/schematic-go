@@ -1542,7 +1542,7 @@ var (
 type RenewalDestinationRequestBody struct {
 	// The billing period the company moves to. Optional when the plan has one price in the custom plan's currency; required when it has several.
 	BillingPeriod *PlanPriceCadence `json:"billing_period,omitempty" url:"billing_period,omitempty"`
-	// A published standard base plan in the plan group, priced in the custom plan's currency.
+	// A published standard base plan, priced in the custom plan's currency.
 	PlanID string `json:"plan_id" url:"plan_id"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

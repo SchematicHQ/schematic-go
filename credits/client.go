@@ -422,6 +422,84 @@ func (c *Client) CountCreditBundles(
 
 // Example:
 //
+//	request := &schematichq.ListCompanyCreditOverdraftsRequest{
+//	    CompanyID: "company_id",
+//	}
+//	_, err := client.Credits.ListCompanyCreditOverdrafts(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListCompanyCreditOverdrafts(
+	ctx context.Context,
+	request *schematichq.ListCompanyCreditOverdraftsRequest,
+	opts ...option.RequestOption,
+) (*schematichq.ListCompanyCreditOverdraftsResponse, error) {
+	response, err := c.WithRawResponse.ListCompanyCreditOverdrafts(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.SaveCompanyCreditOverdraftRequestBody{
+//	    CompanyID: "company_id",
+//	    CreditID: "credit_id",
+//	}
+//	_, err := client.Credits.SaveCompanyCreditOverdraft(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) SaveCompanyCreditOverdraft(
+	ctx context.Context,
+	request *schematichq.SaveCompanyCreditOverdraftRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.SaveCompanyCreditOverdraftResponse, error) {
+	response, err := c.WithRawResponse.SaveCompanyCreditOverdraft(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	err := client.Credits.DeleteCompanyCreditOverdraft(
+//	    context.TODO(),
+//	    "company_id",
+//	    "credit_id",
+//	)
+func (c *Client) DeleteCompanyCreditOverdraft(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	// credit_id
+	creditID string,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.DeleteCompanyCreditOverdraft(
+		ctx,
+		companyID,
+		creditID,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
 //	request := &schematichq.CountBillingCreditsRequest{
 //	    IDs: []*string{
 //	        schematichq.String(

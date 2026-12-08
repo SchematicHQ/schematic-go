@@ -11,15 +11,18 @@ import (
 )
 
 var (
-	createDataExportRequestBodyFieldExportType     = big.NewInt(1 << 0)
-	createDataExportRequestBodyFieldMetadata       = big.NewInt(1 << 1)
-	createDataExportRequestBodyFieldOutputFileType = big.NewInt(1 << 2)
+	createDataExportRequestBodyFieldExportType                               = big.NewInt(1 << 0)
+	createDataExportRequestBodyFieldMetadata                                 = big.NewInt(1 << 1)
+	createDataExportRequestBodyFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 2)
+	createDataExportRequestBodyFieldOutputFileType                           = big.NewInt(1 << 3)
 )
 
 type CreateDataExportRequestBody struct {
-	ExportType     DataExportType           `json:"export_type" url:"-"`
-	Metadata       *DataExportMetadata      `json:"metadata,omitempty" url:"-"`
-	OutputFileType DataExportOutputFileType `json:"output_file_type" url:"-"`
+	ExportType DataExportType      `json:"export_type" url:"-"`
+	Metadata   *DataExportMetadata `json:"metadata,omitempty" url:"-"`
+	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
+	NotificationEmailRecipientEmailAddresses []string                 `json:"notification_email_recipient_email_addresses,omitempty" url:"-"`
+	OutputFileType                           DataExportOutputFileType `json:"output_file_type" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -46,6 +49,13 @@ func (c *CreateDataExportRequestBody) SetExportType(exportType DataExportType) {
 func (c *CreateDataExportRequestBody) SetMetadata(metadata *DataExportMetadata) {
 	c.Metadata = metadata
 	c.require(createDataExportRequestBodyFieldMetadata)
+}
+
+// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateDataExportRequestBody) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
+	c.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
+	c.require(createDataExportRequestBodyFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetOutputFileType sets the OutputFileType field and marks it as non-optional;
@@ -133,11 +143,10 @@ func (l *ListDataExportsRequest) SetOffset(offset *int64) {
 }
 
 var (
-	auditLogExportMetadataFieldActorType                                = big.NewInt(1 << 0)
-	auditLogExportMetadataFieldEndTime                                  = big.NewInt(1 << 1)
-	auditLogExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 2)
-	auditLogExportMetadataFieldQ                                        = big.NewInt(1 << 3)
-	auditLogExportMetadataFieldStartTime                                = big.NewInt(1 << 4)
+	auditLogExportMetadataFieldActorType = big.NewInt(1 << 0)
+	auditLogExportMetadataFieldEndTime   = big.NewInt(1 << 1)
+	auditLogExportMetadataFieldQ         = big.NewInt(1 << 2)
+	auditLogExportMetadataFieldStartTime = big.NewInt(1 << 3)
 )
 
 type AuditLogExportMetadata struct {
@@ -145,8 +154,6 @@ type AuditLogExportMetadata struct {
 	ActorType *string `json:"actor_type,omitempty" url:"actor_type,omitempty"`
 	// Restrict the export to audit log entries that started before this time
 	EndTime *time.Time `json:"end_time,omitempty" url:"end_time,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 	// Free-text search over audit log entries
 	Q *string `json:"q,omitempty" url:"q,omitempty"`
 	// Restrict the export to audit log entries that started at or after this time
@@ -171,13 +178,6 @@ func (a *AuditLogExportMetadata) GetEndTime() *time.Time {
 		return nil
 	}
 	return a.EndTime
-}
-
-func (a *AuditLogExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if a == nil {
-		return nil
-	}
-	return a.NotificationEmailRecipientEmailAddresses
 }
 
 func (a *AuditLogExportMetadata) GetQ() *string {
@@ -222,13 +222,6 @@ func (a *AuditLogExportMetadata) SetActorType(actorType *string) {
 func (a *AuditLogExportMetadata) SetEndTime(endTime *time.Time) {
 	a.EndTime = endTime
 	a.require(auditLogExportMetadataFieldEndTime)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AuditLogExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	a.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	a.require(auditLogExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetQ sets the Q field and marks it as non-optional;
@@ -300,30 +293,29 @@ func (a *AuditLogExportMetadata) String() string {
 }
 
 var (
-	companyFeatureUsageExportMetadataFieldCancelAtPeriodEnd                        = big.NewInt(1 << 0)
-	companyFeatureUsageExportMetadataFieldCompanyIDs                               = big.NewInt(1 << 1)
-	companyFeatureUsageExportMetadataFieldCreditTypeIDs                            = big.NewInt(1 << 2)
-	companyFeatureUsageExportMetadataFieldEntityKeyDefinitionIDs                   = big.NewInt(1 << 3)
-	companyFeatureUsageExportMetadataFieldEntityTraitDefinitionIDs                 = big.NewInt(1 << 4)
-	companyFeatureUsageExportMetadataFieldFeatureIDs                               = big.NewInt(1 << 5)
-	companyFeatureUsageExportMetadataFieldHasScheduledDowngrade                    = big.NewInt(1 << 6)
-	companyFeatureUsageExportMetadataFieldMonetizedSubscriptions                   = big.NewInt(1 << 7)
-	companyFeatureUsageExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 8)
-	companyFeatureUsageExportMetadataFieldPlanID                                   = big.NewInt(1 << 9)
-	companyFeatureUsageExportMetadataFieldPlanIDs                                  = big.NewInt(1 << 10)
-	companyFeatureUsageExportMetadataFieldPlanVersionID                            = big.NewInt(1 << 11)
-	companyFeatureUsageExportMetadataFieldPlanVersionUnpublished                   = big.NewInt(1 << 12)
-	companyFeatureUsageExportMetadataFieldQ                                        = big.NewInt(1 << 13)
-	companyFeatureUsageExportMetadataFieldSortOrderColumn                          = big.NewInt(1 << 14)
-	companyFeatureUsageExportMetadataFieldSortOrderDirection                       = big.NewInt(1 << 15)
-	companyFeatureUsageExportMetadataFieldSubscriptionStatuses                     = big.NewInt(1 << 16)
-	companyFeatureUsageExportMetadataFieldSubscriptionTypes                        = big.NewInt(1 << 17)
-	companyFeatureUsageExportMetadataFieldVisibleColumns                           = big.NewInt(1 << 18)
-	companyFeatureUsageExportMetadataFieldWithEntitlementFor                       = big.NewInt(1 << 19)
-	companyFeatureUsageExportMetadataFieldWithSubscription                         = big.NewInt(1 << 20)
-	companyFeatureUsageExportMetadataFieldWithoutFeatureOverrideFor                = big.NewInt(1 << 21)
-	companyFeatureUsageExportMetadataFieldWithoutPlan                              = big.NewInt(1 << 22)
-	companyFeatureUsageExportMetadataFieldWithoutSubscription                      = big.NewInt(1 << 23)
+	companyFeatureUsageExportMetadataFieldCancelAtPeriodEnd         = big.NewInt(1 << 0)
+	companyFeatureUsageExportMetadataFieldCompanyIDs                = big.NewInt(1 << 1)
+	companyFeatureUsageExportMetadataFieldCreditTypeIDs             = big.NewInt(1 << 2)
+	companyFeatureUsageExportMetadataFieldEntityKeyDefinitionIDs    = big.NewInt(1 << 3)
+	companyFeatureUsageExportMetadataFieldEntityTraitDefinitionIDs  = big.NewInt(1 << 4)
+	companyFeatureUsageExportMetadataFieldFeatureIDs                = big.NewInt(1 << 5)
+	companyFeatureUsageExportMetadataFieldHasScheduledDowngrade     = big.NewInt(1 << 6)
+	companyFeatureUsageExportMetadataFieldMonetizedSubscriptions    = big.NewInt(1 << 7)
+	companyFeatureUsageExportMetadataFieldPlanID                    = big.NewInt(1 << 8)
+	companyFeatureUsageExportMetadataFieldPlanIDs                   = big.NewInt(1 << 9)
+	companyFeatureUsageExportMetadataFieldPlanVersionID             = big.NewInt(1 << 10)
+	companyFeatureUsageExportMetadataFieldPlanVersionUnpublished    = big.NewInt(1 << 11)
+	companyFeatureUsageExportMetadataFieldQ                         = big.NewInt(1 << 12)
+	companyFeatureUsageExportMetadataFieldSortOrderColumn           = big.NewInt(1 << 13)
+	companyFeatureUsageExportMetadataFieldSortOrderDirection        = big.NewInt(1 << 14)
+	companyFeatureUsageExportMetadataFieldSubscriptionStatuses      = big.NewInt(1 << 15)
+	companyFeatureUsageExportMetadataFieldSubscriptionTypes         = big.NewInt(1 << 16)
+	companyFeatureUsageExportMetadataFieldVisibleColumns            = big.NewInt(1 << 17)
+	companyFeatureUsageExportMetadataFieldWithEntitlementFor        = big.NewInt(1 << 18)
+	companyFeatureUsageExportMetadataFieldWithSubscription          = big.NewInt(1 << 19)
+	companyFeatureUsageExportMetadataFieldWithoutFeatureOverrideFor = big.NewInt(1 << 20)
+	companyFeatureUsageExportMetadataFieldWithoutPlan               = big.NewInt(1 << 21)
+	companyFeatureUsageExportMetadataFieldWithoutSubscription       = big.NewInt(1 << 22)
 )
 
 type CompanyFeatureUsageExportMetadata struct {
@@ -343,8 +335,6 @@ type CompanyFeatureUsageExportMetadata struct {
 	HasScheduledDowngrade *bool `json:"has_scheduled_downgrade,omitempty" url:"has_scheduled_downgrade,omitempty"`
 	// Restrict the export to companies with (or without) a monetized subscription
 	MonetizedSubscriptions *bool `json:"monetized_subscriptions,omitempty" url:"monetized_subscriptions,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 	// Restrict the export to companies on this plan ID (starting with 'plan_')
 	PlanID *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
 	// Restrict the export to companies on any of these plan IDs
@@ -437,13 +427,6 @@ func (c *CompanyFeatureUsageExportMetadata) GetMonetizedSubscriptions() *bool {
 		return nil
 	}
 	return c.MonetizedSubscriptions
-}
-
-func (c *CompanyFeatureUsageExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if c == nil {
-		return nil
-	}
-	return c.NotificationEmailRecipientEmailAddresses
 }
 
 func (c *CompanyFeatureUsageExportMetadata) GetPlanID() *string {
@@ -621,13 +604,6 @@ func (c *CompanyFeatureUsageExportMetadata) SetHasScheduledDowngrade(hasSchedule
 func (c *CompanyFeatureUsageExportMetadata) SetMonetizedSubscriptions(monetizedSubscriptions *bool) {
 	c.MonetizedSubscriptions = monetizedSubscriptions
 	c.require(companyFeatureUsageExportMetadataFieldMonetizedSubscriptions)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyFeatureUsageExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	c.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	c.require(companyFeatureUsageExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -832,9 +808,8 @@ func (c CompanyFeatureUsageExportMetadataVisibleColumnsItem) Ptr() *CompanyFeatu
 }
 
 var (
-	creditBalanceExportMetadataFieldBillingCreditID                          = big.NewInt(1 << 0)
-	creditBalanceExportMetadataFieldCompanyID                                = big.NewInt(1 << 1)
-	creditBalanceExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 2)
+	creditBalanceExportMetadataFieldBillingCreditID = big.NewInt(1 << 0)
+	creditBalanceExportMetadataFieldCompanyID       = big.NewInt(1 << 1)
 )
 
 // Rows are consistent within a page of 250 companies. The As Of column marks when the export started; in a large environment, later pages may include usage recorded after that time.
@@ -843,8 +818,6 @@ type CreditBalanceExportMetadata struct {
 	BillingCreditID *string `json:"billing_credit_id,omitempty" url:"billing_credit_id,omitempty"`
 	// Restrict the export to balances for this company ID (starting with 'comp_')
 	CompanyID *string `json:"company_id,omitempty" url:"company_id,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -865,13 +838,6 @@ func (c *CreditBalanceExportMetadata) GetCompanyID() *string {
 		return nil
 	}
 	return c.CompanyID
-}
-
-func (c *CreditBalanceExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if c == nil {
-		return nil
-	}
-	return c.NotificationEmailRecipientEmailAddresses
 }
 
 func (c *CreditBalanceExportMetadata) GetExtraProperties() map[string]interface{} {
@@ -902,13 +868,6 @@ func (c *CreditBalanceExportMetadata) SetBillingCreditID(billingCreditID *string
 func (c *CreditBalanceExportMetadata) SetCompanyID(companyID *string) {
 	c.CompanyID = companyID
 	c.require(creditBalanceExportMetadataFieldCompanyID)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreditBalanceExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	c.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	c.require(creditBalanceExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 func (c *CreditBalanceExportMetadata) UnmarshalJSON(data []byte) error {
@@ -954,14 +913,13 @@ func (c *CreditBalanceExportMetadata) String() string {
 }
 
 var (
-	creditLedgerExportMetadataFieldBillingCreditID                          = big.NewInt(1 << 0)
-	creditLedgerExportMetadataFieldCompanyID                                = big.NewInt(1 << 1)
-	creditLedgerExportMetadataFieldEndTime                                  = big.NewInt(1 << 2)
-	creditLedgerExportMetadataFieldEventType                                = big.NewInt(1 << 3)
-	creditLedgerExportMetadataFieldFeatureID                                = big.NewInt(1 << 4)
-	creditLedgerExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 5)
-	creditLedgerExportMetadataFieldSourceEventID                            = big.NewInt(1 << 6)
-	creditLedgerExportMetadataFieldStartTime                                = big.NewInt(1 << 7)
+	creditLedgerExportMetadataFieldBillingCreditID = big.NewInt(1 << 0)
+	creditLedgerExportMetadataFieldCompanyID       = big.NewInt(1 << 1)
+	creditLedgerExportMetadataFieldEndTime         = big.NewInt(1 << 2)
+	creditLedgerExportMetadataFieldEventType       = big.NewInt(1 << 3)
+	creditLedgerExportMetadataFieldFeatureID       = big.NewInt(1 << 4)
+	creditLedgerExportMetadataFieldSourceEventID   = big.NewInt(1 << 5)
+	creditLedgerExportMetadataFieldStartTime       = big.NewInt(1 << 6)
 )
 
 type CreditLedgerExportMetadata struct {
@@ -975,8 +933,6 @@ type CreditLedgerExportMetadata struct {
 	EventType *CreditLedgerExportMetadataEventType `json:"event_type,omitempty" url:"event_type,omitempty"`
 	// Restrict the export to ledger entries for this feature ID (starting with 'feat_')
 	FeatureID *string `json:"feature_id,omitempty" url:"feature_id,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 	// Restrict the export to ledger entries drawn by this track or inference event, using the event ID that POST /events returned for it
 	SourceEventID *string `json:"source_event_id,omitempty" url:"source_event_id,omitempty"`
 	// Restrict the export to ledger entries that occurred at or after this time
@@ -1022,13 +978,6 @@ func (c *CreditLedgerExportMetadata) GetFeatureID() *string {
 		return nil
 	}
 	return c.FeatureID
-}
-
-func (c *CreditLedgerExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if c == nil {
-		return nil
-	}
-	return c.NotificationEmailRecipientEmailAddresses
 }
 
 func (c *CreditLedgerExportMetadata) GetSourceEventID() *string {
@@ -1094,13 +1043,6 @@ func (c *CreditLedgerExportMetadata) SetEventType(eventType *CreditLedgerExportM
 func (c *CreditLedgerExportMetadata) SetFeatureID(featureID *string) {
 	c.FeatureID = featureID
 	c.require(creditLedgerExportMetadataFieldFeatureID)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreditLedgerExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	c.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	c.require(creditLedgerExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetSourceEventID sets the SourceEventID field and marks it as non-optional;
@@ -1739,14 +1681,13 @@ func (d DataExportType) Ptr() *DataExportType {
 }
 
 var (
-	eventExportMetadataFieldCompanyID                                = big.NewInt(1 << 0)
-	eventExportMetadataFieldEndTime                                  = big.NewInt(1 << 1)
-	eventExportMetadataFieldEventSubtype                             = big.NewInt(1 << 2)
-	eventExportMetadataFieldEventTypes                               = big.NewInt(1 << 3)
-	eventExportMetadataFieldFlagID                                   = big.NewInt(1 << 4)
-	eventExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 5)
-	eventExportMetadataFieldStartTime                                = big.NewInt(1 << 6)
-	eventExportMetadataFieldUserID                                   = big.NewInt(1 << 7)
+	eventExportMetadataFieldCompanyID    = big.NewInt(1 << 0)
+	eventExportMetadataFieldEndTime      = big.NewInt(1 << 1)
+	eventExportMetadataFieldEventSubtype = big.NewInt(1 << 2)
+	eventExportMetadataFieldEventTypes   = big.NewInt(1 << 3)
+	eventExportMetadataFieldFlagID       = big.NewInt(1 << 4)
+	eventExportMetadataFieldStartTime    = big.NewInt(1 << 5)
+	eventExportMetadataFieldUserID       = big.NewInt(1 << 6)
 )
 
 type EventExportMetadata struct {
@@ -1760,8 +1701,6 @@ type EventExportMetadata struct {
 	EventTypes []EventExportMetadataEventTypesItem `json:"event_types,omitempty" url:"event_types,omitempty"`
 	// Restrict the export to flag-check events for this flag ID (starting with 'flag_')
 	FlagID *string `json:"flag_id,omitempty" url:"flag_id,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 	// Restrict the export to events captured at or after this time
 	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
 	// Restrict the export to events for this user ID (starting with 'user_')
@@ -1807,13 +1746,6 @@ func (e *EventExportMetadata) GetFlagID() *string {
 		return nil
 	}
 	return e.FlagID
-}
-
-func (e *EventExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if e == nil {
-		return nil
-	}
-	return e.NotificationEmailRecipientEmailAddresses
 }
 
 func (e *EventExportMetadata) GetStartTime() *time.Time {
@@ -1879,13 +1811,6 @@ func (e *EventExportMetadata) SetEventTypes(eventTypes []EventExportMetadataEven
 func (e *EventExportMetadata) SetFlagID(flagID *string) {
 	e.FlagID = flagID
 	e.require(eventExportMetadataFieldFlagID)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (e *EventExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	e.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	e.require(eventExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetStartTime sets the StartTime field and marks it as non-optional;
@@ -1985,13 +1910,12 @@ func (e EventExportMetadataEventTypesItem) Ptr() *EventExportMetadataEventTypesI
 }
 
 var (
-	userExportMetadataFieldCompanyID                                = big.NewInt(1 << 0)
-	userExportMetadataFieldEntityKeyDefinitionIDs                   = big.NewInt(1 << 1)
-	userExportMetadataFieldEntityTraitDefinitionIDs                 = big.NewInt(1 << 2)
-	userExportMetadataFieldIDs                                      = big.NewInt(1 << 3)
-	userExportMetadataFieldNotificationEmailRecipientEmailAddresses = big.NewInt(1 << 4)
-	userExportMetadataFieldPlanID                                   = big.NewInt(1 << 5)
-	userExportMetadataFieldQ                                        = big.NewInt(1 << 6)
+	userExportMetadataFieldCompanyID                = big.NewInt(1 << 0)
+	userExportMetadataFieldEntityKeyDefinitionIDs   = big.NewInt(1 << 1)
+	userExportMetadataFieldEntityTraitDefinitionIDs = big.NewInt(1 << 2)
+	userExportMetadataFieldIDs                      = big.NewInt(1 << 3)
+	userExportMetadataFieldPlanID                   = big.NewInt(1 << 4)
+	userExportMetadataFieldQ                        = big.NewInt(1 << 5)
 )
 
 // Exports one row per user, oldest first. Omitting every filter exports every user in the environment.
@@ -2004,8 +1928,6 @@ type UserExportMetadata struct {
 	EntityTraitDefinitionIDs []string `json:"entity_trait_definition_ids,omitempty" url:"entity_trait_definition_ids,omitempty"`
 	// Restrict the export to these user IDs (starting with 'user_')
 	IDs []string `json:"ids,omitempty" url:"ids,omitempty"`
-	// Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
-	NotificationEmailRecipientEmailAddresses []string `json:"notification_email_recipient_email_addresses,omitempty" url:"notification_email_recipient_email_addresses,omitempty"`
 	// Restrict the export to users in a company on this plan or add-on ID (starting with 'plan_')
 	PlanID *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
 	// Search users by name, keys or string traits
@@ -2044,13 +1966,6 @@ func (u *UserExportMetadata) GetIDs() []string {
 		return nil
 	}
 	return u.IDs
-}
-
-func (u *UserExportMetadata) GetNotificationEmailRecipientEmailAddresses() []string {
-	if u == nil {
-		return nil
-	}
-	return u.NotificationEmailRecipientEmailAddresses
 }
 
 func (u *UserExportMetadata) GetPlanID() *string {
@@ -2109,13 +2024,6 @@ func (u *UserExportMetadata) SetEntityTraitDefinitionIDs(entityTraitDefinitionID
 func (u *UserExportMetadata) SetIDs(ids []string) {
 	u.IDs = ids
 	u.require(userExportMetadataFieldIDs)
-}
-
-// SetNotificationEmailRecipientEmailAddresses sets the NotificationEmailRecipientEmailAddresses field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserExportMetadata) SetNotificationEmailRecipientEmailAddresses(notificationEmailRecipientEmailAddresses []string) {
-	u.NotificationEmailRecipientEmailAddresses = notificationEmailRecipientEmailAddresses
-	u.require(userExportMetadataFieldNotificationEmailRecipientEmailAddresses)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;

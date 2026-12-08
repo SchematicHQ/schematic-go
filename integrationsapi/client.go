@@ -194,6 +194,29 @@ func (c *Client) LoadSampleDataSet(
 
 // Example:
 //
+//	request := &schematichq.SetStripePaymentsOnlyRequestBody{}
+//	_, err := client.Integrationsapi.SetStripePaymentsOnly(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) SetStripePaymentsOnly(
+	ctx context.Context,
+	request *schematichq.SetStripePaymentsOnlyRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.SetStripePaymentsOnlyResponse, error) {
+	response, err := c.WithRawResponse.SetStripePaymentsOnly(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	_, err := client.Integrationsapi.GetStripeSandboxClaimLink(
 //	    context.TODO(),
 //	)
@@ -383,6 +406,85 @@ func (c *Client) GetZuoraCalloutSigningSecret(
 ) (*schematichq.GetZuoraCalloutSigningSecretResponse, error) {
 	response, err := c.WithRawResponse.GetZuoraCalloutSigningSecret(
 		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.ListZuoraCreditBundleMappingsRequest{
+//	    Limit: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	    Offset: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	}
+//	_, err := client.Integrationsapi.ListZuoraCreditBundleMappings(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListZuoraCreditBundleMappings(
+	ctx context.Context,
+	request *schematichq.ListZuoraCreditBundleMappingsRequest,
+	opts ...option.RequestOption,
+) (*schematichq.ListZuoraCreditBundleMappingsResponse, error) {
+	response, err := c.WithRawResponse.ListZuoraCreditBundleMappings(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.UpsertZuoraCreditBundleMappingRequestBody{
+//	    CreditBundleID: "credit_bundle_id",
+//	    RatePlanID: "rate_plan_id",
+//	}
+//	_, err := client.Integrationsapi.UpsertZuoraCreditBundleMapping(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) UpsertZuoraCreditBundleMapping(
+	ctx context.Context,
+	request *schematichq.UpsertZuoraCreditBundleMappingRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.UpsertZuoraCreditBundleMappingResponse, error) {
+	response, err := c.WithRawResponse.UpsertZuoraCreditBundleMapping(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Integrationsapi.DeleteZuoraCreditBundleMapping(
+//	    context.TODO(),
+//	    "mapping_id",
+//	)
+func (c *Client) DeleteZuoraCreditBundleMapping(
+	ctx context.Context,
+	// mapping_id
+	mappingID string,
+	opts ...option.RequestOption,
+) (*schematichq.DeleteZuoraCreditBundleMappingResponse, error) {
+	response, err := c.WithRawResponse.DeleteZuoraCreditBundleMapping(
+		ctx,
+		mappingID,
 		opts...,
 	)
 	if err != nil {

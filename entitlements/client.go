@@ -953,6 +953,7 @@ func (c *Client) GetCompanyUserUsageMetrics(
 //
 //	request := &schematichq.ListCompanyUserUsageRequest{
 //	    CompanyID: "company_id",
+//	    Currency: schematichq.CurrencyAed.Ptr(),
 //	    EndTime: schematichq.Time(
 //	        schematichq.MustParseDateTime(
 //	            "2024-01-15T09:30:00Z",
@@ -961,7 +962,7 @@ func (c *Client) GetCompanyUserUsageMetrics(
 //	    FeatureID: schematichq.String(
 //	        "feature_id",
 //	    ),
-//	    Metric: schematichq.UserUsageMetricCredits,
+//	    Metric: schematichq.UserUsageMetricCost,
 //	    Limit: schematichq.Int64(
 //	        int64(1000000),
 //	    ),
@@ -998,6 +999,7 @@ func (c *Client) ListCompanyUserUsage(
 //
 //	request := &schematichq.CountCompanyUserUsageRequest{
 //	    CompanyID: "company_id",
+//	    Currency: schematichq.CurrencyAed.Ptr(),
 //	    EndTime: schematichq.Time(
 //	        schematichq.MustParseDateTime(
 //	            "2024-01-15T09:30:00Z",
@@ -1006,7 +1008,7 @@ func (c *Client) ListCompanyUserUsage(
 //	    FeatureID: schematichq.String(
 //	        "feature_id",
 //	    ),
-//	    Metric: schematichq.UserUsageMetricCredits,
+//	    Metric: schematichq.UserUsageMetricCost,
 //	    Limit: schematichq.Int64(
 //	        int64(1000000),
 //	    ),

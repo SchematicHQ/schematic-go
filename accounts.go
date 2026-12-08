@@ -992,6 +992,28 @@ func (a *AuditLogResponseData) String() string {
 	return fmt.Sprintf("%#v", a)
 }
 
+type ClientAppName string
+
+const (
+	ClientAppNameStripeApp ClientAppName = "stripe_app"
+	ClientAppNameWebApp    ClientAppName = "web_app"
+)
+
+func NewClientAppNameFromString(s string) (ClientAppName, error) {
+	switch s {
+	case "stripe_app":
+		return ClientAppNameStripeApp, nil
+	case "web_app":
+		return ClientAppNameWebApp, nil
+	}
+	var t ClientAppName
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClientAppName) Ptr() *ClientAppName {
+	return &c
+}
+
 var (
 	getOnboardingStateRespFieldAgentConnectedAt = big.NewInt(1 << 0)
 	getOnboardingStateRespFieldCountry          = big.NewInt(1 << 1)
@@ -2128,16 +2150,151 @@ func (s *SlackConnectInviteView) String() string {
 }
 
 var (
+	whoAmIClientResponseDataFieldCurrentVersion  = big.NewInt(1 << 0)
+	whoAmIClientResponseDataFieldMinimumVersion  = big.NewInt(1 << 1)
+	whoAmIClientResponseDataFieldName            = big.NewInt(1 << 2)
+	whoAmIClientResponseDataFieldUpgradeRequired = big.NewInt(1 << 3)
+)
+
+type WhoAmIClientResponseData struct {
+	CurrentVersion  string        `json:"current_version" url:"current_version"`
+	MinimumVersion  string        `json:"minimum_version" url:"minimum_version"`
+	Name            ClientAppName `json:"name" url:"name"`
+	UpgradeRequired bool          `json:"upgrade_required" url:"upgrade_required"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WhoAmIClientResponseData) GetCurrentVersion() string {
+	if w == nil {
+		return ""
+	}
+	return w.CurrentVersion
+}
+
+func (w *WhoAmIClientResponseData) GetMinimumVersion() string {
+	if w == nil {
+		return ""
+	}
+	return w.MinimumVersion
+}
+
+func (w *WhoAmIClientResponseData) GetName() ClientAppName {
+	if w == nil {
+		return ""
+	}
+	return w.Name
+}
+
+func (w *WhoAmIClientResponseData) GetUpgradeRequired() bool {
+	if w == nil {
+		return false
+	}
+	return w.UpgradeRequired
+}
+
+func (w *WhoAmIClientResponseData) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WhoAmIClientResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetCurrentVersion sets the CurrentVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WhoAmIClientResponseData) SetCurrentVersion(currentVersion string) {
+	w.CurrentVersion = currentVersion
+	w.require(whoAmIClientResponseDataFieldCurrentVersion)
+}
+
+// SetMinimumVersion sets the MinimumVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WhoAmIClientResponseData) SetMinimumVersion(minimumVersion string) {
+	w.MinimumVersion = minimumVersion
+	w.require(whoAmIClientResponseDataFieldMinimumVersion)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WhoAmIClientResponseData) SetName(name ClientAppName) {
+	w.Name = name
+	w.require(whoAmIClientResponseDataFieldName)
+}
+
+// SetUpgradeRequired sets the UpgradeRequired field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WhoAmIClientResponseData) SetUpgradeRequired(upgradeRequired bool) {
+	w.UpgradeRequired = upgradeRequired
+	w.require(whoAmIClientResponseDataFieldUpgradeRequired)
+}
+
+func (w *WhoAmIClientResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler WhoAmIClientResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WhoAmIClientResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WhoAmIClientResponseData) MarshalJSON() ([]byte, error) {
+	type embed WhoAmIClientResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WhoAmIClientResponseData) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+var (
 	whoAmIResponseDataFieldAccountID          = big.NewInt(1 << 0)
 	whoAmIResponseDataFieldAccountName        = big.NewInt(1 << 1)
 	whoAmIResponseDataFieldActorType          = big.NewInt(1 << 2)
 	whoAmIResponseDataFieldAPIKeyID           = big.NewInt(1 << 3)
-	whoAmIResponseDataFieldEnvironmentID      = big.NewInt(1 << 4)
-	whoAmIResponseDataFieldEnvironments       = big.NewInt(1 << 5)
-	whoAmIResponseDataFieldOnboardingComplete = big.NewInt(1 << 6)
-	whoAmIResponseDataFieldStripeUserID       = big.NewInt(1 << 7)
-	whoAmIResponseDataFieldUserID             = big.NewInt(1 << 8)
-	whoAmIResponseDataFieldUserName           = big.NewInt(1 << 9)
+	whoAmIResponseDataFieldClient             = big.NewInt(1 << 4)
+	whoAmIResponseDataFieldEnvironmentID      = big.NewInt(1 << 5)
+	whoAmIResponseDataFieldEnvironments       = big.NewInt(1 << 6)
+	whoAmIResponseDataFieldOnboardingComplete = big.NewInt(1 << 7)
+	whoAmIResponseDataFieldStripeUserID       = big.NewInt(1 << 8)
+	whoAmIResponseDataFieldUserID             = big.NewInt(1 << 9)
+	whoAmIResponseDataFieldUserName           = big.NewInt(1 << 10)
 )
 
 type WhoAmIResponseData struct {
@@ -2145,6 +2302,7 @@ type WhoAmIResponseData struct {
 	AccountName        string                     `json:"account_name" url:"account_name"`
 	ActorType          ActorType                  `json:"actor_type" url:"actor_type"`
 	APIKeyID           *string                    `json:"api_key_id,omitempty" url:"api_key_id,omitempty"`
+	Client             *WhoAmIClientResponseData  `json:"client,omitempty" url:"client,omitempty"`
 	EnvironmentID      *string                    `json:"environment_id,omitempty" url:"environment_id,omitempty"`
 	Environments       []*EnvironmentResponseData `json:"environments" url:"environments"`
 	OnboardingComplete bool                       `json:"onboarding_complete" url:"onboarding_complete"`
@@ -2185,6 +2343,13 @@ func (w *WhoAmIResponseData) GetAPIKeyID() *string {
 		return nil
 	}
 	return w.APIKeyID
+}
+
+func (w *WhoAmIResponseData) GetClient() *WhoAmIClientResponseData {
+	if w == nil {
+		return nil
+	}
+	return w.Client
 }
 
 func (w *WhoAmIResponseData) GetEnvironmentID() *string {
@@ -2271,6 +2436,13 @@ func (w *WhoAmIResponseData) SetActorType(actorType ActorType) {
 func (w *WhoAmIResponseData) SetAPIKeyID(apiKeyID *string) {
 	w.APIKeyID = apiKeyID
 	w.require(whoAmIResponseDataFieldAPIKeyID)
+}
+
+// SetClient sets the Client field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WhoAmIResponseData) SetClient(client *WhoAmIClientResponseData) {
+	w.Client = client
+	w.require(whoAmIResponseDataFieldClient)
 }
 
 // SetEnvironmentID sets the EnvironmentID field and marks it as non-optional;

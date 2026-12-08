@@ -3779,25 +3779,27 @@ var (
 	billingPlanCreditGrantResponseDataFieldID                         = big.NewInt(1 << 25)
 	billingPlanCreditGrantResponseDataFieldLicenseID                  = big.NewInt(1 << 26)
 	billingPlanCreditGrantResponseDataFieldOverdraftLimit             = big.NewInt(1 << 27)
-	billingPlanCreditGrantResponseDataFieldPlan                       = big.NewInt(1 << 28)
-	billingPlanCreditGrantResponseDataFieldPlanID                     = big.NewInt(1 << 29)
-	billingPlanCreditGrantResponseDataFieldPlanName                   = big.NewInt(1 << 30)
-	billingPlanCreditGrantResponseDataFieldPlanVersionID              = big.NewInt(1 << 31)
-	billingPlanCreditGrantResponseDataFieldPostpaidEnabled            = big.NewInt(1 << 32)
-	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 33)
-	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 34)
-	billingPlanCreditGrantResponseDataFieldPrice                      = big.NewInt(1 << 35)
-	billingPlanCreditGrantResponseDataFieldPriceTiers                 = big.NewInt(1 << 36)
-	billingPlanCreditGrantResponseDataFieldResetCadence               = big.NewInt(1 << 37)
-	billingPlanCreditGrantResponseDataFieldResetStart                 = big.NewInt(1 << 38)
-	billingPlanCreditGrantResponseDataFieldResetType                  = big.NewInt(1 << 39)
-	billingPlanCreditGrantResponseDataFieldRolloverPercentage         = big.NewInt(1 << 40)
-	billingPlanCreditGrantResponseDataFieldScaling                    = big.NewInt(1 << 41)
-	billingPlanCreditGrantResponseDataFieldTierMode                   = big.NewInt(1 << 42)
-	billingPlanCreditGrantResponseDataFieldUnitPrice                  = big.NewInt(1 << 43)
-	billingPlanCreditGrantResponseDataFieldUnitPriceDecimal           = big.NewInt(1 << 44)
-	billingPlanCreditGrantResponseDataFieldUpdatedAt                  = big.NewInt(1 << 45)
-	billingPlanCreditGrantResponseDataFieldWarningTiers               = big.NewInt(1 << 46)
+	billingPlanCreditGrantResponseDataFieldOverdraftMaxLimit          = big.NewInt(1 << 28)
+	billingPlanCreditGrantResponseDataFieldOverdraftUserControlled    = big.NewInt(1 << 29)
+	billingPlanCreditGrantResponseDataFieldPlan                       = big.NewInt(1 << 30)
+	billingPlanCreditGrantResponseDataFieldPlanID                     = big.NewInt(1 << 31)
+	billingPlanCreditGrantResponseDataFieldPlanName                   = big.NewInt(1 << 32)
+	billingPlanCreditGrantResponseDataFieldPlanVersionID              = big.NewInt(1 << 33)
+	billingPlanCreditGrantResponseDataFieldPostpaidEnabled            = big.NewInt(1 << 34)
+	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 35)
+	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 36)
+	billingPlanCreditGrantResponseDataFieldPrice                      = big.NewInt(1 << 37)
+	billingPlanCreditGrantResponseDataFieldPriceTiers                 = big.NewInt(1 << 38)
+	billingPlanCreditGrantResponseDataFieldResetCadence               = big.NewInt(1 << 39)
+	billingPlanCreditGrantResponseDataFieldResetStart                 = big.NewInt(1 << 40)
+	billingPlanCreditGrantResponseDataFieldResetType                  = big.NewInt(1 << 41)
+	billingPlanCreditGrantResponseDataFieldRolloverPercentage         = big.NewInt(1 << 42)
+	billingPlanCreditGrantResponseDataFieldScaling                    = big.NewInt(1 << 43)
+	billingPlanCreditGrantResponseDataFieldTierMode                   = big.NewInt(1 << 44)
+	billingPlanCreditGrantResponseDataFieldUnitPrice                  = big.NewInt(1 << 45)
+	billingPlanCreditGrantResponseDataFieldUnitPriceDecimal           = big.NewInt(1 << 46)
+	billingPlanCreditGrantResponseDataFieldUpdatedAt                  = big.NewInt(1 << 47)
+	billingPlanCreditGrantResponseDataFieldWarningTiers               = big.NewInt(1 << 48)
 )
 
 type BillingPlanCreditGrantResponseData struct {
@@ -3840,9 +3842,13 @@ type BillingPlanCreditGrantResponseData struct {
 	// The license whose quantity scales this grant. Set only when scaling is per_license.
 	LicenseID *string `json:"license_id,omitempty" url:"license_id,omitempty"`
 	// Optional limit on how far the balance may go below zero, in credits. A floor on the balance, not an allowance per invoice window: consumption is denied once the balance would fall below minus this figure, and stays denied until a new grant lands or the negative balance is settled. Absent means no limit.
-	OverdraftLimit *float64                   `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
-	Plan           *PreviewObjectResponseData `json:"plan,omitempty" url:"plan,omitempty"`
-	PlanID         string                     `json:"plan_id" url:"plan_id"`
+	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
+	// The highest overdraft limit a company may set for itself, in credits. Absent means a company may pick any limit.
+	OverdraftMaxLimit *float64 `json:"overdraft_max_limit,omitempty" url:"overdraft_max_limit,omitempty"`
+	// Whether companies on this plan may set their own overdraft limit for this credit. When true, overdraft_limit is the default for a company that has not set one.
+	OverdraftUserControlled bool                       `json:"overdraft_user_controlled" url:"overdraft_user_controlled"`
+	Plan                    *PreviewObjectResponseData `json:"plan,omitempty" url:"plan,omitempty"`
+	PlanID                  string                     `json:"plan_id" url:"plan_id"`
 	// Use plan.name from the nested plan object instead
 	PlanName      string  `json:"plan_name" url:"plan_name"`
 	PlanVersionID *string `json:"plan_version_id,omitempty" url:"plan_version_id,omitempty"`
@@ -4074,6 +4080,20 @@ func (b *BillingPlanCreditGrantResponseData) GetOverdraftLimit() *float64 {
 		return nil
 	}
 	return b.OverdraftLimit
+}
+
+func (b *BillingPlanCreditGrantResponseData) GetOverdraftMaxLimit() *float64 {
+	if b == nil {
+		return nil
+	}
+	return b.OverdraftMaxLimit
+}
+
+func (b *BillingPlanCreditGrantResponseData) GetOverdraftUserControlled() bool {
+	if b == nil {
+		return false
+	}
+	return b.OverdraftUserControlled
 }
 
 func (b *BillingPlanCreditGrantResponseData) GetPlan() *PreviewObjectResponseData {
@@ -4419,6 +4439,20 @@ func (b *BillingPlanCreditGrantResponseData) SetLicenseID(licenseID *string) {
 func (b *BillingPlanCreditGrantResponseData) SetOverdraftLimit(overdraftLimit *float64) {
 	b.OverdraftLimit = overdraftLimit
 	b.require(billingPlanCreditGrantResponseDataFieldOverdraftLimit)
+}
+
+// SetOverdraftMaxLimit sets the OverdraftMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingPlanCreditGrantResponseData) SetOverdraftMaxLimit(overdraftMaxLimit *float64) {
+	b.OverdraftMaxLimit = overdraftMaxLimit
+	b.require(billingPlanCreditGrantResponseDataFieldOverdraftMaxLimit)
+}
+
+// SetOverdraftUserControlled sets the OverdraftUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingPlanCreditGrantResponseData) SetOverdraftUserControlled(overdraftUserControlled bool) {
+	b.OverdraftUserControlled = overdraftUserControlled
+	b.require(billingPlanCreditGrantResponseDataFieldOverdraftUserControlled)
 }
 
 // SetPlan sets the Plan field and marks it as non-optional;
@@ -12072,55 +12106,73 @@ var (
 	companyDetailResponseDataFieldBillingProfiles       = big.NewInt(1 << 4)
 	companyDetailResponseDataFieldBillingSubscription   = big.NewInt(1 << 5)
 	companyDetailResponseDataFieldBillingSubscriptions  = big.NewInt(1 << 6)
-	companyDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 7)
-	companyDetailResponseDataFieldCustomPlanBillings    = big.NewInt(1 << 8)
-	companyDetailResponseDataFieldDefaultPaymentMethod  = big.NewInt(1 << 9)
-	companyDetailResponseDataFieldEntitlements          = big.NewInt(1 << 10)
-	companyDetailResponseDataFieldEntityTraits          = big.NewInt(1 << 11)
-	companyDetailResponseDataFieldEnvironmentID         = big.NewInt(1 << 12)
-	companyDetailResponseDataFieldID                    = big.NewInt(1 << 13)
-	companyDetailResponseDataFieldKeys                  = big.NewInt(1 << 14)
-	companyDetailResponseDataFieldLastSeenAt            = big.NewInt(1 << 15)
-	companyDetailResponseDataFieldLogoURL               = big.NewInt(1 << 16)
-	companyDetailResponseDataFieldMetrics               = big.NewInt(1 << 17)
-	companyDetailResponseDataFieldName                  = big.NewInt(1 << 18)
-	companyDetailResponseDataFieldPaymentMethods        = big.NewInt(1 << 19)
-	companyDetailResponseDataFieldPendingMigration      = big.NewInt(1 << 20)
-	companyDetailResponseDataFieldPlan                  = big.NewInt(1 << 21)
-	companyDetailResponseDataFieldPlans                 = big.NewInt(1 << 22)
-	companyDetailResponseDataFieldRules                 = big.NewInt(1 << 23)
-	companyDetailResponseDataFieldScheduledDowngrade    = big.NewInt(1 << 24)
-	companyDetailResponseDataFieldTraits                = big.NewInt(1 << 25)
-	companyDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 26)
-	companyDetailResponseDataFieldUserCount             = big.NewInt(1 << 27)
+	companyDetailResponseDataFieldChildrenCount         = big.NewInt(1 << 7)
+	companyDetailResponseDataFieldCompanyType           = big.NewInt(1 << 8)
+	companyDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 9)
+	companyDetailResponseDataFieldCustomPlanBillings    = big.NewInt(1 << 10)
+	companyDetailResponseDataFieldCustomPlanRules       = big.NewInt(1 << 11)
+	companyDetailResponseDataFieldDefaultPaymentMethod  = big.NewInt(1 << 12)
+	companyDetailResponseDataFieldEntitlements          = big.NewInt(1 << 13)
+	companyDetailResponseDataFieldEntityTraits          = big.NewInt(1 << 14)
+	companyDetailResponseDataFieldEnvironmentID         = big.NewInt(1 << 15)
+	companyDetailResponseDataFieldID                    = big.NewInt(1 << 16)
+	companyDetailResponseDataFieldInheritedRules        = big.NewInt(1 << 17)
+	companyDetailResponseDataFieldKeys                  = big.NewInt(1 << 18)
+	companyDetailResponseDataFieldLastSeenAt            = big.NewInt(1 << 19)
+	companyDetailResponseDataFieldLogoURL               = big.NewInt(1 << 20)
+	companyDetailResponseDataFieldMetrics               = big.NewInt(1 << 21)
+	companyDetailResponseDataFieldName                  = big.NewInt(1 << 22)
+	companyDetailResponseDataFieldParent                = big.NewInt(1 << 23)
+	companyDetailResponseDataFieldPaymentMethods        = big.NewInt(1 << 24)
+	companyDetailResponseDataFieldPendingMigration      = big.NewInt(1 << 25)
+	companyDetailResponseDataFieldPlan                  = big.NewInt(1 << 26)
+	companyDetailResponseDataFieldPlans                 = big.NewInt(1 << 27)
+	companyDetailResponseDataFieldRules                 = big.NewInt(1 << 28)
+	companyDetailResponseDataFieldScheduledDowngrade    = big.NewInt(1 << 29)
+	companyDetailResponseDataFieldSubscriptionConflicts = big.NewInt(1 << 30)
+	companyDetailResponseDataFieldTraits                = big.NewInt(1 << 31)
+	companyDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 32)
+	companyDetailResponseDataFieldUserCount             = big.NewInt(1 << 33)
 )
 
 type CompanyDetailResponseData struct {
-	AddOns                []*CompanyPlanWithBillingSubView         `json:"add_ons" url:"add_ons"`
-	BillingCreditBalances map[string]float64                       `json:"billing_credit_balances,omitempty" url:"billing_credit_balances,omitempty"`
-	BillingEmail          *string                                  `json:"billing_email,omitempty" url:"billing_email,omitempty"`
-	BillingProfile        *CompanyBillingProfileResponseData       `json:"billing_profile,omitempty" url:"billing_profile,omitempty"`
-	BillingProfiles       []*CompanyBillingProfileResponseData     `json:"billing_profiles,omitempty" url:"billing_profiles,omitempty"`
-	BillingSubscription   *BillingSubscriptionView                 `json:"billing_subscription,omitempty" url:"billing_subscription,omitempty"`
-	BillingSubscriptions  []*BillingSubscriptionView               `json:"billing_subscriptions" url:"billing_subscriptions"`
-	CreatedAt             time.Time                                `json:"created_at" url:"created_at"`
-	CustomPlanBillings    []*CustomPlanBillingResponseData         `json:"custom_plan_billings" url:"custom_plan_billings"`
-	DefaultPaymentMethod  *PaymentMethodResponseData               `json:"default_payment_method,omitempty" url:"default_payment_method,omitempty"`
-	Entitlements          []*FeatureEntitlement                    `json:"entitlements" url:"entitlements"`
-	EntityTraits          []*EntityTraitDetailResponseData         `json:"entity_traits" url:"entity_traits"`
-	EnvironmentID         string                                   `json:"environment_id" url:"environment_id"`
-	ID                    string                                   `json:"id" url:"id"`
-	Keys                  []*EntityKeyDetailResponseData           `json:"keys" url:"keys"`
-	LastSeenAt            *time.Time                               `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
-	LogoURL               *string                                  `json:"logo_url,omitempty" url:"logo_url,omitempty"`
-	Metrics               []*CompanyEventPeriodMetricsResponseData `json:"metrics" url:"metrics"`
-	Name                  string                                   `json:"name" url:"name"`
-	PaymentMethods        []*PaymentMethodResponseData             `json:"payment_methods" url:"payment_methods"`
-	PendingMigration      *PendingMigrationResponseData            `json:"pending_migration,omitempty" url:"pending_migration,omitempty"`
-	Plan                  *CompanyPlanWithBillingSubView           `json:"plan,omitempty" url:"plan,omitempty"`
-	Plans                 []*GenericPreviewObject                  `json:"plans" url:"plans"`
-	Rules                 []*Rule                                  `json:"rules" url:"rules"`
-	ScheduledDowngrade    *ScheduledDowngradeResponseData          `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
+	AddOns                []*CompanyPlanWithBillingSubView     `json:"add_ons" url:"add_ons"`
+	BillingCreditBalances map[string]float64                   `json:"billing_credit_balances,omitempty" url:"billing_credit_balances,omitempty"`
+	BillingEmail          *string                              `json:"billing_email,omitempty" url:"billing_email,omitempty"`
+	BillingProfile        *CompanyBillingProfileResponseData   `json:"billing_profile,omitempty" url:"billing_profile,omitempty"`
+	BillingProfiles       []*CompanyBillingProfileResponseData `json:"billing_profiles,omitempty" url:"billing_profiles,omitempty"`
+	BillingSubscription   *BillingSubscriptionView             `json:"billing_subscription,omitempty" url:"billing_subscription,omitempty"`
+	BillingSubscriptions  []*BillingSubscriptionView           `json:"billing_subscriptions" url:"billing_subscriptions"`
+	// How many companies have this company as their parent.
+	ChildrenCount int64 `json:"children_count" url:"children_count"`
+	// A label for the kind of company this is, such as account or store.
+	CompanyType        *string                          `json:"company_type,omitempty" url:"company_type,omitempty"`
+	CreatedAt          time.Time                        `json:"created_at" url:"created_at"`
+	CustomPlanBillings []*CustomPlanBillingResponseData `json:"custom_plan_billings" url:"custom_plan_billings"`
+	// Entitlement rules from the company's custom plan, evaluated alongside the company's rules. Empty while an unpaid invoice has revoked the company's access.
+	CustomPlanRules      []*Rule                          `json:"custom_plan_rules" url:"custom_plan_rules"`
+	DefaultPaymentMethod *PaymentMethodResponseData       `json:"default_payment_method,omitempty" url:"default_payment_method,omitempty"`
+	Entitlements         []*FeatureEntitlement            `json:"entitlements" url:"entitlements"`
+	EntityTraits         []*EntityTraitDetailResponseData `json:"entity_traits" url:"entity_traits"`
+	EnvironmentID        string                           `json:"environment_id" url:"environment_id"`
+	ID                   string                           `json:"id" url:"id"`
+	// Rules this company inherits from its parent company, evaluated alongside the company's own rules. Empty when it has no parent.
+	InheritedRules []*Rule                                  `json:"inherited_rules" url:"inherited_rules"`
+	Keys           []*EntityKeyDetailResponseData           `json:"keys" url:"keys"`
+	LastSeenAt     *time.Time                               `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
+	LogoURL        *string                                  `json:"logo_url,omitempty" url:"logo_url,omitempty"`
+	Metrics        []*CompanyEventPeriodMetricsResponseData `json:"metrics" url:"metrics"`
+	Name           string                                   `json:"name" url:"name"`
+	// The company this company belongs to. Null when it has no parent.
+	Parent             *CompanyParentResponseData      `json:"parent,omitempty" url:"parent,omitempty"`
+	PaymentMethods     []*PaymentMethodResponseData    `json:"payment_methods" url:"payment_methods"`
+	PendingMigration   *PendingMigrationResponseData   `json:"pending_migration,omitempty" url:"pending_migration,omitempty"`
+	Plan               *CompanyPlanWithBillingSubView  `json:"plan,omitempty" url:"plan,omitempty"`
+	Plans              []*GenericPreviewObject         `json:"plans" url:"plans"`
+	Rules              []*Rule                         `json:"rules" url:"rules"`
+	ScheduledDowngrade *ScheduledDowngradeResponseData `json:"scheduled_downgrade,omitempty" url:"scheduled_downgrade,omitempty"`
+	// What the company's subscriptions disagree on, such as two base plans. Absent when they agree.
+	SubscriptionConflicts []*SubscriptionConflictResponseData `json:"subscription_conflicts,omitempty" url:"subscription_conflicts,omitempty"`
 	// A map of trait names to trait values
 	Traits    map[string]any `json:"traits,omitempty" url:"traits,omitempty"`
 	UpdatedAt time.Time      `json:"updated_at" url:"updated_at"`
@@ -12182,6 +12234,20 @@ func (c *CompanyDetailResponseData) GetBillingSubscriptions() []*BillingSubscrip
 	return c.BillingSubscriptions
 }
 
+func (c *CompanyDetailResponseData) GetChildrenCount() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.ChildrenCount
+}
+
+func (c *CompanyDetailResponseData) GetCompanyType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyType
+}
+
 func (c *CompanyDetailResponseData) GetCreatedAt() time.Time {
 	if c == nil {
 		return time.Time{}
@@ -12194,6 +12260,13 @@ func (c *CompanyDetailResponseData) GetCustomPlanBillings() []*CustomPlanBilling
 		return nil
 	}
 	return c.CustomPlanBillings
+}
+
+func (c *CompanyDetailResponseData) GetCustomPlanRules() []*Rule {
+	if c == nil {
+		return nil
+	}
+	return c.CustomPlanRules
 }
 
 func (c *CompanyDetailResponseData) GetDefaultPaymentMethod() *PaymentMethodResponseData {
@@ -12231,6 +12304,13 @@ func (c *CompanyDetailResponseData) GetID() string {
 	return c.ID
 }
 
+func (c *CompanyDetailResponseData) GetInheritedRules() []*Rule {
+	if c == nil {
+		return nil
+	}
+	return c.InheritedRules
+}
+
 func (c *CompanyDetailResponseData) GetKeys() []*EntityKeyDetailResponseData {
 	if c == nil {
 		return nil
@@ -12264,6 +12344,13 @@ func (c *CompanyDetailResponseData) GetName() string {
 		return ""
 	}
 	return c.Name
+}
+
+func (c *CompanyDetailResponseData) GetParent() *CompanyParentResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Parent
 }
 
 func (c *CompanyDetailResponseData) GetPaymentMethods() []*PaymentMethodResponseData {
@@ -12306,6 +12393,13 @@ func (c *CompanyDetailResponseData) GetScheduledDowngrade() *ScheduledDowngradeR
 		return nil
 	}
 	return c.ScheduledDowngrade
+}
+
+func (c *CompanyDetailResponseData) GetSubscriptionConflicts() []*SubscriptionConflictResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.SubscriptionConflicts
 }
 
 func (c *CompanyDetailResponseData) GetTraits() map[string]any {
@@ -12394,6 +12488,20 @@ func (c *CompanyDetailResponseData) SetBillingSubscriptions(billingSubscriptions
 	c.require(companyDetailResponseDataFieldBillingSubscriptions)
 }
 
+// SetChildrenCount sets the ChildrenCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetChildrenCount(childrenCount int64) {
+	c.ChildrenCount = childrenCount
+	c.require(companyDetailResponseDataFieldChildrenCount)
+}
+
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetCompanyType(companyType *string) {
+	c.CompanyType = companyType
+	c.require(companyDetailResponseDataFieldCompanyType)
+}
+
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CompanyDetailResponseData) SetCreatedAt(createdAt time.Time) {
@@ -12406,6 +12514,13 @@ func (c *CompanyDetailResponseData) SetCreatedAt(createdAt time.Time) {
 func (c *CompanyDetailResponseData) SetCustomPlanBillings(customPlanBillings []*CustomPlanBillingResponseData) {
 	c.CustomPlanBillings = customPlanBillings
 	c.require(companyDetailResponseDataFieldCustomPlanBillings)
+}
+
+// SetCustomPlanRules sets the CustomPlanRules field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetCustomPlanRules(customPlanRules []*Rule) {
+	c.CustomPlanRules = customPlanRules
+	c.require(companyDetailResponseDataFieldCustomPlanRules)
 }
 
 // SetDefaultPaymentMethod sets the DefaultPaymentMethod field and marks it as non-optional;
@@ -12443,6 +12558,13 @@ func (c *CompanyDetailResponseData) SetID(id string) {
 	c.require(companyDetailResponseDataFieldID)
 }
 
+// SetInheritedRules sets the InheritedRules field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetInheritedRules(inheritedRules []*Rule) {
+	c.InheritedRules = inheritedRules
+	c.require(companyDetailResponseDataFieldInheritedRules)
+}
+
 // SetKeys sets the Keys field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CompanyDetailResponseData) SetKeys(keys []*EntityKeyDetailResponseData) {
@@ -12476,6 +12598,13 @@ func (c *CompanyDetailResponseData) SetMetrics(metrics []*CompanyEventPeriodMetr
 func (c *CompanyDetailResponseData) SetName(name string) {
 	c.Name = name
 	c.require(companyDetailResponseDataFieldName)
+}
+
+// SetParent sets the Parent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetParent(parent *CompanyParentResponseData) {
+	c.Parent = parent
+	c.require(companyDetailResponseDataFieldParent)
 }
 
 // SetPaymentMethods sets the PaymentMethods field and marks it as non-optional;
@@ -12518,6 +12647,13 @@ func (c *CompanyDetailResponseData) SetRules(rules []*Rule) {
 func (c *CompanyDetailResponseData) SetScheduledDowngrade(scheduledDowngrade *ScheduledDowngradeResponseData) {
 	c.ScheduledDowngrade = scheduledDowngrade
 	c.require(companyDetailResponseDataFieldScheduledDowngrade)
+}
+
+// SetSubscriptionConflicts sets the SubscriptionConflicts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetSubscriptionConflicts(subscriptionConflicts []*SubscriptionConflictResponseData) {
+	c.SubscriptionConflicts = subscriptionConflicts
+	c.require(companyDetailResponseDataFieldSubscriptionConflicts)
 }
 
 // SetTraits sets the Traits field and marks it as non-optional;
@@ -13678,6 +13814,124 @@ func (c *CompanyOverrideResponseData) String() string {
 }
 
 var (
+	companyParentResponseDataFieldID   = big.NewInt(1 << 0)
+	companyParentResponseDataFieldKeys = big.NewInt(1 << 1)
+	companyParentResponseDataFieldName = big.NewInt(1 << 2)
+)
+
+type CompanyParentResponseData struct {
+	ID   string            `json:"id" url:"id"`
+	Keys map[string]string `json:"keys" url:"keys"`
+	Name string            `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanyParentResponseData) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CompanyParentResponseData) GetKeys() map[string]string {
+	if c == nil {
+		return nil
+	}
+	return c.Keys
+}
+
+func (c *CompanyParentResponseData) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CompanyParentResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanyParentResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyParentResponseData) SetID(id string) {
+	c.ID = id
+	c.require(companyParentResponseDataFieldID)
+}
+
+// SetKeys sets the Keys field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyParentResponseData) SetKeys(keys map[string]string) {
+	c.Keys = keys
+	c.require(companyParentResponseDataFieldKeys)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyParentResponseData) SetName(name string) {
+	c.Name = name
+	c.require(companyParentResponseDataFieldName)
+}
+
+func (c *CompanyParentResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CompanyParentResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CompanyParentResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanyParentResponseData) MarshalJSON() ([]byte, error) {
+	type embed CompanyParentResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanyParentResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	companyPlanCreditGrantViewFieldBillingCreditArrearsAnchor              = big.NewInt(1 << 0)
 	companyPlanCreditGrantViewFieldBillingCreditArrearsCadence             = big.NewInt(1 << 1)
 	companyPlanCreditGrantViewFieldBillingCreditAutoTopupAmount            = big.NewInt(1 << 2)
@@ -13692,39 +13946,41 @@ var (
 	companyPlanCreditGrantViewFieldBillingCreditAutoTopupThresholdPercent  = big.NewInt(1 << 11)
 	companyPlanCreditGrantViewFieldBillingCreditCanBuyBundles              = big.NewInt(1 << 12)
 	companyPlanCreditGrantViewFieldBillingCreditOverdraftLimit             = big.NewInt(1 << 13)
-	companyPlanCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 14)
-	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 15)
-	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 16)
-	companyPlanCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 17)
-	companyPlanCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 18)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupAmount                  = big.NewInt(1 << 19)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupEnabled                 = big.NewInt(1 << 20)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupThresholdCredits        = big.NewInt(1 << 21)
-	companyPlanCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 22)
-	companyPlanCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 23)
-	companyPlanCreditGrantViewFieldCredit                                  = big.NewInt(1 << 24)
-	companyPlanCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 25)
-	companyPlanCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 26)
-	companyPlanCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 27)
-	companyPlanCreditGrantViewFieldCreditID                                = big.NewInt(1 << 28)
-	companyPlanCreditGrantViewFieldCreditName                              = big.NewInt(1 << 29)
-	companyPlanCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 30)
-	companyPlanCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 31)
-	companyPlanCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 32)
-	companyPlanCreditGrantViewFieldID                                      = big.NewInt(1 << 33)
-	companyPlanCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 34)
-	companyPlanCreditGrantViewFieldPlan                                    = big.NewInt(1 << 35)
-	companyPlanCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 36)
-	companyPlanCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 37)
-	companyPlanCreditGrantViewFieldPluralName                              = big.NewInt(1 << 38)
-	companyPlanCreditGrantViewFieldPrice                                   = big.NewInt(1 << 39)
-	companyPlanCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 40)
-	companyPlanCreditGrantViewFieldResetStart                              = big.NewInt(1 << 41)
-	companyPlanCreditGrantViewFieldResetType                               = big.NewInt(1 << 42)
-	companyPlanCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 43)
-	companyPlanCreditGrantViewFieldScaling                                 = big.NewInt(1 << 44)
-	companyPlanCreditGrantViewFieldSingularName                            = big.NewInt(1 << 45)
-	companyPlanCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 46)
+	companyPlanCreditGrantViewFieldBillingCreditOverdraftMaxLimit          = big.NewInt(1 << 14)
+	companyPlanCreditGrantViewFieldBillingCreditOverdraftUserControlled    = big.NewInt(1 << 15)
+	companyPlanCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 16)
+	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 17)
+	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 18)
+	companyPlanCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 19)
+	companyPlanCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 20)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupAmount                  = big.NewInt(1 << 21)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupEnabled                 = big.NewInt(1 << 22)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupThresholdCredits        = big.NewInt(1 << 23)
+	companyPlanCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 24)
+	companyPlanCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 25)
+	companyPlanCreditGrantViewFieldCredit                                  = big.NewInt(1 << 26)
+	companyPlanCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 27)
+	companyPlanCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 28)
+	companyPlanCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 29)
+	companyPlanCreditGrantViewFieldCreditID                                = big.NewInt(1 << 30)
+	companyPlanCreditGrantViewFieldCreditName                              = big.NewInt(1 << 31)
+	companyPlanCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 32)
+	companyPlanCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 33)
+	companyPlanCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 34)
+	companyPlanCreditGrantViewFieldID                                      = big.NewInt(1 << 35)
+	companyPlanCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 36)
+	companyPlanCreditGrantViewFieldPlan                                    = big.NewInt(1 << 37)
+	companyPlanCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 38)
+	companyPlanCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 39)
+	companyPlanCreditGrantViewFieldPluralName                              = big.NewInt(1 << 40)
+	companyPlanCreditGrantViewFieldPrice                                   = big.NewInt(1 << 41)
+	companyPlanCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 42)
+	companyPlanCreditGrantViewFieldResetStart                              = big.NewInt(1 << 43)
+	companyPlanCreditGrantViewFieldResetType                               = big.NewInt(1 << 44)
+	companyPlanCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 45)
+	companyPlanCreditGrantViewFieldScaling                                 = big.NewInt(1 << 46)
+	companyPlanCreditGrantViewFieldSingularName                            = big.NewInt(1 << 47)
+	companyPlanCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 48)
 )
 
 type CompanyPlanCreditGrantView struct {
@@ -13742,6 +13998,8 @@ type CompanyPlanCreditGrantView struct {
 	BillingCreditAutoTopupThresholdPercent  *int64                              `json:"billing_credit_auto_topup_threshold_percent,omitempty" url:"billing_credit_auto_topup_threshold_percent,omitempty"`
 	BillingCreditCanBuyBundles              bool                                `json:"billing_credit_can_buy_bundles" url:"billing_credit_can_buy_bundles"`
 	BillingCreditOverdraftLimit             *float64                            `json:"billing_credit_overdraft_limit,omitempty" url:"billing_credit_overdraft_limit,omitempty"`
+	BillingCreditOverdraftMaxLimit          *float64                            `json:"billing_credit_overdraft_max_limit,omitempty" url:"billing_credit_overdraft_max_limit,omitempty"`
+	BillingCreditOverdraftUserControlled    bool                                `json:"billing_credit_overdraft_user_controlled" url:"billing_credit_overdraft_user_controlled"`
 	BillingCreditPostpaidEnabled            bool                                `json:"billing_credit_postpaid_enabled" url:"billing_credit_postpaid_enabled"`
 	BillingCreditPostpaidRatePerUnit        *int64                              `json:"billing_credit_postpaid_rate_per_unit,omitempty" url:"billing_credit_postpaid_rate_per_unit,omitempty"`
 	BillingCreditPostpaidRatePerUnitDecimal *string                             `json:"billing_credit_postpaid_rate_per_unit_decimal,omitempty" url:"billing_credit_postpaid_rate_per_unit_decimal,omitempty"`
@@ -13884,6 +14142,20 @@ func (c *CompanyPlanCreditGrantView) GetBillingCreditOverdraftLimit() *float64 {
 		return nil
 	}
 	return c.BillingCreditOverdraftLimit
+}
+
+func (c *CompanyPlanCreditGrantView) GetBillingCreditOverdraftMaxLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.BillingCreditOverdraftMaxLimit
+}
+
+func (c *CompanyPlanCreditGrantView) GetBillingCreditOverdraftUserControlled() bool {
+	if c == nil {
+		return false
+	}
+	return c.BillingCreditOverdraftUserControlled
 }
 
 func (c *CompanyPlanCreditGrantView) GetBillingCreditPostpaidEnabled() bool {
@@ -14229,6 +14501,20 @@ func (c *CompanyPlanCreditGrantView) SetBillingCreditCanBuyBundles(billingCredit
 func (c *CompanyPlanCreditGrantView) SetBillingCreditOverdraftLimit(billingCreditOverdraftLimit *float64) {
 	c.BillingCreditOverdraftLimit = billingCreditOverdraftLimit
 	c.require(companyPlanCreditGrantViewFieldBillingCreditOverdraftLimit)
+}
+
+// SetBillingCreditOverdraftMaxLimit sets the BillingCreditOverdraftMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyPlanCreditGrantView) SetBillingCreditOverdraftMaxLimit(billingCreditOverdraftMaxLimit *float64) {
+	c.BillingCreditOverdraftMaxLimit = billingCreditOverdraftMaxLimit
+	c.require(companyPlanCreditGrantViewFieldBillingCreditOverdraftMaxLimit)
+}
+
+// SetBillingCreditOverdraftUserControlled sets the BillingCreditOverdraftUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyPlanCreditGrantView) SetBillingCreditOverdraftUserControlled(billingCreditOverdraftUserControlled bool) {
+	c.BillingCreditOverdraftUserControlled = billingCreditOverdraftUserControlled
+	c.require(companyPlanCreditGrantViewFieldBillingCreditOverdraftUserControlled)
 }
 
 // SetBillingCreditPostpaidEnabled sets the BillingCreditPostpaidEnabled field and marks it as non-optional;
@@ -14771,16 +15057,19 @@ func (c *CompanyPlanWithBillingSubView) String() string {
 }
 
 var (
-	companyResponseDataFieldCreatedAt     = big.NewInt(1 << 0)
-	companyResponseDataFieldEnvironmentID = big.NewInt(1 << 1)
-	companyResponseDataFieldID            = big.NewInt(1 << 2)
-	companyResponseDataFieldLastSeenAt    = big.NewInt(1 << 3)
-	companyResponseDataFieldLogoURL       = big.NewInt(1 << 4)
-	companyResponseDataFieldName          = big.NewInt(1 << 5)
-	companyResponseDataFieldUpdatedAt     = big.NewInt(1 << 6)
+	companyResponseDataFieldCompanyType   = big.NewInt(1 << 0)
+	companyResponseDataFieldCreatedAt     = big.NewInt(1 << 1)
+	companyResponseDataFieldEnvironmentID = big.NewInt(1 << 2)
+	companyResponseDataFieldID            = big.NewInt(1 << 3)
+	companyResponseDataFieldLastSeenAt    = big.NewInt(1 << 4)
+	companyResponseDataFieldLogoURL       = big.NewInt(1 << 5)
+	companyResponseDataFieldName          = big.NewInt(1 << 6)
+	companyResponseDataFieldUpdatedAt     = big.NewInt(1 << 7)
 )
 
 type CompanyResponseData struct {
+	// A label for the kind of company this is, such as account or store.
+	CompanyType   *string    `json:"company_type,omitempty" url:"company_type,omitempty"`
 	CreatedAt     time.Time  `json:"created_at" url:"created_at"`
 	EnvironmentID string     `json:"environment_id" url:"environment_id"`
 	ID            string     `json:"id" url:"id"`
@@ -14794,6 +15083,13 @@ type CompanyResponseData struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CompanyResponseData) GetCompanyType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyType
 }
 
 func (c *CompanyResponseData) GetCreatedAt() time.Time {
@@ -14859,6 +15155,13 @@ func (c *CompanyResponseData) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyResponseData) SetCompanyType(companyType *string) {
+	c.CompanyType = companyType
+	c.require(companyResponseDataFieldCompanyType)
 }
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
@@ -18619,21 +18922,23 @@ var (
 	createBillingPlanCreditGrantRequestBodyFieldExpiryUnitCount            = big.NewInt(1 << 20)
 	createBillingPlanCreditGrantRequestBodyFieldLicenseID                  = big.NewInt(1 << 21)
 	createBillingPlanCreditGrantRequestBodyFieldOverdraftLimit             = big.NewInt(1 << 22)
-	createBillingPlanCreditGrantRequestBodyFieldPlanID                     = big.NewInt(1 << 23)
-	createBillingPlanCreditGrantRequestBodyFieldPlanVersionID              = big.NewInt(1 << 24)
-	createBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 25)
-	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 26)
-	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 27)
-	createBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 28)
-	createBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 29)
-	createBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 30)
-	createBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 31)
-	createBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 32)
-	createBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 33)
-	createBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 34)
-	createBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 35)
-	createBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 36)
-	createBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 37)
+	createBillingPlanCreditGrantRequestBodyFieldOverdraftMaxLimit          = big.NewInt(1 << 23)
+	createBillingPlanCreditGrantRequestBodyFieldOverdraftUserControlled    = big.NewInt(1 << 24)
+	createBillingPlanCreditGrantRequestBodyFieldPlanID                     = big.NewInt(1 << 25)
+	createBillingPlanCreditGrantRequestBodyFieldPlanVersionID              = big.NewInt(1 << 26)
+	createBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 27)
+	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 28)
+	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 29)
+	createBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 30)
+	createBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 31)
+	createBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 32)
+	createBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 33)
+	createBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 34)
+	createBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 35)
+	createBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 36)
+	createBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 37)
+	createBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 38)
+	createBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 39)
 )
 
 type CreateBillingPlanCreditGrantRequestBody struct {
@@ -18667,8 +18972,12 @@ type CreateBillingPlanCreditGrantRequestBody struct {
 	LicenseID *string `json:"license_id,omitempty" url:"license_id,omitempty"`
 	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it the flag check denies the same way an exhausted balance does with postpaid off. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Omit for no limit.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
-	PlanID         string   `json:"plan_id" url:"plan_id"`
-	PlanVersionID  *string  `json:"plan_version_id,omitempty" url:"plan_version_id,omitempty"`
+	// Optional highest overdraft limit a company may set for itself, in credits. When overdraft_user_controlled is true, requires an overdraft_limit no higher than it. Omit to let a company pick any limit.
+	OverdraftMaxLimit *float64 `json:"overdraft_max_limit,omitempty" url:"overdraft_max_limit,omitempty"`
+	// Whether companies on this plan may set their own overdraft limit for this credit. When true, overdraft_limit is the default for a company that has not set one.
+	OverdraftUserControlled *bool   `json:"overdraft_user_controlled,omitempty" url:"overdraft_user_controlled,omitempty"`
+	PlanID                  string  `json:"plan_id" url:"plan_id"`
+	PlanVersionID           *string `json:"plan_version_id,omitempty" url:"plan_version_id,omitempty"`
 	// Whether consumption may continue past a zero balance. When false (the default) the flag check denies once the balance is exhausted, which is the existing behavior. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
 	PostpaidEnabled *bool `json:"postpaid_enabled,omitempty" url:"postpaid_enabled,omitempty"`
 	// Amount charged per credit consumed past a zero balance, in the currency's minor unit. Optional: defaults to the credit's own cost basis (price_per_unit) when postpaid_enabled is true.
@@ -18852,6 +19161,20 @@ func (c *CreateBillingPlanCreditGrantRequestBody) GetOverdraftLimit() *float64 {
 		return nil
 	}
 	return c.OverdraftLimit
+}
+
+func (c *CreateBillingPlanCreditGrantRequestBody) GetOverdraftMaxLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.OverdraftMaxLimit
+}
+
+func (c *CreateBillingPlanCreditGrantRequestBody) GetOverdraftUserControlled() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.OverdraftUserControlled
 }
 
 func (c *CreateBillingPlanCreditGrantRequestBody) GetPlanID() string {
@@ -19134,6 +19457,20 @@ func (c *CreateBillingPlanCreditGrantRequestBody) SetLicenseID(licenseID *string
 func (c *CreateBillingPlanCreditGrantRequestBody) SetOverdraftLimit(overdraftLimit *float64) {
 	c.OverdraftLimit = overdraftLimit
 	c.require(createBillingPlanCreditGrantRequestBodyFieldOverdraftLimit)
+}
+
+// SetOverdraftMaxLimit sets the OverdraftMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateBillingPlanCreditGrantRequestBody) SetOverdraftMaxLimit(overdraftMaxLimit *float64) {
+	c.OverdraftMaxLimit = overdraftMaxLimit
+	c.require(createBillingPlanCreditGrantRequestBodyFieldOverdraftMaxLimit)
+}
+
+// SetOverdraftUserControlled sets the OverdraftUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateBillingPlanCreditGrantRequestBody) SetOverdraftUserControlled(overdraftUserControlled *bool) {
+	c.OverdraftUserControlled = overdraftUserControlled
+	c.require(createBillingPlanCreditGrantRequestBodyFieldOverdraftUserControlled)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -23665,6 +24002,78 @@ func (d *DeleteResponse) String() string {
 	return fmt.Sprintf("%#v", d)
 }
 
+type DiscountDuration string
+
+const (
+	DiscountDurationForever   DiscountDuration = "forever"
+	DiscountDurationOnce      DiscountDuration = "once"
+	DiscountDurationRepeating DiscountDuration = "repeating"
+)
+
+func NewDiscountDurationFromString(s string) (DiscountDuration, error) {
+	switch s {
+	case "forever":
+		return DiscountDurationForever, nil
+	case "once":
+		return DiscountDurationOnce, nil
+	case "repeating":
+		return DiscountDurationRepeating, nil
+	}
+	var t DiscountDuration
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountDuration) Ptr() *DiscountDuration {
+	return &d
+}
+
+type DiscountKind string
+
+const (
+	DiscountKindFixed   DiscountKind = "fixed"
+	DiscountKindPercent DiscountKind = "percent"
+)
+
+func NewDiscountKindFromString(s string) (DiscountKind, error) {
+	switch s {
+	case "fixed":
+		return DiscountKindFixed, nil
+	case "percent":
+		return DiscountKindPercent, nil
+	}
+	var t DiscountKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountKind) Ptr() *DiscountKind {
+	return &d
+}
+
+type DiscountTarget string
+
+const (
+	DiscountTargetBase         DiscountTarget = "base"
+	DiscountTargetLine         DiscountTarget = "line"
+	DiscountTargetSubscription DiscountTarget = "subscription"
+)
+
+func NewDiscountTargetFromString(s string) (DiscountTarget, error) {
+	switch s {
+	case "base":
+		return DiscountTargetBase, nil
+	case "line":
+		return DiscountTargetLine, nil
+	case "subscription":
+		return DiscountTargetSubscription, nil
+	}
+	var t DiscountTarget
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DiscountTarget) Ptr() *DiscountTarget {
+	return &d
+}
+
 var (
 	entitlementCurrencyPricesResponseDataFieldCurrency       = big.NewInt(1 << 0)
 	entitlementCurrencyPricesResponseDataFieldMonthlyPrice   = big.NewInt(1 << 1)
@@ -27946,20 +28355,21 @@ var (
 	featureUsageResponseDataFieldEntitlementType           = big.NewInt(1 << 18)
 	featureUsageResponseDataFieldFeature                   = big.NewInt(1 << 19)
 	featureUsageResponseDataFieldHasValidAllocation        = big.NewInt(1 << 20)
-	featureUsageResponseDataFieldIsUnlimited               = big.NewInt(1 << 21)
-	featureUsageResponseDataFieldMetricResetAt             = big.NewInt(1 << 22)
-	featureUsageResponseDataFieldMonthReset                = big.NewInt(1 << 23)
-	featureUsageResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 24)
-	featureUsageResponseDataFieldOveruse                   = big.NewInt(1 << 25)
-	featureUsageResponseDataFieldPercentUsed               = big.NewInt(1 << 26)
-	featureUsageResponseDataFieldPeriod                    = big.NewInt(1 << 27)
-	featureUsageResponseDataFieldPlan                      = big.NewInt(1 << 28)
-	featureUsageResponseDataFieldPlanEntitlement           = big.NewInt(1 << 29)
-	featureUsageResponseDataFieldPriceBehavior             = big.NewInt(1 << 30)
-	featureUsageResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 31)
-	featureUsageResponseDataFieldSoftLimit                 = big.NewInt(1 << 32)
-	featureUsageResponseDataFieldUsage                     = big.NewInt(1 << 33)
-	featureUsageResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 34)
+	featureUsageResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 21)
+	featureUsageResponseDataFieldIsUnlimited               = big.NewInt(1 << 22)
+	featureUsageResponseDataFieldMetricResetAt             = big.NewInt(1 << 23)
+	featureUsageResponseDataFieldMonthReset                = big.NewInt(1 << 24)
+	featureUsageResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 25)
+	featureUsageResponseDataFieldOveruse                   = big.NewInt(1 << 26)
+	featureUsageResponseDataFieldPercentUsed               = big.NewInt(1 << 27)
+	featureUsageResponseDataFieldPeriod                    = big.NewInt(1 << 28)
+	featureUsageResponseDataFieldPlan                      = big.NewInt(1 << 29)
+	featureUsageResponseDataFieldPlanEntitlement           = big.NewInt(1 << 30)
+	featureUsageResponseDataFieldPriceBehavior             = big.NewInt(1 << 31)
+	featureUsageResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 32)
+	featureUsageResponseDataFieldSoftLimit                 = big.NewInt(1 << 33)
+	featureUsageResponseDataFieldUsage                     = big.NewInt(1 << 34)
+	featureUsageResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 35)
 )
 
 type FeatureUsageResponseData struct {
@@ -27996,6 +28406,8 @@ type FeatureUsageResponseData struct {
 	Feature           *FeatureInPlanResponseData `json:"feature,omitempty" url:"feature,omitempty"`
 	// Whether a valid allocation exists
 	HasValidAllocation *bool `json:"has_valid_allocation,omitempty" url:"has_valid_allocation,omitempty"`
+	// The parent company the entitlement comes from, when the company holds none of its own for the feature. Null otherwise.
+	InheritedFromCompanyID *string `json:"inherited_from_company_id,omitempty" url:"inherited_from_company_id,omitempty"`
 	// Whether this is an unlimited allocation
 	IsUnlimited *bool `json:"is_unlimited,omitempty" url:"is_unlimited,omitempty"`
 	// The time at which the metric will reset.
@@ -28171,6 +28583,13 @@ func (f *FeatureUsageResponseData) GetHasValidAllocation() *bool {
 		return nil
 	}
 	return f.HasValidAllocation
+}
+
+func (f *FeatureUsageResponseData) GetInheritedFromCompanyID() *string {
+	if f == nil {
+		return nil
+	}
+	return f.InheritedFromCompanyID
 }
 
 func (f *FeatureUsageResponseData) GetIsUnlimited() *bool {
@@ -28432,6 +28851,13 @@ func (f *FeatureUsageResponseData) SetFeature(feature *FeatureInPlanResponseData
 func (f *FeatureUsageResponseData) SetHasValidAllocation(hasValidAllocation *bool) {
 	f.HasValidAllocation = hasValidAllocation
 	f.require(featureUsageResponseDataFieldHasValidAllocation)
+}
+
+// SetInheritedFromCompanyID sets the InheritedFromCompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FeatureUsageResponseData) SetInheritedFromCompanyID(inheritedFromCompanyID *string) {
+	f.InheritedFromCompanyID = inheritedFromCompanyID
+	f.require(featureUsageResponseDataFieldInheritedFromCompanyID)
 }
 
 // SetIsUnlimited sets the IsUnlimited field and marks it as non-optional;
@@ -31621,12 +32047,18 @@ func (m MigrationProrationBehavior) Ptr() *MigrationProrationBehavior {
 type PaymentGating string
 
 const (
-	PaymentGatingKeepServing PaymentGating = "keep_serving"
-	PaymentGatingRevokeAfter PaymentGating = "revoke_after"
+	PaymentGatingDefault      PaymentGating = "default"
+	PaymentGatingFollowStripe PaymentGating = "follow_stripe"
+	PaymentGatingKeepServing  PaymentGating = "keep_serving"
+	PaymentGatingRevokeAfter  PaymentGating = "revoke_after"
 )
 
 func NewPaymentGatingFromString(s string) (PaymentGating, error) {
 	switch s {
+	case "default":
+		return PaymentGatingDefault, nil
+	case "follow_stripe":
+		return PaymentGatingFollowStripe, nil
 	case "keep_serving":
 		return PaymentGatingKeepServing, nil
 	case "revoke_after":
@@ -32650,36 +33082,38 @@ var (
 	planCreditGrantViewFieldBillingCreditAutoTopupThresholdPercent  = big.NewInt(1 << 11)
 	planCreditGrantViewFieldBillingCreditCanBuyBundles              = big.NewInt(1 << 12)
 	planCreditGrantViewFieldBillingCreditOverdraftLimit             = big.NewInt(1 << 13)
-	planCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 14)
-	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 15)
-	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 16)
-	planCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 17)
-	planCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 18)
-	planCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 19)
-	planCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 20)
-	planCreditGrantViewFieldCredit                                  = big.NewInt(1 << 21)
-	planCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 22)
-	planCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 23)
-	planCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 24)
-	planCreditGrantViewFieldCreditID                                = big.NewInt(1 << 25)
-	planCreditGrantViewFieldCreditName                              = big.NewInt(1 << 26)
-	planCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 27)
-	planCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 28)
-	planCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 29)
-	planCreditGrantViewFieldID                                      = big.NewInt(1 << 30)
-	planCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 31)
-	planCreditGrantViewFieldPlan                                    = big.NewInt(1 << 32)
-	planCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 33)
-	planCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 34)
-	planCreditGrantViewFieldPluralName                              = big.NewInt(1 << 35)
-	planCreditGrantViewFieldPrice                                   = big.NewInt(1 << 36)
-	planCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 37)
-	planCreditGrantViewFieldResetStart                              = big.NewInt(1 << 38)
-	planCreditGrantViewFieldResetType                               = big.NewInt(1 << 39)
-	planCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 40)
-	planCreditGrantViewFieldScaling                                 = big.NewInt(1 << 41)
-	planCreditGrantViewFieldSingularName                            = big.NewInt(1 << 42)
-	planCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 43)
+	planCreditGrantViewFieldBillingCreditOverdraftMaxLimit          = big.NewInt(1 << 14)
+	planCreditGrantViewFieldBillingCreditOverdraftUserControlled    = big.NewInt(1 << 15)
+	planCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 16)
+	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 17)
+	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 18)
+	planCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 19)
+	planCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 20)
+	planCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 21)
+	planCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 22)
+	planCreditGrantViewFieldCredit                                  = big.NewInt(1 << 23)
+	planCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 24)
+	planCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 25)
+	planCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 26)
+	planCreditGrantViewFieldCreditID                                = big.NewInt(1 << 27)
+	planCreditGrantViewFieldCreditName                              = big.NewInt(1 << 28)
+	planCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 29)
+	planCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 30)
+	planCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 31)
+	planCreditGrantViewFieldID                                      = big.NewInt(1 << 32)
+	planCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 33)
+	planCreditGrantViewFieldPlan                                    = big.NewInt(1 << 34)
+	planCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 35)
+	planCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 36)
+	planCreditGrantViewFieldPluralName                              = big.NewInt(1 << 37)
+	planCreditGrantViewFieldPrice                                   = big.NewInt(1 << 38)
+	planCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 39)
+	planCreditGrantViewFieldResetStart                              = big.NewInt(1 << 40)
+	planCreditGrantViewFieldResetType                               = big.NewInt(1 << 41)
+	planCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 42)
+	planCreditGrantViewFieldScaling                                 = big.NewInt(1 << 43)
+	planCreditGrantViewFieldSingularName                            = big.NewInt(1 << 44)
+	planCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 45)
 )
 
 type PlanCreditGrantView struct {
@@ -32697,6 +33131,8 @@ type PlanCreditGrantView struct {
 	BillingCreditAutoTopupThresholdPercent  *int64                              `json:"billing_credit_auto_topup_threshold_percent,omitempty" url:"billing_credit_auto_topup_threshold_percent,omitempty"`
 	BillingCreditCanBuyBundles              bool                                `json:"billing_credit_can_buy_bundles" url:"billing_credit_can_buy_bundles"`
 	BillingCreditOverdraftLimit             *float64                            `json:"billing_credit_overdraft_limit,omitempty" url:"billing_credit_overdraft_limit,omitempty"`
+	BillingCreditOverdraftMaxLimit          *float64                            `json:"billing_credit_overdraft_max_limit,omitempty" url:"billing_credit_overdraft_max_limit,omitempty"`
+	BillingCreditOverdraftUserControlled    bool                                `json:"billing_credit_overdraft_user_controlled" url:"billing_credit_overdraft_user_controlled"`
 	BillingCreditPostpaidEnabled            bool                                `json:"billing_credit_postpaid_enabled" url:"billing_credit_postpaid_enabled"`
 	BillingCreditPostpaidRatePerUnit        *int64                              `json:"billing_credit_postpaid_rate_per_unit,omitempty" url:"billing_credit_postpaid_rate_per_unit,omitempty"`
 	BillingCreditPostpaidRatePerUnitDecimal *string                             `json:"billing_credit_postpaid_rate_per_unit_decimal,omitempty" url:"billing_credit_postpaid_rate_per_unit_decimal,omitempty"`
@@ -32836,6 +33272,20 @@ func (p *PlanCreditGrantView) GetBillingCreditOverdraftLimit() *float64 {
 		return nil
 	}
 	return p.BillingCreditOverdraftLimit
+}
+
+func (p *PlanCreditGrantView) GetBillingCreditOverdraftMaxLimit() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.BillingCreditOverdraftMaxLimit
+}
+
+func (p *PlanCreditGrantView) GetBillingCreditOverdraftUserControlled() bool {
+	if p == nil {
+		return false
+	}
+	return p.BillingCreditOverdraftUserControlled
 }
 
 func (p *PlanCreditGrantView) GetBillingCreditPostpaidEnabled() bool {
@@ -33160,6 +33610,20 @@ func (p *PlanCreditGrantView) SetBillingCreditCanBuyBundles(billingCreditCanBuyB
 func (p *PlanCreditGrantView) SetBillingCreditOverdraftLimit(billingCreditOverdraftLimit *float64) {
 	p.BillingCreditOverdraftLimit = billingCreditOverdraftLimit
 	p.require(planCreditGrantViewFieldBillingCreditOverdraftLimit)
+}
+
+// SetBillingCreditOverdraftMaxLimit sets the BillingCreditOverdraftMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanCreditGrantView) SetBillingCreditOverdraftMaxLimit(billingCreditOverdraftMaxLimit *float64) {
+	p.BillingCreditOverdraftMaxLimit = billingCreditOverdraftMaxLimit
+	p.require(planCreditGrantViewFieldBillingCreditOverdraftMaxLimit)
+}
+
+// SetBillingCreditOverdraftUserControlled sets the BillingCreditOverdraftUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanCreditGrantView) SetBillingCreditOverdraftUserControlled(billingCreditOverdraftUserControlled bool) {
+	p.BillingCreditOverdraftUserControlled = billingCreditOverdraftUserControlled
+	p.require(planCreditGrantViewFieldBillingCreditOverdraftUserControlled)
 }
 
 // SetBillingCreditPostpaidEnabled sets the BillingCreditPostpaidEnabled field and marks it as non-optional;
@@ -43286,6 +43750,127 @@ func (s *ScheduledDowngradeResponseData) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	setDiscountFieldAppliedDiscountID = big.NewInt(1 << 0)
+	setDiscountFieldDiscountID        = big.NewInt(1 << 1)
+	setDiscountFieldNew               = big.NewInt(1 << 2)
+)
+
+type SetDiscount struct {
+	// Keep a discount the subscription already carries.
+	AppliedDiscountID *string `json:"applied_discount_id,omitempty" url:"applied_discount_id,omitempty"`
+	// Apply a defined discount.
+	DiscountID *string `json:"discount_id,omitempty" url:"discount_id,omitempty"`
+	// Define a discount and apply it.
+	New *UpsertDiscountRequestBody `json:"new,omitempty" url:"new,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SetDiscount) GetAppliedDiscountID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.AppliedDiscountID
+}
+
+func (s *SetDiscount) GetDiscountID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.DiscountID
+}
+
+func (s *SetDiscount) GetNew() *UpsertDiscountRequestBody {
+	if s == nil {
+		return nil
+	}
+	return s.New
+}
+
+func (s *SetDiscount) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SetDiscount) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetAppliedDiscountID sets the AppliedDiscountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetDiscount) SetAppliedDiscountID(appliedDiscountID *string) {
+	s.AppliedDiscountID = appliedDiscountID
+	s.require(setDiscountFieldAppliedDiscountID)
+}
+
+// SetDiscountID sets the DiscountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetDiscount) SetDiscountID(discountID *string) {
+	s.DiscountID = discountID
+	s.require(setDiscountFieldDiscountID)
+}
+
+// SetNew sets the New field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetDiscount) SetNew(new_ *UpsertDiscountRequestBody) {
+	s.New = new_
+	s.require(setDiscountFieldNew)
+}
+
+func (s *SetDiscount) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetDiscount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SetDiscount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SetDiscount) MarshalJSON() ([]byte, error) {
+	type embed SetDiscount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SetDiscount) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 type SortDirection string
 
 const (
@@ -43306,6 +43891,141 @@ func NewSortDirectionFromString(s string) (SortDirection, error) {
 
 func (s SortDirection) Ptr() *SortDirection {
 	return &s
+}
+
+var (
+	subscriptionConflictResponseDataFieldKind            = big.NewInt(1 << 0)
+	subscriptionConflictResponseDataFieldMessage         = big.NewInt(1 << 1)
+	subscriptionConflictResponseDataFieldPlanIDs         = big.NewInt(1 << 2)
+	subscriptionConflictResponseDataFieldSubscriptionIDs = big.NewInt(1 << 3)
+)
+
+type SubscriptionConflictResponseData struct {
+	// multiple_base_plans: more than one subscription bills a base plan, and only the winner applies. currency_mismatch: the subscriptions bill in more than one currency.
+	Kind            string   `json:"kind" url:"kind"`
+	Message         string   `json:"message" url:"message"`
+	PlanIDs         []string `json:"plan_ids" url:"plan_ids"`
+	SubscriptionIDs []string `json:"subscription_ids" url:"subscription_ids"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SubscriptionConflictResponseData) GetKind() string {
+	if s == nil {
+		return ""
+	}
+	return s.Kind
+}
+
+func (s *SubscriptionConflictResponseData) GetMessage() string {
+	if s == nil {
+		return ""
+	}
+	return s.Message
+}
+
+func (s *SubscriptionConflictResponseData) GetPlanIDs() []string {
+	if s == nil {
+		return nil
+	}
+	return s.PlanIDs
+}
+
+func (s *SubscriptionConflictResponseData) GetSubscriptionIDs() []string {
+	if s == nil {
+		return nil
+	}
+	return s.SubscriptionIDs
+}
+
+func (s *SubscriptionConflictResponseData) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SubscriptionConflictResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubscriptionConflictResponseData) SetKind(kind string) {
+	s.Kind = kind
+	s.require(subscriptionConflictResponseDataFieldKind)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubscriptionConflictResponseData) SetMessage(message string) {
+	s.Message = message
+	s.require(subscriptionConflictResponseDataFieldMessage)
+}
+
+// SetPlanIDs sets the PlanIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubscriptionConflictResponseData) SetPlanIDs(planIDs []string) {
+	s.PlanIDs = planIDs
+	s.require(subscriptionConflictResponseDataFieldPlanIDs)
+}
+
+// SetSubscriptionIDs sets the SubscriptionIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubscriptionConflictResponseData) SetSubscriptionIDs(subscriptionIDs []string) {
+	s.SubscriptionIDs = subscriptionIDs
+	s.require(subscriptionConflictResponseDataFieldSubscriptionIDs)
+}
+
+func (s *SubscriptionConflictResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler SubscriptionConflictResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SubscriptionConflictResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SubscriptionConflictResponseData) MarshalJSON() ([]byte, error) {
+	type embed SubscriptionConflictResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SubscriptionConflictResponseData) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 type SubscriptionStatus string
@@ -44063,19 +44783,21 @@ var (
 	updateBillingPlanCreditGrantRequestBodyFieldExpiryUnitCount            = big.NewInt(1 << 19)
 	updateBillingPlanCreditGrantRequestBodyFieldLicenseID                  = big.NewInt(1 << 20)
 	updateBillingPlanCreditGrantRequestBodyFieldOverdraftLimit             = big.NewInt(1 << 21)
-	updateBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 22)
-	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 23)
-	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 24)
-	updateBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 25)
-	updateBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 26)
-	updateBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 27)
-	updateBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 28)
-	updateBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 29)
-	updateBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 30)
-	updateBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 31)
-	updateBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 32)
-	updateBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 33)
-	updateBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 34)
+	updateBillingPlanCreditGrantRequestBodyFieldOverdraftMaxLimit          = big.NewInt(1 << 22)
+	updateBillingPlanCreditGrantRequestBodyFieldOverdraftUserControlled    = big.NewInt(1 << 23)
+	updateBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 24)
+	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 25)
+	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 26)
+	updateBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 27)
+	updateBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 28)
+	updateBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 29)
+	updateBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 30)
+	updateBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 31)
+	updateBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 32)
+	updateBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 33)
+	updateBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 34)
+	updateBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 35)
+	updateBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 36)
 )
 
 type UpdateBillingPlanCreditGrantRequestBody struct {
@@ -44108,6 +44830,10 @@ type UpdateBillingPlanCreditGrantRequestBody struct {
 	LicenseID *string `json:"license_id,omitempty" url:"license_id,omitempty"`
 	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it the flag check denies the same way an exhausted balance does with postpaid off. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Send null to remove the limit.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
+	// Optional highest overdraft limit a company may set for itself, in credits. When overdraft_user_controlled is true, requires an overdraft_limit no higher than it. Send null to let a company pick any limit.
+	OverdraftMaxLimit *float64 `json:"overdraft_max_limit,omitempty" url:"overdraft_max_limit,omitempty"`
+	// Whether companies on this plan may set their own overdraft limit for this credit. When true, overdraft_limit is the default for a company that has not set one.
+	OverdraftUserControlled *bool `json:"overdraft_user_controlled,omitempty" url:"overdraft_user_controlled,omitempty"`
 	// Whether consumption may continue past a zero balance. When false (the default) the flag check denies once the balance is exhausted, which is the existing behavior. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
 	PostpaidEnabled *bool `json:"postpaid_enabled,omitempty" url:"postpaid_enabled,omitempty"`
 	// Amount charged per credit consumed past a zero balance, in the currency's minor unit. Send null to clear it, in which case an enabled grant falls back to the credit's own cost basis (price_per_unit).
@@ -44284,6 +45010,20 @@ func (u *UpdateBillingPlanCreditGrantRequestBody) GetOverdraftLimit() *float64 {
 		return nil
 	}
 	return u.OverdraftLimit
+}
+
+func (u *UpdateBillingPlanCreditGrantRequestBody) GetOverdraftMaxLimit() *float64 {
+	if u == nil {
+		return nil
+	}
+	return u.OverdraftMaxLimit
+}
+
+func (u *UpdateBillingPlanCreditGrantRequestBody) GetOverdraftUserControlled() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.OverdraftUserControlled
 }
 
 func (u *UpdateBillingPlanCreditGrantRequestBody) GetPostpaidEnabled() *bool {
@@ -44545,6 +45285,20 @@ func (u *UpdateBillingPlanCreditGrantRequestBody) SetLicenseID(licenseID *string
 func (u *UpdateBillingPlanCreditGrantRequestBody) SetOverdraftLimit(overdraftLimit *float64) {
 	u.OverdraftLimit = overdraftLimit
 	u.require(updateBillingPlanCreditGrantRequestBodyFieldOverdraftLimit)
+}
+
+// SetOverdraftMaxLimit sets the OverdraftMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingPlanCreditGrantRequestBody) SetOverdraftMaxLimit(overdraftMaxLimit *float64) {
+	u.OverdraftMaxLimit = overdraftMaxLimit
+	u.require(updateBillingPlanCreditGrantRequestBodyFieldOverdraftMaxLimit)
+}
+
+// SetOverdraftUserControlled sets the OverdraftUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingPlanCreditGrantRequestBody) SetOverdraftUserControlled(overdraftUserControlled *bool) {
+	u.OverdraftUserControlled = overdraftUserControlled
+	u.require(updateBillingPlanCreditGrantRequestBodyFieldOverdraftUserControlled)
 }
 
 // SetPostpaidEnabled sets the PostpaidEnabled field and marks it as non-optional;
@@ -45476,6 +46230,243 @@ func (u *UpsertBillingProductRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 func (u *UpsertBillingProductRequestBody) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	upsertDiscountRequestBodyFieldAmountOff       = big.NewInt(1 << 0)
+	upsertDiscountRequestBodyFieldAppliesTo       = big.NewInt(1 << 1)
+	upsertDiscountRequestBodyFieldCurrency        = big.NewInt(1 << 2)
+	upsertDiscountRequestBodyFieldDescription     = big.NewInt(1 << 3)
+	upsertDiscountRequestBodyFieldDuration        = big.NewInt(1 << 4)
+	upsertDiscountRequestBodyFieldDurationPeriods = big.NewInt(1 << 5)
+	upsertDiscountRequestBodyFieldKind            = big.NewInt(1 << 6)
+	upsertDiscountRequestBodyFieldLineKey         = big.NewInt(1 << 7)
+	upsertDiscountRequestBodyFieldName            = big.NewInt(1 << 8)
+	upsertDiscountRequestBodyFieldPercentOff      = big.NewInt(1 << 9)
+)
+
+type UpsertDiscountRequestBody struct {
+	// For a fixed discount, the amount off in minor units of currency.
+	AmountOff *int64 `json:"amount_off,omitempty" url:"amount_off,omitempty"`
+	// What the discount reduces: the plan base price, one line, or the whole subscription after any discount on a line.
+	AppliesTo DiscountTarget `json:"applies_to" url:"applies_to"`
+	// For a fixed discount, the currency of amount_off. It must match the subscriptions it is applied to.
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
+	// A note for dashboard users. Customers never see it.
+	Description *string          `json:"description,omitempty" url:"description,omitempty"`
+	Duration    DiscountDuration `json:"duration" url:"duration"`
+	// For a discount that repeats, how many billing periods it lasts.
+	DurationPeriods *int64       `json:"duration_periods,omitempty" url:"duration_periods,omitempty"`
+	Kind            DiscountKind `json:"kind" url:"kind"`
+	// For a discount on one line, the line: feature:<feature_id> for the plan's line for that feature, such as seats, addon:<add_on_id> for an add-on's price, one-time charges included, credit:<credit_id>:grant_billed for the plan's grant of a credit billed per credit, or credit:<credit_id>:arrears for that credit's usage billed in arrears past its grant. It follows the subscription through plan changes.
+	LineKey *string `json:"line_key,omitempty" url:"line_key,omitempty"`
+	Name    string  `json:"name" url:"name"`
+	// For a percentage discount, the percentage off, above 0 and up to 100.
+	PercentOff *float64 `json:"percent_off,omitempty" url:"percent_off,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpsertDiscountRequestBody) GetAmountOff() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.AmountOff
+}
+
+func (u *UpsertDiscountRequestBody) GetAppliesTo() DiscountTarget {
+	if u == nil {
+		return ""
+	}
+	return u.AppliesTo
+}
+
+func (u *UpsertDiscountRequestBody) GetCurrency() *Currency {
+	if u == nil {
+		return nil
+	}
+	return u.Currency
+}
+
+func (u *UpsertDiscountRequestBody) GetDescription() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Description
+}
+
+func (u *UpsertDiscountRequestBody) GetDuration() DiscountDuration {
+	if u == nil {
+		return ""
+	}
+	return u.Duration
+}
+
+func (u *UpsertDiscountRequestBody) GetDurationPeriods() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.DurationPeriods
+}
+
+func (u *UpsertDiscountRequestBody) GetKind() DiscountKind {
+	if u == nil {
+		return ""
+	}
+	return u.Kind
+}
+
+func (u *UpsertDiscountRequestBody) GetLineKey() *string {
+	if u == nil {
+		return nil
+	}
+	return u.LineKey
+}
+
+func (u *UpsertDiscountRequestBody) GetName() string {
+	if u == nil {
+		return ""
+	}
+	return u.Name
+}
+
+func (u *UpsertDiscountRequestBody) GetPercentOff() *float64 {
+	if u == nil {
+		return nil
+	}
+	return u.PercentOff
+}
+
+func (u *UpsertDiscountRequestBody) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpsertDiscountRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetAmountOff sets the AmountOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetAmountOff(amountOff *int64) {
+	u.AmountOff = amountOff
+	u.require(upsertDiscountRequestBodyFieldAmountOff)
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetAppliesTo(appliesTo DiscountTarget) {
+	u.AppliesTo = appliesTo
+	u.require(upsertDiscountRequestBodyFieldAppliesTo)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetCurrency(currency *Currency) {
+	u.Currency = currency
+	u.require(upsertDiscountRequestBodyFieldCurrency)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDescription(description *string) {
+	u.Description = description
+	u.require(upsertDiscountRequestBodyFieldDescription)
+}
+
+// SetDuration sets the Duration field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDuration(duration DiscountDuration) {
+	u.Duration = duration
+	u.require(upsertDiscountRequestBodyFieldDuration)
+}
+
+// SetDurationPeriods sets the DurationPeriods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetDurationPeriods(durationPeriods *int64) {
+	u.DurationPeriods = durationPeriods
+	u.require(upsertDiscountRequestBodyFieldDurationPeriods)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetKind(kind DiscountKind) {
+	u.Kind = kind
+	u.require(upsertDiscountRequestBodyFieldKind)
+}
+
+// SetLineKey sets the LineKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetLineKey(lineKey *string) {
+	u.LineKey = lineKey
+	u.require(upsertDiscountRequestBodyFieldLineKey)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetName(name string) {
+	u.Name = name
+	u.require(upsertDiscountRequestBodyFieldName)
+}
+
+// SetPercentOff sets the PercentOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertDiscountRequestBody) SetPercentOff(percentOff *float64) {
+	u.PercentOff = percentOff
+	u.require(upsertDiscountRequestBodyFieldPercentOff)
+}
+
+func (u *UpsertDiscountRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpsertDiscountRequestBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpsertDiscountRequestBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpsertDiscountRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpsertDiscountRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpsertDiscountRequestBody) String() string {
 	if u == nil {
 		return "<nil>"
 	}

@@ -51,6 +51,7 @@ var (
 	createPlanGroupRequestBodyFieldTrialExpiryPlanID                      = big.NewInt(1 << 37)
 	createPlanGroupRequestBodyFieldTrialExpiryPlanPriceID                 = big.NewInt(1 << 38)
 	createPlanGroupRequestBodyFieldTrialPaymentMethodRequired             = big.NewInt(1 << 39)
+	createPlanGroupRequestBodyFieldUpgradeActivation                      = big.NewInt(1 << 40)
 )
 
 type CreatePlanGroupRequestBody struct {
@@ -95,6 +96,7 @@ type CreatePlanGroupRequestBody struct {
 	TrialExpiryPlanID                      *string                           `json:"trial_expiry_plan_id,omitempty" url:"-"`
 	TrialExpiryPlanPriceID                 *string                           `json:"trial_expiry_plan_price_id,omitempty" url:"-"`
 	TrialPaymentMethodRequired             *bool                             `json:"trial_payment_method_required,omitempty" url:"-"`
+	UpgradeActivation                      *UpgradeActivation                `json:"upgrade_activation,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -387,6 +389,13 @@ func (c *CreatePlanGroupRequestBody) SetTrialExpiryPlanPriceID(trialExpiryPlanPr
 func (c *CreatePlanGroupRequestBody) SetTrialPaymentMethodRequired(trialPaymentMethodRequired *bool) {
 	c.TrialPaymentMethodRequired = trialPaymentMethodRequired
 	c.require(createPlanGroupRequestBodyFieldTrialPaymentMethodRequired)
+}
+
+// SetUpgradeActivation sets the UpgradeActivation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreatePlanGroupRequestBody) SetUpgradeActivation(upgradeActivation *UpgradeActivation) {
+	c.UpgradeActivation = upgradeActivation
+	c.require(createPlanGroupRequestBodyFieldUpgradeActivation)
 }
 
 func (c *CreatePlanGroupRequestBody) UnmarshalJSON(data []byte) error {
@@ -1979,6 +1988,7 @@ var (
 	planGroupDetailResponseDataFieldTrialExpiryPlanPrice                   = big.NewInt(1 << 36)
 	planGroupDetailResponseDataFieldTrialExpiryPlanPriceID                 = big.NewInt(1 << 37)
 	planGroupDetailResponseDataFieldTrialPaymentMethodRequired             = big.NewInt(1 << 38)
+	planGroupDetailResponseDataFieldUpgradeActivation                      = big.NewInt(1 << 39)
 )
 
 type PlanGroupDetailResponseData struct {
@@ -2021,6 +2031,7 @@ type PlanGroupDetailResponseData struct {
 	TrialExpiryPlanPrice                   *BillingPriceView                  `json:"trial_expiry_plan_price,omitempty" url:"trial_expiry_plan_price,omitempty"`
 	TrialExpiryPlanPriceID                 *string                            `json:"trial_expiry_plan_price_id,omitempty" url:"trial_expiry_plan_price_id,omitempty"`
 	TrialPaymentMethodRequired             *bool                              `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
+	UpgradeActivation                      UpgradeActivation                  `json:"upgrade_activation" url:"upgrade_activation"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2300,6 +2311,13 @@ func (p *PlanGroupDetailResponseData) GetTrialPaymentMethodRequired() *bool {
 		return nil
 	}
 	return p.TrialPaymentMethodRequired
+}
+
+func (p *PlanGroupDetailResponseData) GetUpgradeActivation() UpgradeActivation {
+	if p == nil {
+		return ""
+	}
+	return p.UpgradeActivation
 }
 
 func (p *PlanGroupDetailResponseData) GetExtraProperties() map[string]interface{} {
@@ -2591,6 +2609,13 @@ func (p *PlanGroupDetailResponseData) SetTrialPaymentMethodRequired(trialPayment
 	p.require(planGroupDetailResponseDataFieldTrialPaymentMethodRequired)
 }
 
+// SetUpgradeActivation sets the UpgradeActivation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanGroupDetailResponseData) SetUpgradeActivation(upgradeActivation UpgradeActivation) {
+	p.UpgradeActivation = upgradeActivation
+	p.require(planGroupDetailResponseDataFieldUpgradeActivation)
+}
+
 func (p *PlanGroupDetailResponseData) UnmarshalJSON(data []byte) error {
 	type unmarshaler PlanGroupDetailResponseData
 	var value unmarshaler
@@ -2781,6 +2806,7 @@ var (
 	planGroupResponseDataFieldTrialExpiryPlanID                      = big.NewInt(1 << 26)
 	planGroupResponseDataFieldTrialExpiryPlanPriceID                 = big.NewInt(1 << 27)
 	planGroupResponseDataFieldTrialPaymentMethodRequired             = big.NewInt(1 << 28)
+	planGroupResponseDataFieldUpgradeActivation                      = big.NewInt(1 << 29)
 )
 
 type PlanGroupResponseData struct {
@@ -2813,6 +2839,7 @@ type PlanGroupResponseData struct {
 	TrialExpiryPlanID                      *string                        `json:"trial_expiry_plan_id,omitempty" url:"trial_expiry_plan_id,omitempty"`
 	TrialExpiryPlanPriceID                 *string                        `json:"trial_expiry_plan_price_id,omitempty" url:"trial_expiry_plan_price_id,omitempty"`
 	TrialPaymentMethodRequired             *bool                          `json:"trial_payment_method_required,omitempty" url:"trial_payment_method_required,omitempty"`
+	UpgradeActivation                      UpgradeActivation              `json:"upgrade_activation" url:"upgrade_activation"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3022,6 +3049,13 @@ func (p *PlanGroupResponseData) GetTrialPaymentMethodRequired() *bool {
 		return nil
 	}
 	return p.TrialPaymentMethodRequired
+}
+
+func (p *PlanGroupResponseData) GetUpgradeActivation() UpgradeActivation {
+	if p == nil {
+		return ""
+	}
+	return p.UpgradeActivation
 }
 
 func (p *PlanGroupResponseData) GetExtraProperties() map[string]interface{} {
@@ -3243,6 +3277,13 @@ func (p *PlanGroupResponseData) SetTrialPaymentMethodRequired(trialPaymentMethod
 	p.require(planGroupResponseDataFieldTrialPaymentMethodRequired)
 }
 
+// SetUpgradeActivation sets the UpgradeActivation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanGroupResponseData) SetUpgradeActivation(upgradeActivation UpgradeActivation) {
+	p.UpgradeActivation = upgradeActivation
+	p.require(planGroupResponseDataFieldUpgradeActivation)
+}
+
 func (p *PlanGroupResponseData) UnmarshalJSON(data []byte) error {
 	type unmarshaler PlanGroupResponseData
 	var value unmarshaler
@@ -3305,6 +3346,28 @@ func NewScheduledDowngradeConfigBehaviorFromString(s string) (ScheduledDowngrade
 
 func (s ScheduledDowngradeConfigBehavior) Ptr() *ScheduledDowngradeConfigBehavior {
 	return &s
+}
+
+type UpgradeActivation string
+
+const (
+	UpgradeActivationImmediate UpgradeActivation = "immediate"
+	UpgradeActivationOnPayment UpgradeActivation = "on_payment"
+)
+
+func NewUpgradeActivationFromString(s string) (UpgradeActivation, error) {
+	switch s {
+	case "immediate":
+		return UpgradeActivationImmediate, nil
+	case "on_payment":
+		return UpgradeActivationOnPayment, nil
+	}
+	var t UpgradeActivation
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UpgradeActivation) Ptr() *UpgradeActivation {
+	return &u
 }
 
 var (
@@ -3744,6 +3807,7 @@ var (
 	updatePlanGroupRequestBodyFieldTrialExpiryPlanID                      = big.NewInt(1 << 37)
 	updatePlanGroupRequestBodyFieldTrialExpiryPlanPriceID                 = big.NewInt(1 << 38)
 	updatePlanGroupRequestBodyFieldTrialPaymentMethodRequired             = big.NewInt(1 << 39)
+	updatePlanGroupRequestBodyFieldUpgradeActivation                      = big.NewInt(1 << 40)
 )
 
 type UpdatePlanGroupRequestBody struct {
@@ -3788,6 +3852,7 @@ type UpdatePlanGroupRequestBody struct {
 	TrialExpiryPlanID                      *string                           `json:"trial_expiry_plan_id,omitempty" url:"-"`
 	TrialExpiryPlanPriceID                 *string                           `json:"trial_expiry_plan_price_id,omitempty" url:"-"`
 	TrialPaymentMethodRequired             *bool                             `json:"trial_payment_method_required,omitempty" url:"-"`
+	UpgradeActivation                      *UpgradeActivation                `json:"upgrade_activation,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4080,6 +4145,13 @@ func (u *UpdatePlanGroupRequestBody) SetTrialExpiryPlanPriceID(trialExpiryPlanPr
 func (u *UpdatePlanGroupRequestBody) SetTrialPaymentMethodRequired(trialPaymentMethodRequired *bool) {
 	u.TrialPaymentMethodRequired = trialPaymentMethodRequired
 	u.require(updatePlanGroupRequestBodyFieldTrialPaymentMethodRequired)
+}
+
+// SetUpgradeActivation sets the UpgradeActivation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdatePlanGroupRequestBody) SetUpgradeActivation(upgradeActivation *UpgradeActivation) {
+	u.UpgradeActivation = upgradeActivation
+	u.require(updatePlanGroupRequestBodyFieldUpgradeActivation)
 }
 
 func (u *UpdatePlanGroupRequestBody) UnmarshalJSON(data []byte) error {

@@ -1774,6 +1774,49 @@ _, err := client.Billing.CreateDiscount(
 </dl>
 </details>
 
+<details><summary><code>client.Billing.GetDiscount(DiscountID) -> *schematichq.GetDiscountResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Billing.GetDiscount(
+    context.TODO(),
+    "discount_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discountID:** `string` — discount_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Billing.UpdateDiscount(DiscountID, request) -> *schematichq.UpdateDiscountResponse</code></summary>
 <dl>
 <dd>
@@ -1846,6 +1889,49 @@ _, err := client.Billing.UpdateDiscount(
 
 ```go
 _, err := client.Billing.ArchiveDiscount(
+    context.TODO(),
+    "discount_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**discountID:** `string` — discount_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.GetDiscountUsage(DiscountID) -> *schematichq.GetDiscountUsageResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Billing.GetDiscountUsage(
     context.TODO(),
     "discount_id",
 )
@@ -4332,7 +4418,7 @@ _, err := client.Billing.UpdateBillingSettings(
 <dl>
 <dd>
 
-**defaultProviderType:** `*schematichq.BillingProviderType` 
+**defaultProviderType:** `*schematichq.BillingProviderType` — The provider that bills new plans and contracts when nothing else names one. Stripe needs a Stripe connection that bills, and Schematic needs Schematic Billing on. Send null to use the connected provider.
     
 </dd>
 </dl>
@@ -4341,6 +4427,14 @@ _, err := client.Billing.UpdateBillingSettings(
 <dd>
 
 **invoiceReplyToEmail:** `*string` — Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**schematicBillingEnabled:** `*bool` — Whether Schematic can bill new plans in this environment. Turning it off stops new Schematic-billed plans. Companies Schematic already bills stay on Schematic.
     
 </dd>
 </dl>
@@ -4439,6 +4533,14 @@ _, err := client.Billing.UpsertBillingSubscription(
 <dd>
 
 **cancelAtPeriodEnd:** `bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cancellationReason:** `*string` — Why the provider canceled the subscription, such as payment_failed.
     
 </dd>
 </dl>
@@ -4790,6 +4892,49 @@ err := client.Billing.EndAppliedDiscount(
 
 ```go
 _, err := client.Billing.MoveToDefaultPlan(
+    context.TODO(),
+    "company_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.MoveStripeToDefaultPlan(CompanyID) -> *schematichq.MoveStripeToDefaultPlanResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Billing.MoveStripeToDefaultPlan(
     context.TODO(),
     "company_id",
 )
@@ -6958,6 +7103,167 @@ _, err := client.Credits.CountCreditBundles(
 <dd>
 
 **offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Credits.ListCompanyCreditOverdrafts() -> *schematichq.ListCompanyCreditOverdraftsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.ListCompanyCreditOverdraftsRequest{
+    CompanyID: "company_id",
+}
+_, err := client.Credits.ListCompanyCreditOverdrafts(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — The company whose overdraft limits to list.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Credits.SaveCompanyCreditOverdraft(request) -> *schematichq.SaveCompanyCreditOverdraftResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.SaveCompanyCreditOverdraftRequestBody{
+    CompanyID: "company_id",
+    CreditID: "credit_id",
+}
+_, err := client.Credits.SaveCompanyCreditOverdraft(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — The company the limit applies to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**creditID:** `string` — The credit the limit applies to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**overdraftLimit:** `*float64` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Credits.DeleteCompanyCreditOverdraft(CompanyID, CreditID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+err := client.Credits.DeleteCompanyCreditOverdraft(
+    context.TODO(),
+    "company_id",
+    "credit_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**creditID:** `string` — credit_id
     
 </dd>
 </dl>
@@ -10881,11 +11187,17 @@ request := &schematichq.ListCompaniesRequest{
     CancelAtPeriodEnd: schematichq.Bool(
         true,
     ),
+    CompanyType: schematichq.String(
+        "company_type",
+    ),
     CreditTypeIDs: []*string{
         schematichq.String(
             "credit_type_ids",
         ),
     },
+    ExcludeChildren: schematichq.Bool(
+        true,
+    ),
     HasScheduledDowngrade: schematichq.Bool(
         true,
     ),
@@ -10896,6 +11208,9 @@ request := &schematichq.ListCompaniesRequest{
     },
     MonetizedSubscriptions: schematichq.Bool(
         true,
+    ),
+    ParentID: schematichq.String(
+        "parent_id",
     ),
     PlanID: schematichq.String(
         "plan_id",
@@ -10977,7 +11292,23 @@ _, err := client.Companies.ListCompanies(
 <dl>
 <dd>
 
+**companyType:** `*string` — Filter companies by their type label
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **creditTypeIDs:** `*string` — Filter companies by one or more credit type IDs (each ID starts with bcrd_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**excludeChildren:** `*bool` — If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
     
 </dd>
 </dl>
@@ -11002,6 +11333,14 @@ _, err := client.Companies.ListCompanies(
 <dd>
 
 **monetizedSubscriptions:** `*bool` — Filter companies that have monetized subscriptions
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentID:** `*string` — Filter to the children of this company (starts with comp_)
     
 </dd>
 </dl>
@@ -11463,6 +11802,110 @@ _, err := client.Companies.GetCompanyInferenceUsage(
 </dl>
 </details>
 
+<details><summary><code>client.Companies.SetCompanyParent(CompanyID, request) -> *schematichq.SetCompanyParentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.SetCompanyParentRequestBody{}
+_, err := client.Companies.SetCompanyParent(
+    context.TODO(),
+    "company_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentCompanyID:** `*string` — The ID of the parent company (starts with comp_). Send this or parent_keys.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentKeys:** `map[string]string` — Keys that identify the parent company. Send this or parent_company_id.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Companies.ClearCompanyParent(CompanyID) -> *schematichq.ClearCompanyParentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Companies.ClearCompanyParent(
+    context.TODO(),
+    "company_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` — company_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Companies.CountCompanies() -> *schematichq.CountCompaniesResponse</code></summary>
 <dl>
 <dd>
@@ -11480,11 +11923,17 @@ request := &schematichq.CountCompaniesRequest{
     CancelAtPeriodEnd: schematichq.Bool(
         true,
     ),
+    CompanyType: schematichq.String(
+        "company_type",
+    ),
     CreditTypeIDs: []*string{
         schematichq.String(
             "credit_type_ids",
         ),
     },
+    ExcludeChildren: schematichq.Bool(
+        true,
+    ),
     HasScheduledDowngrade: schematichq.Bool(
         true,
     ),
@@ -11495,6 +11944,9 @@ request := &schematichq.CountCompaniesRequest{
     },
     MonetizedSubscriptions: schematichq.Bool(
         true,
+    ),
+    ParentID: schematichq.String(
+        "parent_id",
     ),
     PlanID: schematichq.String(
         "plan_id",
@@ -11576,7 +12028,23 @@ _, err := client.Companies.CountCompanies(
 <dl>
 <dd>
 
+**companyType:** `*string` — Filter companies by their type label
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **creditTypeIDs:** `*string` — Filter companies by one or more credit type IDs (each ID starts with bcrd_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**excludeChildren:** `*bool` — If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
     
 </dd>
 </dl>
@@ -11601,6 +12069,14 @@ _, err := client.Companies.CountCompanies(
 <dd>
 
 **monetizedSubscriptions:** `*bool` — Filter companies that have monetized subscriptions
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentID:** `*string` — Filter to the children of this company (starts with comp_)
     
 </dd>
 </dl>
@@ -17564,6 +18040,7 @@ _, err := client.Entitlements.GetCompanyUserUsageMetrics(
 ```go
 request := &schematichq.ListCompanyUserUsageRequest{
     CompanyID: "company_id",
+    Currency: schematichq.CurrencyAed.Ptr(),
     EndTime: schematichq.Time(
         schematichq.MustParseDateTime(
             "2024-01-15T09:30:00Z",
@@ -17572,7 +18049,7 @@ request := &schematichq.ListCompanyUserUsageRequest{
     FeatureID: schematichq.String(
         "feature_id",
     ),
-    Metric: schematichq.UserUsageMetricCredits,
+    Metric: schematichq.UserUsageMetricCost,
     Limit: schematichq.Int64(
         int64(1000000),
     ),
@@ -17604,6 +18081,14 @@ _, err := client.Entitlements.ListCompanyUserUsage(
 <dd>
 
 **companyID:** `string` — Company to break usage down for
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `*schematichq.Currency` — Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
     
 </dd>
 </dl>
@@ -17678,6 +18163,7 @@ _, err := client.Entitlements.ListCompanyUserUsage(
 ```go
 request := &schematichq.CountCompanyUserUsageRequest{
     CompanyID: "company_id",
+    Currency: schematichq.CurrencyAed.Ptr(),
     EndTime: schematichq.Time(
         schematichq.MustParseDateTime(
             "2024-01-15T09:30:00Z",
@@ -17686,7 +18172,7 @@ request := &schematichq.CountCompanyUserUsageRequest{
     FeatureID: schematichq.String(
         "feature_id",
     ),
-    Metric: schematichq.UserUsageMetricCredits,
+    Metric: schematichq.UserUsageMetricCost,
     Limit: schematichq.Int64(
         int64(1000000),
     ),
@@ -17718,6 +18204,14 @@ _, err := client.Entitlements.CountCompanyUserUsage(
 <dd>
 
 **companyID:** `string` — Company to break usage down for
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `*schematichq.Currency` — Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
     
 </dd>
 </dl>
@@ -19507,6 +20001,64 @@ _, err := client.Plans.GetPlanVersionDiff(
 </dl>
 </details>
 
+<details><summary><code>client.Plans.PreviewNativePublish(PlanVersionID, request) -> *schematichq.PreviewNativePublishResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.PublishPlanVersionRequestBody{
+    ExcludedCompanyIDs: []string{
+        "excluded_company_ids",
+    },
+    MigrationStrategy: schematichq.PlanVersionMigrationStrategyEndOfBillingPeriod,
+}
+_, err := client.Plans.PreviewNativePublish(
+    context.TODO(),
+    "plan_version_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**planVersionID:** `string` — plan_version_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `*schematichq.PublishPlanVersionRequestBody` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Plans.PublishPlanVersion(PlanVersionID, request) -> *schematichq.PublishPlanVersionResponse</code></summary>
 <dl>
 <dd>
@@ -20813,6 +21365,14 @@ _, err := client.Dataexports.CreateDataExport(
 <dd>
 
 **metadata:** `*schematichq.DataExportMetadata` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notificationEmailRecipientEmailAddresses:** `[]string` — Account member emails to notify when the export completes; empty means the artifact is only retrievable via the API
     
 </dd>
 </dl>
@@ -24044,6 +24604,50 @@ _, err := client.Integrationsapi.LoadSampleDataSet(
 </dl>
 </details>
 
+<details><summary><code>client.Integrationsapi.SetStripePaymentsOnly(request) -> *schematichq.SetStripePaymentsOnlyResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.SetStripePaymentsOnlyRequestBody{}
+_, err := client.Integrationsapi.SetStripePaymentsOnly(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paymentsOnly:** `*bool` — True to have Stripe only collect payments on the invoices Schematic issues. False to have Stripe bill as well.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Integrationsapi.GetStripeSandboxClaimLink() -> *schematichq.GetStripeSandboxClaimLinkResponse</code></summary>
 <dl>
 <dd>
@@ -24393,6 +24997,163 @@ _, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrationsapi.ListZuoraCreditBundleMappings() -> *schematichq.ListZuoraCreditBundleMappingsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.ListZuoraCreditBundleMappingsRequest{
+    Limit: schematichq.Int64(
+        int64(1000000),
+    ),
+    Offset: schematichq.Int64(
+        int64(1000000),
+    ),
+}
+_, err := client.Integrationsapi.ListZuoraCreditBundleMappings(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrationsapi.UpsertZuoraCreditBundleMapping(request) -> *schematichq.UpsertZuoraCreditBundleMappingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.UpsertZuoraCreditBundleMappingRequestBody{
+    CreditBundleID: "credit_bundle_id",
+    RatePlanID: "rate_plan_id",
+}
+_, err := client.Integrationsapi.UpsertZuoraCreditBundleMapping(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**creditBundleID:** `string` — The credit bundle a payment for the rate plan grants
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ratePlanID:** `string` — ID of the Zuora product rate plan the credit pack is sold as
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrationsapi.DeleteZuoraCreditBundleMapping(MappingID) -> *schematichq.DeleteZuoraCreditBundleMappingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Integrationsapi.DeleteZuoraCreditBundleMapping(
+    context.TODO(),
+    "mapping_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**mappingID:** `string` — mapping_id
+    
 </dd>
 </dl>
 </dd>
@@ -25126,6 +25887,14 @@ _, err := client.Plangroups.CreatePlanGroup(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**upgradeActivation:** `*schematichq.UpgradeActivation` 
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -25524,6 +26293,14 @@ _, err := client.Plangroups.UpdatePlanGroup(
 <dd>
 
 **trialPaymentMethodRequired:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**upgradeActivation:** `*schematichq.UpgradeActivation` 
     
 </dd>
 </dl>

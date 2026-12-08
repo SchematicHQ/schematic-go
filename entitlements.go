@@ -120,17 +120,20 @@ func (c *CountCompanyOverridesRequest) SetOffset(offset *int64) {
 
 var (
 	countCompanyUserUsageRequestFieldCompanyID = big.NewInt(1 << 0)
-	countCompanyUserUsageRequestFieldEndTime   = big.NewInt(1 << 1)
-	countCompanyUserUsageRequestFieldFeatureID = big.NewInt(1 << 2)
-	countCompanyUserUsageRequestFieldMetric    = big.NewInt(1 << 3)
-	countCompanyUserUsageRequestFieldLimit     = big.NewInt(1 << 4)
-	countCompanyUserUsageRequestFieldOffset    = big.NewInt(1 << 5)
-	countCompanyUserUsageRequestFieldStartTime = big.NewInt(1 << 6)
+	countCompanyUserUsageRequestFieldCurrency  = big.NewInt(1 << 1)
+	countCompanyUserUsageRequestFieldEndTime   = big.NewInt(1 << 2)
+	countCompanyUserUsageRequestFieldFeatureID = big.NewInt(1 << 3)
+	countCompanyUserUsageRequestFieldMetric    = big.NewInt(1 << 4)
+	countCompanyUserUsageRequestFieldLimit     = big.NewInt(1 << 5)
+	countCompanyUserUsageRequestFieldOffset    = big.NewInt(1 << 6)
+	countCompanyUserUsageRequestFieldStartTime = big.NewInt(1 << 7)
 )
 
 type CountCompanyUserUsageRequest struct {
 	// Company to break usage down for
 	CompanyID string `json:"-" url:"company_id"`
+	// Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
+	Currency *Currency `json:"-" url:"currency,omitempty"`
 	// End of the usage window (exclusive); defaults to now
 	EndTime *time.Time `json:"-" url:"end_time,omitempty"`
 	// The event-based feature to break down; required when metric is feature
@@ -162,6 +165,13 @@ func (c *CountCompanyUserUsageRequest) require(field *big.Int) {
 func (c *CountCompanyUserUsageRequest) SetCompanyID(companyID string) {
 	c.CompanyID = companyID
 	c.require(countCompanyUserUsageRequestFieldCompanyID)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompanyUserUsageRequest) SetCurrency(currency *Currency) {
+	c.Currency = currency
+	c.require(countCompanyUserUsageRequestFieldCurrency)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;
@@ -1533,17 +1543,20 @@ func (l *ListCompanyOverridesRequest) SetOffset(offset *int64) {
 
 var (
 	listCompanyUserUsageRequestFieldCompanyID = big.NewInt(1 << 0)
-	listCompanyUserUsageRequestFieldEndTime   = big.NewInt(1 << 1)
-	listCompanyUserUsageRequestFieldFeatureID = big.NewInt(1 << 2)
-	listCompanyUserUsageRequestFieldMetric    = big.NewInt(1 << 3)
-	listCompanyUserUsageRequestFieldLimit     = big.NewInt(1 << 4)
-	listCompanyUserUsageRequestFieldOffset    = big.NewInt(1 << 5)
-	listCompanyUserUsageRequestFieldStartTime = big.NewInt(1 << 6)
+	listCompanyUserUsageRequestFieldCurrency  = big.NewInt(1 << 1)
+	listCompanyUserUsageRequestFieldEndTime   = big.NewInt(1 << 2)
+	listCompanyUserUsageRequestFieldFeatureID = big.NewInt(1 << 3)
+	listCompanyUserUsageRequestFieldMetric    = big.NewInt(1 << 4)
+	listCompanyUserUsageRequestFieldLimit     = big.NewInt(1 << 5)
+	listCompanyUserUsageRequestFieldOffset    = big.NewInt(1 << 6)
+	listCompanyUserUsageRequestFieldStartTime = big.NewInt(1 << 7)
 )
 
 type ListCompanyUserUsageRequest struct {
 	// Company to break usage down for
 	CompanyID string `json:"-" url:"company_id"`
+	// Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
+	Currency *Currency `json:"-" url:"currency,omitempty"`
 	// End of the usage window (exclusive); defaults to now
 	EndTime *time.Time `json:"-" url:"end_time,omitempty"`
 	// The event-based feature to break down; required when metric is feature
@@ -1575,6 +1588,13 @@ func (l *ListCompanyUserUsageRequest) require(field *big.Int) {
 func (l *ListCompanyUserUsageRequest) SetCompanyID(companyID string) {
 	l.CompanyID = companyID
 	l.require(listCompanyUserUsageRequestFieldCompanyID)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyUserUsageRequest) SetCurrency(currency *Currency) {
+	l.Currency = currency
+	l.require(listCompanyUserUsageRequestFieldCurrency)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;
@@ -2051,13 +2071,16 @@ func (l *ListPlanEntitlementsRequest) SetOffset(offset *int64) {
 }
 
 var (
-	companyUserUsageMetricsResponseDataFieldEndTime    = big.NewInt(1 << 0)
-	companyUserUsageMetricsResponseDataFieldFeatures   = big.NewInt(1 << 1)
-	companyUserUsageMetricsResponseDataFieldHasCredits = big.NewInt(1 << 2)
-	companyUserUsageMetricsResponseDataFieldStartTime  = big.NewInt(1 << 3)
+	companyUserUsageMetricsResponseDataFieldCostCurrencies = big.NewInt(1 << 0)
+	companyUserUsageMetricsResponseDataFieldEndTime        = big.NewInt(1 << 1)
+	companyUserUsageMetricsResponseDataFieldFeatures       = big.NewInt(1 << 2)
+	companyUserUsageMetricsResponseDataFieldHasCredits     = big.NewInt(1 << 3)
+	companyUserUsageMetricsResponseDataFieldStartTime      = big.NewInt(1 << 4)
 )
 
 type CompanyUserUsageMetricsResponseData struct {
+	// Currencies the company's model calls were priced in within the window, the one with the most calls first; empty when none were priced
+	CostCurrencies []Currency `json:"cost_currencies" url:"cost_currencies"`
 	// End of the usage window (exclusive)
 	EndTime time.Time `json:"end_time" url:"end_time"`
 	// Event-based features the company has user-attributed usage for in the window; a feature with usage but no entitlement is still listed
@@ -2072,6 +2095,13 @@ type CompanyUserUsageMetricsResponseData struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CompanyUserUsageMetricsResponseData) GetCostCurrencies() []Currency {
+	if c == nil {
+		return nil
+	}
+	return c.CostCurrencies
 }
 
 func (c *CompanyUserUsageMetricsResponseData) GetEndTime() time.Time {
@@ -2116,6 +2146,13 @@ func (c *CompanyUserUsageMetricsResponseData) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetCostCurrencies sets the CostCurrencies field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyUserUsageMetricsResponseData) SetCostCurrencies(costCurrencies []Currency) {
+	c.CostCurrencies = costCurrencies
+	c.require(companyUserUsageMetricsResponseDataFieldCostCurrencies)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;
@@ -2201,15 +2238,18 @@ func (c *CompanyUserUsageMetricsResponseData) String() string {
 }
 
 var (
-	companyUserUsageResponseDataFieldEndTime      = big.NewInt(1 << 0)
-	companyUserUsageResponseDataFieldRows         = big.NewInt(1 << 1)
-	companyUserUsageResponseDataFieldStartTime    = big.NewInt(1 << 2)
-	companyUserUsageResponseDataFieldTopUserShare = big.NewInt(1 << 3)
-	companyUserUsageResponseDataFieldTotal        = big.NewInt(1 << 4)
-	companyUserUsageResponseDataFieldUnattributed = big.NewInt(1 << 5)
+	companyUserUsageResponseDataFieldCurrency     = big.NewInt(1 << 0)
+	companyUserUsageResponseDataFieldEndTime      = big.NewInt(1 << 1)
+	companyUserUsageResponseDataFieldRows         = big.NewInt(1 << 2)
+	companyUserUsageResponseDataFieldStartTime    = big.NewInt(1 << 3)
+	companyUserUsageResponseDataFieldTopUserShare = big.NewInt(1 << 4)
+	companyUserUsageResponseDataFieldTotal        = big.NewInt(1 << 5)
+	companyUserUsageResponseDataFieldUnattributed = big.NewInt(1 << 6)
 )
 
 type CompanyUserUsageResponseData struct {
+	// The currency every value is in when metric is cost; null for the other metrics, and when the company has no priced model calls in the window
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
 	// End of the usage window (exclusive)
 	EndTime time.Time `json:"end_time" url:"end_time"`
 	// This page of per-user consumption within the window, heaviest first
@@ -2228,6 +2268,13 @@ type CompanyUserUsageResponseData struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CompanyUserUsageResponseData) GetCurrency() *Currency {
+	if c == nil {
+		return nil
+	}
+	return c.Currency
 }
 
 func (c *CompanyUserUsageResponseData) GetEndTime() time.Time {
@@ -2286,6 +2333,13 @@ func (c *CompanyUserUsageResponseData) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyUserUsageResponseData) SetCurrency(currency *Currency) {
+	c.Currency = currency
+	c.require(companyUserUsageResponseDataFieldCurrency)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;
@@ -2393,7 +2447,7 @@ var (
 )
 
 type CompanyUserUsageRowResponseData struct {
-	// When the user last used the feature within the window; null for the credits metric, which aggregates balances rather than timestamped events
+	// When the user last used the feature within the window; null for the credits and cost metrics, which aggregate rather than read timestamped events
 	LastSeen *time.Time `json:"last_seen,omitempty" url:"last_seen,omitempty"`
 	// This row's fraction (0-1) of consumption within the window, including unattributed consumption
 	Share float64 `json:"share" url:"share"`
@@ -2903,20 +2957,21 @@ var (
 	featureCompanyResponseDataFieldEntitlementType           = big.NewInt(1 << 20)
 	featureCompanyResponseDataFieldFeature                   = big.NewInt(1 << 21)
 	featureCompanyResponseDataFieldHasValidAllocation        = big.NewInt(1 << 22)
-	featureCompanyResponseDataFieldIsUnlimited               = big.NewInt(1 << 23)
-	featureCompanyResponseDataFieldMetricResetAt             = big.NewInt(1 << 24)
-	featureCompanyResponseDataFieldMonthReset                = big.NewInt(1 << 25)
-	featureCompanyResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 26)
-	featureCompanyResponseDataFieldOveruse                   = big.NewInt(1 << 27)
-	featureCompanyResponseDataFieldPercentUsed               = big.NewInt(1 << 28)
-	featureCompanyResponseDataFieldPeriod                    = big.NewInt(1 << 29)
-	featureCompanyResponseDataFieldPlan                      = big.NewInt(1 << 30)
-	featureCompanyResponseDataFieldPlanEntitlement           = big.NewInt(1 << 31)
-	featureCompanyResponseDataFieldPriceBehavior             = big.NewInt(1 << 32)
-	featureCompanyResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 33)
-	featureCompanyResponseDataFieldSoftLimit                 = big.NewInt(1 << 34)
-	featureCompanyResponseDataFieldUsage                     = big.NewInt(1 << 35)
-	featureCompanyResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 36)
+	featureCompanyResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 23)
+	featureCompanyResponseDataFieldIsUnlimited               = big.NewInt(1 << 24)
+	featureCompanyResponseDataFieldMetricResetAt             = big.NewInt(1 << 25)
+	featureCompanyResponseDataFieldMonthReset                = big.NewInt(1 << 26)
+	featureCompanyResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 27)
+	featureCompanyResponseDataFieldOveruse                   = big.NewInt(1 << 28)
+	featureCompanyResponseDataFieldPercentUsed               = big.NewInt(1 << 29)
+	featureCompanyResponseDataFieldPeriod                    = big.NewInt(1 << 30)
+	featureCompanyResponseDataFieldPlan                      = big.NewInt(1 << 31)
+	featureCompanyResponseDataFieldPlanEntitlement           = big.NewInt(1 << 32)
+	featureCompanyResponseDataFieldPriceBehavior             = big.NewInt(1 << 33)
+	featureCompanyResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 34)
+	featureCompanyResponseDataFieldSoftLimit                 = big.NewInt(1 << 35)
+	featureCompanyResponseDataFieldUsage                     = big.NewInt(1 << 36)
+	featureCompanyResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 37)
 )
 
 type FeatureCompanyResponseData struct {
@@ -2955,6 +3010,8 @@ type FeatureCompanyResponseData struct {
 	Feature           *FeatureInPlanResponseData `json:"feature,omitempty" url:"feature,omitempty"`
 	// Whether a valid allocation exists
 	HasValidAllocation *bool `json:"has_valid_allocation,omitempty" url:"has_valid_allocation,omitempty"`
+	// The parent company the entitlement comes from, when the company holds none of its own for the feature. Null otherwise.
+	InheritedFromCompanyID *string `json:"inherited_from_company_id,omitempty" url:"inherited_from_company_id,omitempty"`
 	// Whether this is an unlimited allocation
 	IsUnlimited *bool `json:"is_unlimited,omitempty" url:"is_unlimited,omitempty"`
 	// The time at which the metric will reset.
@@ -3144,6 +3201,13 @@ func (f *FeatureCompanyResponseData) GetHasValidAllocation() *bool {
 		return nil
 	}
 	return f.HasValidAllocation
+}
+
+func (f *FeatureCompanyResponseData) GetInheritedFromCompanyID() *string {
+	if f == nil {
+		return nil
+	}
+	return f.InheritedFromCompanyID
 }
 
 func (f *FeatureCompanyResponseData) GetIsUnlimited() *bool {
@@ -3419,6 +3483,13 @@ func (f *FeatureCompanyResponseData) SetFeature(feature *FeatureInPlanResponseDa
 func (f *FeatureCompanyResponseData) SetHasValidAllocation(hasValidAllocation *bool) {
 	f.HasValidAllocation = hasValidAllocation
 	f.require(featureCompanyResponseDataFieldHasValidAllocation)
+}
+
+// SetInheritedFromCompanyID sets the InheritedFromCompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FeatureCompanyResponseData) SetInheritedFromCompanyID(inheritedFromCompanyID *string) {
+	f.InheritedFromCompanyID = inheritedFromCompanyID
+	f.require(featureCompanyResponseDataFieldInheritedFromCompanyID)
 }
 
 // SetIsUnlimited sets the IsUnlimited field and marks it as non-optional;
@@ -5685,12 +5756,15 @@ func (u *UserUsageDetailResponseData) String() string {
 type UserUsageMetric string
 
 const (
+	UserUsageMetricCost    UserUsageMetric = "cost"
 	UserUsageMetricCredits UserUsageMetric = "credits"
 	UserUsageMetricFeature UserUsageMetric = "feature"
 )
 
 func NewUserUsageMetricFromString(s string) (UserUsageMetric, error) {
 	switch s {
+	case "cost":
+		return UserUsageMetricCost, nil
 	case "credits":
 		return UserUsageMetricCredits, nil
 	case "feature":
@@ -6033,18 +6107,21 @@ func (c *CountCompanyOverridesResponse) String() string {
 
 var (
 	countCompanyUserUsageParamsFieldCompanyID = big.NewInt(1 << 0)
-	countCompanyUserUsageParamsFieldEndTime   = big.NewInt(1 << 1)
-	countCompanyUserUsageParamsFieldFeatureID = big.NewInt(1 << 2)
-	countCompanyUserUsageParamsFieldLimit     = big.NewInt(1 << 3)
-	countCompanyUserUsageParamsFieldMetric    = big.NewInt(1 << 4)
-	countCompanyUserUsageParamsFieldOffset    = big.NewInt(1 << 5)
-	countCompanyUserUsageParamsFieldStartTime = big.NewInt(1 << 6)
+	countCompanyUserUsageParamsFieldCurrency  = big.NewInt(1 << 1)
+	countCompanyUserUsageParamsFieldEndTime   = big.NewInt(1 << 2)
+	countCompanyUserUsageParamsFieldFeatureID = big.NewInt(1 << 3)
+	countCompanyUserUsageParamsFieldLimit     = big.NewInt(1 << 4)
+	countCompanyUserUsageParamsFieldMetric    = big.NewInt(1 << 5)
+	countCompanyUserUsageParamsFieldOffset    = big.NewInt(1 << 6)
+	countCompanyUserUsageParamsFieldStartTime = big.NewInt(1 << 7)
 )
 
 // Input parameters
 type CountCompanyUserUsageParams struct {
 	// Company to break usage down for
 	CompanyID *string `json:"company_id,omitempty" url:"company_id,omitempty"`
+	// Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
 	// End of the usage window (exclusive); defaults to now
 	EndTime *time.Time `json:"end_time,omitempty" url:"end_time,omitempty"`
 	// The event-based feature to break down; required when metric is feature
@@ -6070,6 +6147,13 @@ func (c *CountCompanyUserUsageParams) GetCompanyID() *string {
 		return nil
 	}
 	return c.CompanyID
+}
+
+func (c *CountCompanyUserUsageParams) GetCurrency() *Currency {
+	if c == nil {
+		return nil
+	}
+	return c.Currency
 }
 
 func (c *CountCompanyUserUsageParams) GetEndTime() *time.Time {
@@ -6135,6 +6219,13 @@ func (c *CountCompanyUserUsageParams) require(field *big.Int) {
 func (c *CountCompanyUserUsageParams) SetCompanyID(companyID *string) {
 	c.CompanyID = companyID
 	c.require(countCompanyUserUsageParamsFieldCompanyID)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompanyUserUsageParams) SetCurrency(currency *Currency) {
+	c.Currency = currency
+	c.require(countCompanyUserUsageParamsFieldCurrency)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;
@@ -9750,18 +9841,21 @@ func (l *ListCompanyOverridesResponse) String() string {
 
 var (
 	listCompanyUserUsageParamsFieldCompanyID = big.NewInt(1 << 0)
-	listCompanyUserUsageParamsFieldEndTime   = big.NewInt(1 << 1)
-	listCompanyUserUsageParamsFieldFeatureID = big.NewInt(1 << 2)
-	listCompanyUserUsageParamsFieldLimit     = big.NewInt(1 << 3)
-	listCompanyUserUsageParamsFieldMetric    = big.NewInt(1 << 4)
-	listCompanyUserUsageParamsFieldOffset    = big.NewInt(1 << 5)
-	listCompanyUserUsageParamsFieldStartTime = big.NewInt(1 << 6)
+	listCompanyUserUsageParamsFieldCurrency  = big.NewInt(1 << 1)
+	listCompanyUserUsageParamsFieldEndTime   = big.NewInt(1 << 2)
+	listCompanyUserUsageParamsFieldFeatureID = big.NewInt(1 << 3)
+	listCompanyUserUsageParamsFieldLimit     = big.NewInt(1 << 4)
+	listCompanyUserUsageParamsFieldMetric    = big.NewInt(1 << 5)
+	listCompanyUserUsageParamsFieldOffset    = big.NewInt(1 << 6)
+	listCompanyUserUsageParamsFieldStartTime = big.NewInt(1 << 7)
 )
 
 // Input parameters
 type ListCompanyUserUsageParams struct {
 	// Company to break usage down for
 	CompanyID *string `json:"company_id,omitempty" url:"company_id,omitempty"`
+	// Currency to report cost in when metric is cost; defaults to the currency most of the company's priced model calls are in
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
 	// End of the usage window (exclusive); defaults to now
 	EndTime *time.Time `json:"end_time,omitempty" url:"end_time,omitempty"`
 	// The event-based feature to break down; required when metric is feature
@@ -9787,6 +9881,13 @@ func (l *ListCompanyUserUsageParams) GetCompanyID() *string {
 		return nil
 	}
 	return l.CompanyID
+}
+
+func (l *ListCompanyUserUsageParams) GetCurrency() *Currency {
+	if l == nil {
+		return nil
+	}
+	return l.Currency
 }
 
 func (l *ListCompanyUserUsageParams) GetEndTime() *time.Time {
@@ -9852,6 +9953,13 @@ func (l *ListCompanyUserUsageParams) require(field *big.Int) {
 func (l *ListCompanyUserUsageParams) SetCompanyID(companyID *string) {
 	l.CompanyID = companyID
 	l.require(listCompanyUserUsageParamsFieldCompanyID)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyUserUsageParams) SetCurrency(currency *Currency) {
+	l.Currency = currency
+	l.require(listCompanyUserUsageParamsFieldCurrency)
 }
 
 // SetEndTime sets the EndTime field and marks it as non-optional;

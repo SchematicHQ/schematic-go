@@ -1036,6 +1036,279 @@ func (a AmendmentProrationLandsOn) Ptr() *AmendmentProrationLandsOn {
 type MarkCustomPlanBillingPaidRequestBody = map[string]any
 
 var (
+	nativePublishPreviewDiscountResponseDataFieldAmountOff = big.NewInt(1 << 0)
+	nativePublishPreviewDiscountResponseDataFieldAppliesTo = big.NewInt(1 << 1)
+	nativePublishPreviewDiscountResponseDataFieldLineKey   = big.NewInt(1 << 2)
+)
+
+type NativePublishPreviewDiscountResponseData struct {
+	// What the discount takes off the first invoice, in minor units. Zero on a credit's usage billed in arrears, which is reduced at close.
+	AmountOff int64          `json:"amount_off" url:"amount_off"`
+	AppliesTo DiscountTarget `json:"applies_to" url:"applies_to"`
+	LineKey   *string        `json:"line_key,omitempty" url:"line_key,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NativePublishPreviewDiscountResponseData) GetAmountOff() int64 {
+	if n == nil {
+		return 0
+	}
+	return n.AmountOff
+}
+
+func (n *NativePublishPreviewDiscountResponseData) GetAppliesTo() DiscountTarget {
+	if n == nil {
+		return ""
+	}
+	return n.AppliesTo
+}
+
+func (n *NativePublishPreviewDiscountResponseData) GetLineKey() *string {
+	if n == nil {
+		return nil
+	}
+	return n.LineKey
+}
+
+func (n *NativePublishPreviewDiscountResponseData) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NativePublishPreviewDiscountResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if n.explicitFields != nil {
+		next.Set(n.explicitFields)
+	}
+	next.Or(next, field)
+	n.explicitFields = next
+}
+
+// SetAmountOff sets the AmountOff field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewDiscountResponseData) SetAmountOff(amountOff int64) {
+	n.AmountOff = amountOff
+	n.require(nativePublishPreviewDiscountResponseDataFieldAmountOff)
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewDiscountResponseData) SetAppliesTo(appliesTo DiscountTarget) {
+	n.AppliesTo = appliesTo
+	n.require(nativePublishPreviewDiscountResponseDataFieldAppliesTo)
+}
+
+// SetLineKey sets the LineKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewDiscountResponseData) SetLineKey(lineKey *string) {
+	n.LineKey = lineKey
+	n.require(nativePublishPreviewDiscountResponseDataFieldLineKey)
+}
+
+func (n *NativePublishPreviewDiscountResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler NativePublishPreviewDiscountResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NativePublishPreviewDiscountResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NativePublishPreviewDiscountResponseData) MarshalJSON() ([]byte, error) {
+	type embed NativePublishPreviewDiscountResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NativePublishPreviewDiscountResponseData) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
+	nativePublishPreviewResponseDataFieldCurrency  = big.NewInt(1 << 0)
+	nativePublishPreviewResponseDataFieldDiscount  = big.NewInt(1 << 1)
+	nativePublishPreviewResponseDataFieldDiscounts = big.NewInt(1 << 2)
+	nativePublishPreviewResponseDataFieldSubtotal  = big.NewInt(1 << 3)
+	nativePublishPreviewResponseDataFieldTotal     = big.NewInt(1 << 4)
+)
+
+type NativePublishPreviewResponseData struct {
+	Currency Currency `json:"currency" url:"currency"`
+	// What the discounts take off the first invoice, in minor units.
+	Discount int64 `json:"discount" url:"discount"`
+	// Each discount in the request, in its order.
+	Discounts []*NativePublishPreviewDiscountResponseData `json:"discounts" url:"discounts"`
+	// What the first invoice bills before discounts, in minor units.
+	Subtotal int64 `json:"subtotal" url:"subtotal"`
+	// What the first invoice bills after discounts, in minor units. Schematic billing adds no tax yet.
+	Total int64 `json:"total" url:"total"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NativePublishPreviewResponseData) GetCurrency() Currency {
+	if n == nil {
+		return ""
+	}
+	return n.Currency
+}
+
+func (n *NativePublishPreviewResponseData) GetDiscount() int64 {
+	if n == nil {
+		return 0
+	}
+	return n.Discount
+}
+
+func (n *NativePublishPreviewResponseData) GetDiscounts() []*NativePublishPreviewDiscountResponseData {
+	if n == nil {
+		return nil
+	}
+	return n.Discounts
+}
+
+func (n *NativePublishPreviewResponseData) GetSubtotal() int64 {
+	if n == nil {
+		return 0
+	}
+	return n.Subtotal
+}
+
+func (n *NativePublishPreviewResponseData) GetTotal() int64 {
+	if n == nil {
+		return 0
+	}
+	return n.Total
+}
+
+func (n *NativePublishPreviewResponseData) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NativePublishPreviewResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if n.explicitFields != nil {
+		next.Set(n.explicitFields)
+	}
+	next.Or(next, field)
+	n.explicitFields = next
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewResponseData) SetCurrency(currency Currency) {
+	n.Currency = currency
+	n.require(nativePublishPreviewResponseDataFieldCurrency)
+}
+
+// SetDiscount sets the Discount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewResponseData) SetDiscount(discount int64) {
+	n.Discount = discount
+	n.require(nativePublishPreviewResponseDataFieldDiscount)
+}
+
+// SetDiscounts sets the Discounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewResponseData) SetDiscounts(discounts []*NativePublishPreviewDiscountResponseData) {
+	n.Discounts = discounts
+	n.require(nativePublishPreviewResponseDataFieldDiscounts)
+}
+
+// SetSubtotal sets the Subtotal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewResponseData) SetSubtotal(subtotal int64) {
+	n.Subtotal = subtotal
+	n.require(nativePublishPreviewResponseDataFieldSubtotal)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NativePublishPreviewResponseData) SetTotal(total int64) {
+	n.Total = total
+	n.require(nativePublishPreviewResponseDataFieldTotal)
+}
+
+func (n *NativePublishPreviewResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler NativePublishPreviewResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NativePublishPreviewResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NativePublishPreviewResponseData) MarshalJSON() ([]byte, error) {
+	type embed NativePublishPreviewResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NativePublishPreviewResponseData) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
 	planVersionBillingProductChangeResponseDataFieldNew = big.NewInt(1 << 0)
 	planVersionBillingProductChangeResponseDataFieldOld = big.NewInt(1 << 1)
 )
@@ -1962,20 +2235,21 @@ var (
 	publishPlanVersionRequestBodyFieldCustomFieldValues      = big.NewInt(1 << 8)
 	publishPlanVersionRequestBodyFieldCustomerEmail          = big.NewInt(1 << 9)
 	publishPlanVersionRequestBodyFieldDaysUntilDue           = big.NewInt(1 << 10)
-	publishPlanVersionRequestBodyFieldEndDate                = big.NewInt(1 << 11)
-	publishPlanVersionRequestBodyFieldExcludedCompanyIDs     = big.NewInt(1 << 12)
-	publishPlanVersionRequestBodyFieldGatingDays             = big.NewInt(1 << 13)
-	publishPlanVersionRequestBodyFieldMigrationStrategy      = big.NewInt(1 << 14)
-	publishPlanVersionRequestBodyFieldPaymentGating          = big.NewInt(1 << 15)
-	publishPlanVersionRequestBodyFieldPhone                  = big.NewInt(1 << 16)
-	publishPlanVersionRequestBodyFieldProrateFirstPeriod     = big.NewInt(1 << 17)
-	publishPlanVersionRequestBodyFieldProrationBehavior      = big.NewInt(1 << 18)
-	publishPlanVersionRequestBodyFieldRequireNoMigration     = big.NewInt(1 << 19)
-	publishPlanVersionRequestBodyFieldScheduledAt            = big.NewInt(1 << 20)
-	publishPlanVersionRequestBodyFieldSendInvoice            = big.NewInt(1 << 21)
-	publishPlanVersionRequestBodyFieldTaxID                  = big.NewInt(1 << 22)
-	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 23)
-	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 24)
+	publishPlanVersionRequestBodyFieldDiscounts              = big.NewInt(1 << 11)
+	publishPlanVersionRequestBodyFieldEndDate                = big.NewInt(1 << 12)
+	publishPlanVersionRequestBodyFieldExcludedCompanyIDs     = big.NewInt(1 << 13)
+	publishPlanVersionRequestBodyFieldGatingDays             = big.NewInt(1 << 14)
+	publishPlanVersionRequestBodyFieldMigrationStrategy      = big.NewInt(1 << 15)
+	publishPlanVersionRequestBodyFieldPaymentGating          = big.NewInt(1 << 16)
+	publishPlanVersionRequestBodyFieldPhone                  = big.NewInt(1 << 17)
+	publishPlanVersionRequestBodyFieldProrateFirstPeriod     = big.NewInt(1 << 18)
+	publishPlanVersionRequestBodyFieldProrationBehavior      = big.NewInt(1 << 19)
+	publishPlanVersionRequestBodyFieldRequireNoMigration     = big.NewInt(1 << 20)
+	publishPlanVersionRequestBodyFieldScheduledAt            = big.NewInt(1 << 21)
+	publishPlanVersionRequestBodyFieldSendInvoice            = big.NewInt(1 << 22)
+	publishPlanVersionRequestBodyFieldTaxID                  = big.NewInt(1 << 23)
+	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 24)
+	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 25)
 )
 
 type PublishPlanVersionRequestBody struct {
@@ -1998,13 +2272,15 @@ type PublishPlanVersionRequestBody struct {
 	CustomerEmail     *string               `json:"customer_email,omitempty" url:"customer_email,omitempty"`
 	// Payment terms in days. On a custom-plan republish they apply to the amendment invoice only, leave the subscription's renewal terms unchanged, and are only used when that invoice is raised today and sent rather than charged. Defaults to the subscription's terms.
 	DaysUntilDue *int64 `json:"days_until_due,omitempty" url:"days_until_due,omitempty"`
+	// Discounts the subscription a custom plan's first publish starts carries from its first invoice, by discount_id or defined inline with new. Only when Schematic bills the company, and not with a trial.
+	Discounts []*SetDiscount `json:"discounts,omitempty" url:"discounts,omitempty"`
 	// When a custom plan that doesn't renew ends: the subscription is canceled, the company moves to the fallback plan, and no renewal invoice is raised. Required when the version's renewal_policy is expire_to_default, and refused otherwise. Moved back to the last renewal on or before it, which must leave at least one whole billing period. Only honored on a first publish that starts a subscription.
 	EndDate            *time.Time `json:"end_date,omitempty" url:"end_date,omitempty"`
 	ExcludedCompanyIDs []string   `json:"excluded_company_ids" url:"excluded_company_ids"`
-	// With payment_gating revoke_after, how many days past due an invoice may go before the company loses the plan. 0 revokes at once. Only applies when Schematic bills the company. Applies to the company's contract and never creates a plan version. Omitted keeps the contract's setting.
+	// With payment_gating revoke_after, how many days past due an invoice may go before the company loses the plan. 0 revokes at once. Only when Schematic bills the company. Applies to the company's contract and never creates a plan version. Omitted keeps the contract's setting.
 	GatingDays        *int64                       `json:"gating_days,omitempty" url:"gating_days,omitempty"`
 	MigrationStrategy PlanVersionMigrationStrategy `json:"migration_strategy" url:"migration_strategy"`
-	// What happens to the company's access when an invoice passes its due date: keep_serving keeps the plan and marks the subscription past due; revoke_after takes the plan away after gating_days. Only applies when Schematic bills the company, to every invoice on its contract, and never creates a plan version. Omitted keeps the contract's setting, which is keep_serving unless changed.
+	// What happens to the company's access when an invoice passes its due date. keep_serving keeps the plan and marks the subscription past due. revoke_after takes the plan away after gating_days, only when Schematic bills the company. When Stripe bills it, follow_stripe leaves access to the subscription's status, as on a standard plan, and default follows the plan, which keeps serving on a custom plan. Applies to every invoice on the company's contract and never creates a plan version. Omitted keeps the contract's setting.
 	PaymentGating *PaymentGating `json:"payment_gating,omitempty" url:"payment_gating,omitempty"`
 	Phone         *string        `json:"phone,omitempty" url:"phone,omitempty"`
 	// When true, the partial period between the subscription starting and its renewal date is billed pro rata straight away. When false that period is free and no invoice is raised until the renewal date. Only applies alongside billing_cycle_anchor. Defaults to true.
@@ -2105,6 +2381,13 @@ func (p *PublishPlanVersionRequestBody) GetDaysUntilDue() *int64 {
 		return nil
 	}
 	return p.DaysUntilDue
+}
+
+func (p *PublishPlanVersionRequestBody) GetDiscounts() []*SetDiscount {
+	if p == nil {
+		return nil
+	}
+	return p.Discounts
 }
 
 func (p *PublishPlanVersionRequestBody) GetEndDate() *time.Time {
@@ -2296,6 +2579,13 @@ func (p *PublishPlanVersionRequestBody) SetCustomerEmail(customerEmail *string) 
 func (p *PublishPlanVersionRequestBody) SetDaysUntilDue(daysUntilDue *int64) {
 	p.DaysUntilDue = daysUntilDue
 	p.require(publishPlanVersionRequestBodyFieldDaysUntilDue)
+}
+
+// SetDiscounts sets the Discounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetDiscounts(discounts []*SetDiscount) {
+	p.Discounts = discounts
+	p.require(publishPlanVersionRequestBodyFieldDiscounts)
 }
 
 // SetEndDate sets the EndDate field and marks it as non-optional;
@@ -6596,6 +6886,109 @@ func (m *MarkCustomPlanBillingPaidResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	previewNativePublishResponseFieldData   = big.NewInt(1 << 0)
+	previewNativePublishResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type PreviewNativePublishResponse struct {
+	Data *NativePublishPreviewResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PreviewNativePublishResponse) GetData() *NativePublishPreviewResponseData {
+	if p == nil {
+		return nil
+	}
+	return p.Data
+}
+
+func (p *PreviewNativePublishResponse) GetParams() map[string]any {
+	if p == nil {
+		return nil
+	}
+	return p.Params
+}
+
+func (p *PreviewNativePublishResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PreviewNativePublishResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PreviewNativePublishResponse) SetData(data *NativePublishPreviewResponseData) {
+	p.Data = data
+	p.require(previewNativePublishResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PreviewNativePublishResponse) SetParams(params map[string]any) {
+	p.Params = params
+	p.require(previewNativePublishResponseFieldParams)
+}
+
+func (p *PreviewNativePublishResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PreviewNativePublishResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PreviewNativePublishResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PreviewNativePublishResponse) MarshalJSON() ([]byte, error) {
+	type embed PreviewNativePublishResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PreviewNativePublishResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
 }
 
 var (

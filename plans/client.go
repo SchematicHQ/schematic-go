@@ -697,6 +697,38 @@ func (c *Client) GetPlanVersionDiff(
 //	    },
 //	    MigrationStrategy: schematichq.PlanVersionMigrationStrategyEndOfBillingPeriod,
 //	}
+//	_, err := client.Plans.PreviewNativePublish(
+//	    context.TODO(),
+//	    "plan_version_id",
+//	    request,
+//	)
+func (c *Client) PreviewNativePublish(
+	ctx context.Context,
+	// plan_version_id
+	planVersionID string,
+	request *schematichq.PublishPlanVersionRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.PreviewNativePublishResponse, error) {
+	response, err := c.WithRawResponse.PreviewNativePublish(
+		ctx,
+		planVersionID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.PublishPlanVersionRequestBody{
+//	    ExcludedCompanyIDs: []string{
+//	        "excluded_company_ids",
+//	    },
+//	    MigrationStrategy: schematichq.PlanVersionMigrationStrategyEndOfBillingPeriod,
+//	}
 //	_, err := client.Plans.PublishPlanVersion(
 //	    context.TODO(),
 //	    "plan_version_id",

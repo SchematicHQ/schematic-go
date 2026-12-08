@@ -12,40 +12,49 @@ import (
 
 var (
 	countCompaniesRequestFieldCancelAtPeriodEnd         = big.NewInt(1 << 0)
-	countCompaniesRequestFieldCreditTypeIDs             = big.NewInt(1 << 1)
-	countCompaniesRequestFieldHasScheduledDowngrade     = big.NewInt(1 << 2)
-	countCompaniesRequestFieldIDs                       = big.NewInt(1 << 3)
-	countCompaniesRequestFieldMonetizedSubscriptions    = big.NewInt(1 << 4)
-	countCompaniesRequestFieldPlanID                    = big.NewInt(1 << 5)
-	countCompaniesRequestFieldPlanIDs                   = big.NewInt(1 << 6)
-	countCompaniesRequestFieldPlanVersionID             = big.NewInt(1 << 7)
-	countCompaniesRequestFieldPlanVersionIDs            = big.NewInt(1 << 8)
-	countCompaniesRequestFieldPlanVersionUnpublished    = big.NewInt(1 << 9)
-	countCompaniesRequestFieldQ                         = big.NewInt(1 << 10)
-	countCompaniesRequestFieldSortOrderColumn           = big.NewInt(1 << 11)
-	countCompaniesRequestFieldSortOrderDirection        = big.NewInt(1 << 12)
-	countCompaniesRequestFieldSubscriptionStatuses      = big.NewInt(1 << 13)
-	countCompaniesRequestFieldSubscriptionTypes         = big.NewInt(1 << 14)
-	countCompaniesRequestFieldWithEntitlementFor        = big.NewInt(1 << 15)
-	countCompaniesRequestFieldWithoutFeatureOverrideFor = big.NewInt(1 << 16)
-	countCompaniesRequestFieldWithoutPlan               = big.NewInt(1 << 17)
-	countCompaniesRequestFieldWithoutSubscription       = big.NewInt(1 << 18)
-	countCompaniesRequestFieldWithSubscription          = big.NewInt(1 << 19)
-	countCompaniesRequestFieldLimit                     = big.NewInt(1 << 20)
-	countCompaniesRequestFieldOffset                    = big.NewInt(1 << 21)
+	countCompaniesRequestFieldCompanyType               = big.NewInt(1 << 1)
+	countCompaniesRequestFieldCreditTypeIDs             = big.NewInt(1 << 2)
+	countCompaniesRequestFieldExcludeChildren           = big.NewInt(1 << 3)
+	countCompaniesRequestFieldHasScheduledDowngrade     = big.NewInt(1 << 4)
+	countCompaniesRequestFieldIDs                       = big.NewInt(1 << 5)
+	countCompaniesRequestFieldMonetizedSubscriptions    = big.NewInt(1 << 6)
+	countCompaniesRequestFieldParentID                  = big.NewInt(1 << 7)
+	countCompaniesRequestFieldPlanID                    = big.NewInt(1 << 8)
+	countCompaniesRequestFieldPlanIDs                   = big.NewInt(1 << 9)
+	countCompaniesRequestFieldPlanVersionID             = big.NewInt(1 << 10)
+	countCompaniesRequestFieldPlanVersionIDs            = big.NewInt(1 << 11)
+	countCompaniesRequestFieldPlanVersionUnpublished    = big.NewInt(1 << 12)
+	countCompaniesRequestFieldQ                         = big.NewInt(1 << 13)
+	countCompaniesRequestFieldSortOrderColumn           = big.NewInt(1 << 14)
+	countCompaniesRequestFieldSortOrderDirection        = big.NewInt(1 << 15)
+	countCompaniesRequestFieldSubscriptionStatuses      = big.NewInt(1 << 16)
+	countCompaniesRequestFieldSubscriptionTypes         = big.NewInt(1 << 17)
+	countCompaniesRequestFieldWithEntitlementFor        = big.NewInt(1 << 18)
+	countCompaniesRequestFieldWithoutFeatureOverrideFor = big.NewInt(1 << 19)
+	countCompaniesRequestFieldWithoutPlan               = big.NewInt(1 << 20)
+	countCompaniesRequestFieldWithoutSubscription       = big.NewInt(1 << 21)
+	countCompaniesRequestFieldWithSubscription          = big.NewInt(1 << 22)
+	countCompaniesRequestFieldLimit                     = big.NewInt(1 << 23)
+	countCompaniesRequestFieldOffset                    = big.NewInt(1 << 24)
 )
 
 type CountCompaniesRequest struct {
 	// If true, filter companies with an active subscription that is set to cancel at the end of the current period; if false, filter companies without one
 	CancelAtPeriodEnd *bool `json:"-" url:"cancel_at_period_end,omitempty"`
+	// Filter companies by their type label
+	CompanyType *string `json:"-" url:"company_type,omitempty"`
 	// Filter companies by one or more credit type IDs (each ID starts with bcrd_)
 	CreditTypeIDs []*string `json:"-" url:"credit_type_ids,omitempty"`
+	// If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
+	ExcludeChildren *bool `json:"-" url:"exclude_children,omitempty"`
 	// If true, filter companies that have a pending scheduled downgrade; if false, filter companies that do not
 	HasScheduledDowngrade *bool `json:"-" url:"has_scheduled_downgrade,omitempty"`
 	// Filter companies by multiple company IDs (starts with comp_)
 	IDs []*string `json:"-" url:"ids,omitempty"`
 	// Filter companies that have monetized subscriptions
 	MonetizedSubscriptions *bool `json:"-" url:"monetized_subscriptions,omitempty"`
+	// Filter to the children of this company (starts with comp_)
+	ParentID *string `json:"-" url:"parent_id,omitempty"`
 	// Filter companies by plan ID (starts with plan_)
 	PlanID *string `json:"-" url:"plan_id,omitempty"`
 	// Filter companies by one or more plan IDs (each ID starts with plan_)
@@ -101,11 +110,25 @@ func (c *CountCompaniesRequest) SetCancelAtPeriodEnd(cancelAtPeriodEnd *bool) {
 	c.require(countCompaniesRequestFieldCancelAtPeriodEnd)
 }
 
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesRequest) SetCompanyType(companyType *string) {
+	c.CompanyType = companyType
+	c.require(countCompaniesRequestFieldCompanyType)
+}
+
 // SetCreditTypeIDs sets the CreditTypeIDs field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CountCompaniesRequest) SetCreditTypeIDs(creditTypeIDs []*string) {
 	c.CreditTypeIDs = creditTypeIDs
 	c.require(countCompaniesRequestFieldCreditTypeIDs)
+}
+
+// SetExcludeChildren sets the ExcludeChildren field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesRequest) SetExcludeChildren(excludeChildren *bool) {
+	c.ExcludeChildren = excludeChildren
+	c.require(countCompaniesRequestFieldExcludeChildren)
 }
 
 // SetHasScheduledDowngrade sets the HasScheduledDowngrade field and marks it as non-optional;
@@ -127,6 +150,13 @@ func (c *CountCompaniesRequest) SetIDs(ids []*string) {
 func (c *CountCompaniesRequest) SetMonetizedSubscriptions(monetizedSubscriptions *bool) {
 	c.MonetizedSubscriptions = monetizedSubscriptions
 	c.require(countCompaniesRequestFieldMonetizedSubscriptions)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesRequest) SetParentID(parentID *string) {
+	c.ParentID = parentID
+	c.require(countCompaniesRequestFieldParentID)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -1082,40 +1112,49 @@ func (c *CreateEntityTraitDefinitionRequestBody) MarshalJSON() ([]byte, error) {
 
 var (
 	listCompaniesRequestFieldCancelAtPeriodEnd         = big.NewInt(1 << 0)
-	listCompaniesRequestFieldCreditTypeIDs             = big.NewInt(1 << 1)
-	listCompaniesRequestFieldHasScheduledDowngrade     = big.NewInt(1 << 2)
-	listCompaniesRequestFieldIDs                       = big.NewInt(1 << 3)
-	listCompaniesRequestFieldMonetizedSubscriptions    = big.NewInt(1 << 4)
-	listCompaniesRequestFieldPlanID                    = big.NewInt(1 << 5)
-	listCompaniesRequestFieldPlanIDs                   = big.NewInt(1 << 6)
-	listCompaniesRequestFieldPlanVersionID             = big.NewInt(1 << 7)
-	listCompaniesRequestFieldPlanVersionIDs            = big.NewInt(1 << 8)
-	listCompaniesRequestFieldPlanVersionUnpublished    = big.NewInt(1 << 9)
-	listCompaniesRequestFieldQ                         = big.NewInt(1 << 10)
-	listCompaniesRequestFieldSortOrderColumn           = big.NewInt(1 << 11)
-	listCompaniesRequestFieldSortOrderDirection        = big.NewInt(1 << 12)
-	listCompaniesRequestFieldSubscriptionStatuses      = big.NewInt(1 << 13)
-	listCompaniesRequestFieldSubscriptionTypes         = big.NewInt(1 << 14)
-	listCompaniesRequestFieldWithEntitlementFor        = big.NewInt(1 << 15)
-	listCompaniesRequestFieldWithoutFeatureOverrideFor = big.NewInt(1 << 16)
-	listCompaniesRequestFieldWithoutPlan               = big.NewInt(1 << 17)
-	listCompaniesRequestFieldWithoutSubscription       = big.NewInt(1 << 18)
-	listCompaniesRequestFieldWithSubscription          = big.NewInt(1 << 19)
-	listCompaniesRequestFieldLimit                     = big.NewInt(1 << 20)
-	listCompaniesRequestFieldOffset                    = big.NewInt(1 << 21)
+	listCompaniesRequestFieldCompanyType               = big.NewInt(1 << 1)
+	listCompaniesRequestFieldCreditTypeIDs             = big.NewInt(1 << 2)
+	listCompaniesRequestFieldExcludeChildren           = big.NewInt(1 << 3)
+	listCompaniesRequestFieldHasScheduledDowngrade     = big.NewInt(1 << 4)
+	listCompaniesRequestFieldIDs                       = big.NewInt(1 << 5)
+	listCompaniesRequestFieldMonetizedSubscriptions    = big.NewInt(1 << 6)
+	listCompaniesRequestFieldParentID                  = big.NewInt(1 << 7)
+	listCompaniesRequestFieldPlanID                    = big.NewInt(1 << 8)
+	listCompaniesRequestFieldPlanIDs                   = big.NewInt(1 << 9)
+	listCompaniesRequestFieldPlanVersionID             = big.NewInt(1 << 10)
+	listCompaniesRequestFieldPlanVersionIDs            = big.NewInt(1 << 11)
+	listCompaniesRequestFieldPlanVersionUnpublished    = big.NewInt(1 << 12)
+	listCompaniesRequestFieldQ                         = big.NewInt(1 << 13)
+	listCompaniesRequestFieldSortOrderColumn           = big.NewInt(1 << 14)
+	listCompaniesRequestFieldSortOrderDirection        = big.NewInt(1 << 15)
+	listCompaniesRequestFieldSubscriptionStatuses      = big.NewInt(1 << 16)
+	listCompaniesRequestFieldSubscriptionTypes         = big.NewInt(1 << 17)
+	listCompaniesRequestFieldWithEntitlementFor        = big.NewInt(1 << 18)
+	listCompaniesRequestFieldWithoutFeatureOverrideFor = big.NewInt(1 << 19)
+	listCompaniesRequestFieldWithoutPlan               = big.NewInt(1 << 20)
+	listCompaniesRequestFieldWithoutSubscription       = big.NewInt(1 << 21)
+	listCompaniesRequestFieldWithSubscription          = big.NewInt(1 << 22)
+	listCompaniesRequestFieldLimit                     = big.NewInt(1 << 23)
+	listCompaniesRequestFieldOffset                    = big.NewInt(1 << 24)
 )
 
 type ListCompaniesRequest struct {
 	// If true, filter companies with an active subscription that is set to cancel at the end of the current period; if false, filter companies without one
 	CancelAtPeriodEnd *bool `json:"-" url:"cancel_at_period_end,omitempty"`
+	// Filter companies by their type label
+	CompanyType *string `json:"-" url:"company_type,omitempty"`
 	// Filter companies by one or more credit type IDs (each ID starts with bcrd_)
 	CreditTypeIDs []*string `json:"-" url:"credit_type_ids,omitempty"`
+	// If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
+	ExcludeChildren *bool `json:"-" url:"exclude_children,omitempty"`
 	// If true, filter companies that have a pending scheduled downgrade; if false, filter companies that do not
 	HasScheduledDowngrade *bool `json:"-" url:"has_scheduled_downgrade,omitempty"`
 	// Filter companies by multiple company IDs (starts with comp_)
 	IDs []*string `json:"-" url:"ids,omitempty"`
 	// Filter companies that have monetized subscriptions
 	MonetizedSubscriptions *bool `json:"-" url:"monetized_subscriptions,omitempty"`
+	// Filter to the children of this company (starts with comp_)
+	ParentID *string `json:"-" url:"parent_id,omitempty"`
 	// Filter companies by plan ID (starts with plan_)
 	PlanID *string `json:"-" url:"plan_id,omitempty"`
 	// Filter companies by one or more plan IDs (each ID starts with plan_)
@@ -1171,11 +1210,25 @@ func (l *ListCompaniesRequest) SetCancelAtPeriodEnd(cancelAtPeriodEnd *bool) {
 	l.require(listCompaniesRequestFieldCancelAtPeriodEnd)
 }
 
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesRequest) SetCompanyType(companyType *string) {
+	l.CompanyType = companyType
+	l.require(listCompaniesRequestFieldCompanyType)
+}
+
 // SetCreditTypeIDs sets the CreditTypeIDs field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *ListCompaniesRequest) SetCreditTypeIDs(creditTypeIDs []*string) {
 	l.CreditTypeIDs = creditTypeIDs
 	l.require(listCompaniesRequestFieldCreditTypeIDs)
+}
+
+// SetExcludeChildren sets the ExcludeChildren field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesRequest) SetExcludeChildren(excludeChildren *bool) {
+	l.ExcludeChildren = excludeChildren
+	l.require(listCompaniesRequestFieldExcludeChildren)
 }
 
 // SetHasScheduledDowngrade sets the HasScheduledDowngrade field and marks it as non-optional;
@@ -1197,6 +1250,13 @@ func (l *ListCompaniesRequest) SetIDs(ids []*string) {
 func (l *ListCompaniesRequest) SetMonetizedSubscriptions(monetizedSubscriptions *bool) {
 	l.MonetizedSubscriptions = monetizedSubscriptions
 	l.require(listCompaniesRequestFieldMonetizedSubscriptions)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesRequest) SetParentID(parentID *string) {
+	l.ParentID = parentID
+	l.require(listCompaniesRequestFieldParentID)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -1822,6 +1882,65 @@ func (l *LookupUserRequest) require(field *big.Int) {
 func (l *LookupUserRequest) SetKeys(keys map[string]string) {
 	l.Keys = keys
 	l.require(lookupUserRequestFieldKeys)
+}
+
+var (
+	setCompanyParentRequestBodyFieldParentCompanyID = big.NewInt(1 << 0)
+	setCompanyParentRequestBodyFieldParentKeys      = big.NewInt(1 << 1)
+)
+
+type SetCompanyParentRequestBody struct {
+	// The ID of the parent company (starts with comp_). Send this or parent_keys.
+	ParentCompanyID *string `json:"parent_company_id,omitempty" url:"-"`
+	// Keys that identify the parent company. Send this or parent_company_id.
+	ParentKeys map[string]string `json:"parent_keys,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SetCompanyParentRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetParentCompanyID sets the ParentCompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetCompanyParentRequestBody) SetParentCompanyID(parentCompanyID *string) {
+	s.ParentCompanyID = parentCompanyID
+	s.require(setCompanyParentRequestBodyFieldParentCompanyID)
+}
+
+// SetParentKeys sets the ParentKeys field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetCompanyParentRequestBody) SetParentKeys(parentKeys map[string]string) {
+	s.ParentKeys = parentKeys
+	s.require(setCompanyParentRequestBodyFieldParentKeys)
+}
+
+func (s *SetCompanyParentRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetCompanyParentRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*s = SetCompanyParentRequestBody(body)
+	return nil
+}
+
+func (s *SetCompanyParentRequestBody) MarshalJSON() ([]byte, error) {
+	type embed SetCompanyParentRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }
 
 var (
@@ -5312,14 +5431,17 @@ func (u *UpdatePlanTraitTraitRequestBody) String() string {
 var (
 	upsertCompanyRequestBodyFieldBasePlanID      = big.NewInt(1 << 0)
 	upsertCompanyRequestBodyFieldBasePlanPriceID = big.NewInt(1 << 1)
-	upsertCompanyRequestBodyFieldID              = big.NewInt(1 << 2)
-	upsertCompanyRequestBodyFieldKeys            = big.NewInt(1 << 3)
-	upsertCompanyRequestBodyFieldLastSeenAt      = big.NewInt(1 << 4)
-	upsertCompanyRequestBodyFieldName            = big.NewInt(1 << 5)
-	upsertCompanyRequestBodyFieldPreventKeyRemap = big.NewInt(1 << 6)
-	upsertCompanyRequestBodyFieldRemoveKeys      = big.NewInt(1 << 7)
-	upsertCompanyRequestBodyFieldTraits          = big.NewInt(1 << 8)
-	upsertCompanyRequestBodyFieldUpdateOnly      = big.NewInt(1 << 9)
+	upsertCompanyRequestBodyFieldCompanyType     = big.NewInt(1 << 2)
+	upsertCompanyRequestBodyFieldID              = big.NewInt(1 << 3)
+	upsertCompanyRequestBodyFieldKeys            = big.NewInt(1 << 4)
+	upsertCompanyRequestBodyFieldLastSeenAt      = big.NewInt(1 << 5)
+	upsertCompanyRequestBodyFieldName            = big.NewInt(1 << 6)
+	upsertCompanyRequestBodyFieldParentCompanyID = big.NewInt(1 << 7)
+	upsertCompanyRequestBodyFieldParentKeys      = big.NewInt(1 << 8)
+	upsertCompanyRequestBodyFieldPreventKeyRemap = big.NewInt(1 << 9)
+	upsertCompanyRequestBodyFieldRemoveKeys      = big.NewInt(1 << 10)
+	upsertCompanyRequestBodyFieldTraits          = big.NewInt(1 << 11)
+	upsertCompanyRequestBodyFieldUpdateOnly      = big.NewInt(1 << 12)
 )
 
 type UpsertCompanyRequestBody struct {
@@ -5327,12 +5449,18 @@ type UpsertCompanyRequestBody struct {
 	BasePlanID *string `json:"base_plan_id,omitempty" url:"base_plan_id,omitempty"`
 	// The Schematic price to provision for base_plan_id (starts with bilpp_). Required and must be $0 for a billing-linked plan; omit for a plan that is not billing-linked.
 	BasePlanPriceID *string `json:"base_plan_price_id,omitempty" url:"base_plan_price_id,omitempty"`
+	// A label for the kind of company this is, such as account or store. Omit it or send it blank to leave the label unchanged.
+	CompanyType *string `json:"company_type,omitempty" url:"company_type,omitempty"`
 	// If you know the Schematic ID, you can use that here instead of keys
 	ID *string `json:"id,omitempty" url:"id,omitempty"`
 	// See [Key Management](https://docs.schematichq.com/developer_resources/key_management) for more information
-	Keys            map[string]string `json:"keys" url:"keys"`
-	LastSeenAt      *time.Time        `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
-	Name            *string           `json:"name,omitempty" url:"name,omitempty"`
+	Keys       map[string]string `json:"keys" url:"keys"`
+	LastSeenAt *time.Time        `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
+	Name       *string           `json:"name,omitempty" url:"name,omitempty"`
+	// Make this company a child of the company with this ID (starts with comp_). Send this or parent_keys, not both. Omit both to leave the parent unchanged.
+	ParentCompanyID *string `json:"parent_company_id,omitempty" url:"parent_company_id,omitempty"`
+	// Make this company a child of the company with these keys. Send this or parent_company_id, not both. Omit both to leave the parent unchanged.
+	ParentKeys      map[string]string `json:"parent_keys,omitempty" url:"parent_keys,omitempty"`
 	PreventKeyRemap *bool             `json:"prevent_key_remap,omitempty" url:"prevent_key_remap,omitempty"`
 	// Names of keys to remove from the company. Removing a key the company does not have does nothing, and a company must keep at least one key.
 	RemoveKeys []string `json:"remove_keys,omitempty" url:"remove_keys,omitempty"`
@@ -5361,6 +5489,13 @@ func (u *UpsertCompanyRequestBody) GetBasePlanPriceID() *string {
 	return u.BasePlanPriceID
 }
 
+func (u *UpsertCompanyRequestBody) GetCompanyType() *string {
+	if u == nil {
+		return nil
+	}
+	return u.CompanyType
+}
+
 func (u *UpsertCompanyRequestBody) GetID() *string {
 	if u == nil {
 		return nil
@@ -5387,6 +5522,20 @@ func (u *UpsertCompanyRequestBody) GetName() *string {
 		return nil
 	}
 	return u.Name
+}
+
+func (u *UpsertCompanyRequestBody) GetParentCompanyID() *string {
+	if u == nil {
+		return nil
+	}
+	return u.ParentCompanyID
+}
+
+func (u *UpsertCompanyRequestBody) GetParentKeys() map[string]string {
+	if u == nil {
+		return nil
+	}
+	return u.ParentKeys
 }
 
 func (u *UpsertCompanyRequestBody) GetPreventKeyRemap() *bool {
@@ -5447,6 +5596,13 @@ func (u *UpsertCompanyRequestBody) SetBasePlanPriceID(basePlanPriceID *string) {
 	u.require(upsertCompanyRequestBodyFieldBasePlanPriceID)
 }
 
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertCompanyRequestBody) SetCompanyType(companyType *string) {
+	u.CompanyType = companyType
+	u.require(upsertCompanyRequestBodyFieldCompanyType)
+}
+
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (u *UpsertCompanyRequestBody) SetID(id *string) {
@@ -5473,6 +5629,20 @@ func (u *UpsertCompanyRequestBody) SetLastSeenAt(lastSeenAt *time.Time) {
 func (u *UpsertCompanyRequestBody) SetName(name *string) {
 	u.Name = name
 	u.require(upsertCompanyRequestBodyFieldName)
+}
+
+// SetParentCompanyID sets the ParentCompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertCompanyRequestBody) SetParentCompanyID(parentCompanyID *string) {
+	u.ParentCompanyID = parentCompanyID
+	u.require(upsertCompanyRequestBodyFieldParentCompanyID)
+}
+
+// SetParentKeys sets the ParentKeys field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertCompanyRequestBody) SetParentKeys(parentKeys map[string]string) {
+	u.ParentKeys = parentKeys
+	u.require(upsertCompanyRequestBodyFieldParentKeys)
 }
 
 // SetPreventKeyRemap sets the PreventKeyRemap field and marks it as non-optional;
@@ -6218,36 +6388,146 @@ func (u *UserDetailResponseData) String() string {
 }
 
 var (
+	clearCompanyParentResponseFieldData   = big.NewInt(1 << 0)
+	clearCompanyParentResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ClearCompanyParentResponse struct {
+	Data *CompanyDetailResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClearCompanyParentResponse) GetData() *CompanyDetailResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ClearCompanyParentResponse) GetParams() map[string]any {
+	if c == nil {
+		return nil
+	}
+	return c.Params
+}
+
+func (c *ClearCompanyParentResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClearCompanyParentResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClearCompanyParentResponse) SetData(data *CompanyDetailResponseData) {
+	c.Data = data
+	c.require(clearCompanyParentResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClearCompanyParentResponse) SetParams(params map[string]any) {
+	c.Params = params
+	c.require(clearCompanyParentResponseFieldParams)
+}
+
+func (c *ClearCompanyParentResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClearCompanyParentResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClearCompanyParentResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClearCompanyParentResponse) MarshalJSON() ([]byte, error) {
+	type embed ClearCompanyParentResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClearCompanyParentResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	countCompaniesParamsFieldCancelAtPeriodEnd         = big.NewInt(1 << 0)
-	countCompaniesParamsFieldCreditTypeIDs             = big.NewInt(1 << 1)
-	countCompaniesParamsFieldHasScheduledDowngrade     = big.NewInt(1 << 2)
-	countCompaniesParamsFieldIDs                       = big.NewInt(1 << 3)
-	countCompaniesParamsFieldLimit                     = big.NewInt(1 << 4)
-	countCompaniesParamsFieldMonetizedSubscriptions    = big.NewInt(1 << 5)
-	countCompaniesParamsFieldOffset                    = big.NewInt(1 << 6)
-	countCompaniesParamsFieldPlanID                    = big.NewInt(1 << 7)
-	countCompaniesParamsFieldPlanIDs                   = big.NewInt(1 << 8)
-	countCompaniesParamsFieldPlanVersionID             = big.NewInt(1 << 9)
-	countCompaniesParamsFieldPlanVersionIDs            = big.NewInt(1 << 10)
-	countCompaniesParamsFieldPlanVersionUnpublished    = big.NewInt(1 << 11)
-	countCompaniesParamsFieldQ                         = big.NewInt(1 << 12)
-	countCompaniesParamsFieldSortOrderColumn           = big.NewInt(1 << 13)
-	countCompaniesParamsFieldSortOrderDirection        = big.NewInt(1 << 14)
-	countCompaniesParamsFieldSubscriptionStatuses      = big.NewInt(1 << 15)
-	countCompaniesParamsFieldSubscriptionTypes         = big.NewInt(1 << 16)
-	countCompaniesParamsFieldWithEntitlementFor        = big.NewInt(1 << 17)
-	countCompaniesParamsFieldWithSubscription          = big.NewInt(1 << 18)
-	countCompaniesParamsFieldWithoutFeatureOverrideFor = big.NewInt(1 << 19)
-	countCompaniesParamsFieldWithoutPlan               = big.NewInt(1 << 20)
-	countCompaniesParamsFieldWithoutSubscription       = big.NewInt(1 << 21)
+	countCompaniesParamsFieldCompanyType               = big.NewInt(1 << 1)
+	countCompaniesParamsFieldCreditTypeIDs             = big.NewInt(1 << 2)
+	countCompaniesParamsFieldExcludeChildren           = big.NewInt(1 << 3)
+	countCompaniesParamsFieldHasScheduledDowngrade     = big.NewInt(1 << 4)
+	countCompaniesParamsFieldIDs                       = big.NewInt(1 << 5)
+	countCompaniesParamsFieldLimit                     = big.NewInt(1 << 6)
+	countCompaniesParamsFieldMonetizedSubscriptions    = big.NewInt(1 << 7)
+	countCompaniesParamsFieldOffset                    = big.NewInt(1 << 8)
+	countCompaniesParamsFieldParentID                  = big.NewInt(1 << 9)
+	countCompaniesParamsFieldPlanID                    = big.NewInt(1 << 10)
+	countCompaniesParamsFieldPlanIDs                   = big.NewInt(1 << 11)
+	countCompaniesParamsFieldPlanVersionID             = big.NewInt(1 << 12)
+	countCompaniesParamsFieldPlanVersionIDs            = big.NewInt(1 << 13)
+	countCompaniesParamsFieldPlanVersionUnpublished    = big.NewInt(1 << 14)
+	countCompaniesParamsFieldQ                         = big.NewInt(1 << 15)
+	countCompaniesParamsFieldSortOrderColumn           = big.NewInt(1 << 16)
+	countCompaniesParamsFieldSortOrderDirection        = big.NewInt(1 << 17)
+	countCompaniesParamsFieldSubscriptionStatuses      = big.NewInt(1 << 18)
+	countCompaniesParamsFieldSubscriptionTypes         = big.NewInt(1 << 19)
+	countCompaniesParamsFieldWithEntitlementFor        = big.NewInt(1 << 20)
+	countCompaniesParamsFieldWithSubscription          = big.NewInt(1 << 21)
+	countCompaniesParamsFieldWithoutFeatureOverrideFor = big.NewInt(1 << 22)
+	countCompaniesParamsFieldWithoutPlan               = big.NewInt(1 << 23)
+	countCompaniesParamsFieldWithoutSubscription       = big.NewInt(1 << 24)
 )
 
 // Input parameters
 type CountCompaniesParams struct {
 	// If true, filter companies with an active subscription that is set to cancel at the end of the current period; if false, filter companies without one
 	CancelAtPeriodEnd *bool `json:"cancel_at_period_end,omitempty" url:"cancel_at_period_end,omitempty"`
+	// Filter companies by their type label
+	CompanyType *string `json:"company_type,omitempty" url:"company_type,omitempty"`
 	// Filter companies by one or more credit type IDs (each ID starts with bcrd_)
 	CreditTypeIDs []string `json:"credit_type_ids,omitempty" url:"credit_type_ids,omitempty"`
+	// If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
+	ExcludeChildren *bool `json:"exclude_children,omitempty" url:"exclude_children,omitempty"`
 	// If true, filter companies that have a pending scheduled downgrade; if false, filter companies that do not
 	HasScheduledDowngrade *bool `json:"has_scheduled_downgrade,omitempty" url:"has_scheduled_downgrade,omitempty"`
 	// Filter companies by multiple company IDs (starts with comp_)
@@ -6258,6 +6538,8 @@ type CountCompaniesParams struct {
 	MonetizedSubscriptions *bool `json:"monetized_subscriptions,omitempty" url:"monetized_subscriptions,omitempty"`
 	// Page offset (default 0)
 	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// Filter to the children of this company (starts with comp_)
+	ParentID *string `json:"parent_id,omitempty" url:"parent_id,omitempty"`
 	// Filter companies by plan ID (starts with plan_)
 	PlanID *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
 	// Filter companies by one or more plan IDs (each ID starts with plan_)
@@ -6303,11 +6585,25 @@ func (c *CountCompaniesParams) GetCancelAtPeriodEnd() *bool {
 	return c.CancelAtPeriodEnd
 }
 
+func (c *CountCompaniesParams) GetCompanyType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyType
+}
+
 func (c *CountCompaniesParams) GetCreditTypeIDs() []string {
 	if c == nil {
 		return nil
 	}
 	return c.CreditTypeIDs
+}
+
+func (c *CountCompaniesParams) GetExcludeChildren() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.ExcludeChildren
 }
 
 func (c *CountCompaniesParams) GetHasScheduledDowngrade() *bool {
@@ -6343,6 +6639,13 @@ func (c *CountCompaniesParams) GetOffset() *int64 {
 		return nil
 	}
 	return c.Offset
+}
+
+func (c *CountCompaniesParams) GetParentID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentID
 }
 
 func (c *CountCompaniesParams) GetPlanID() *string {
@@ -6473,11 +6776,25 @@ func (c *CountCompaniesParams) SetCancelAtPeriodEnd(cancelAtPeriodEnd *bool) {
 	c.require(countCompaniesParamsFieldCancelAtPeriodEnd)
 }
 
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesParams) SetCompanyType(companyType *string) {
+	c.CompanyType = companyType
+	c.require(countCompaniesParamsFieldCompanyType)
+}
+
 // SetCreditTypeIDs sets the CreditTypeIDs field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CountCompaniesParams) SetCreditTypeIDs(creditTypeIDs []string) {
 	c.CreditTypeIDs = creditTypeIDs
 	c.require(countCompaniesParamsFieldCreditTypeIDs)
+}
+
+// SetExcludeChildren sets the ExcludeChildren field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesParams) SetExcludeChildren(excludeChildren *bool) {
+	c.ExcludeChildren = excludeChildren
+	c.require(countCompaniesParamsFieldExcludeChildren)
 }
 
 // SetHasScheduledDowngrade sets the HasScheduledDowngrade field and marks it as non-optional;
@@ -6513,6 +6830,13 @@ func (c *CountCompaniesParams) SetMonetizedSubscriptions(monetizedSubscriptions 
 func (c *CountCompaniesParams) SetOffset(offset *int64) {
 	c.Offset = offset
 	c.require(countCompaniesParamsFieldOffset)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountCompaniesParams) SetParentID(parentID *string) {
+	c.ParentID = parentID
+	c.require(countCompaniesParamsFieldParentID)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -11613,35 +11937,42 @@ func (g *GetUserResponse) String() string {
 
 var (
 	listCompaniesParamsFieldCancelAtPeriodEnd         = big.NewInt(1 << 0)
-	listCompaniesParamsFieldCreditTypeIDs             = big.NewInt(1 << 1)
-	listCompaniesParamsFieldHasScheduledDowngrade     = big.NewInt(1 << 2)
-	listCompaniesParamsFieldIDs                       = big.NewInt(1 << 3)
-	listCompaniesParamsFieldLimit                     = big.NewInt(1 << 4)
-	listCompaniesParamsFieldMonetizedSubscriptions    = big.NewInt(1 << 5)
-	listCompaniesParamsFieldOffset                    = big.NewInt(1 << 6)
-	listCompaniesParamsFieldPlanID                    = big.NewInt(1 << 7)
-	listCompaniesParamsFieldPlanIDs                   = big.NewInt(1 << 8)
-	listCompaniesParamsFieldPlanVersionID             = big.NewInt(1 << 9)
-	listCompaniesParamsFieldPlanVersionIDs            = big.NewInt(1 << 10)
-	listCompaniesParamsFieldPlanVersionUnpublished    = big.NewInt(1 << 11)
-	listCompaniesParamsFieldQ                         = big.NewInt(1 << 12)
-	listCompaniesParamsFieldSortOrderColumn           = big.NewInt(1 << 13)
-	listCompaniesParamsFieldSortOrderDirection        = big.NewInt(1 << 14)
-	listCompaniesParamsFieldSubscriptionStatuses      = big.NewInt(1 << 15)
-	listCompaniesParamsFieldSubscriptionTypes         = big.NewInt(1 << 16)
-	listCompaniesParamsFieldWithEntitlementFor        = big.NewInt(1 << 17)
-	listCompaniesParamsFieldWithSubscription          = big.NewInt(1 << 18)
-	listCompaniesParamsFieldWithoutFeatureOverrideFor = big.NewInt(1 << 19)
-	listCompaniesParamsFieldWithoutPlan               = big.NewInt(1 << 20)
-	listCompaniesParamsFieldWithoutSubscription       = big.NewInt(1 << 21)
+	listCompaniesParamsFieldCompanyType               = big.NewInt(1 << 1)
+	listCompaniesParamsFieldCreditTypeIDs             = big.NewInt(1 << 2)
+	listCompaniesParamsFieldExcludeChildren           = big.NewInt(1 << 3)
+	listCompaniesParamsFieldHasScheduledDowngrade     = big.NewInt(1 << 4)
+	listCompaniesParamsFieldIDs                       = big.NewInt(1 << 5)
+	listCompaniesParamsFieldLimit                     = big.NewInt(1 << 6)
+	listCompaniesParamsFieldMonetizedSubscriptions    = big.NewInt(1 << 7)
+	listCompaniesParamsFieldOffset                    = big.NewInt(1 << 8)
+	listCompaniesParamsFieldParentID                  = big.NewInt(1 << 9)
+	listCompaniesParamsFieldPlanID                    = big.NewInt(1 << 10)
+	listCompaniesParamsFieldPlanIDs                   = big.NewInt(1 << 11)
+	listCompaniesParamsFieldPlanVersionID             = big.NewInt(1 << 12)
+	listCompaniesParamsFieldPlanVersionIDs            = big.NewInt(1 << 13)
+	listCompaniesParamsFieldPlanVersionUnpublished    = big.NewInt(1 << 14)
+	listCompaniesParamsFieldQ                         = big.NewInt(1 << 15)
+	listCompaniesParamsFieldSortOrderColumn           = big.NewInt(1 << 16)
+	listCompaniesParamsFieldSortOrderDirection        = big.NewInt(1 << 17)
+	listCompaniesParamsFieldSubscriptionStatuses      = big.NewInt(1 << 18)
+	listCompaniesParamsFieldSubscriptionTypes         = big.NewInt(1 << 19)
+	listCompaniesParamsFieldWithEntitlementFor        = big.NewInt(1 << 20)
+	listCompaniesParamsFieldWithSubscription          = big.NewInt(1 << 21)
+	listCompaniesParamsFieldWithoutFeatureOverrideFor = big.NewInt(1 << 22)
+	listCompaniesParamsFieldWithoutPlan               = big.NewInt(1 << 23)
+	listCompaniesParamsFieldWithoutSubscription       = big.NewInt(1 << 24)
 )
 
 // Input parameters
 type ListCompaniesParams struct {
 	// If true, filter companies with an active subscription that is set to cancel at the end of the current period; if false, filter companies without one
 	CancelAtPeriodEnd *bool `json:"cancel_at_period_end,omitempty" url:"cancel_at_period_end,omitempty"`
+	// Filter companies by their type label
+	CompanyType *string `json:"company_type,omitempty" url:"company_type,omitempty"`
 	// Filter companies by one or more credit type IDs (each ID starts with bcrd_)
 	CreditTypeIDs []string `json:"credit_type_ids,omitempty" url:"credit_type_ids,omitempty"`
+	// If true, leave out companies that have a parent. Ignored when parent_id or ids is set.
+	ExcludeChildren *bool `json:"exclude_children,omitempty" url:"exclude_children,omitempty"`
 	// If true, filter companies that have a pending scheduled downgrade; if false, filter companies that do not
 	HasScheduledDowngrade *bool `json:"has_scheduled_downgrade,omitempty" url:"has_scheduled_downgrade,omitempty"`
 	// Filter companies by multiple company IDs (starts with comp_)
@@ -11652,6 +11983,8 @@ type ListCompaniesParams struct {
 	MonetizedSubscriptions *bool `json:"monetized_subscriptions,omitempty" url:"monetized_subscriptions,omitempty"`
 	// Page offset (default 0)
 	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// Filter to the children of this company (starts with comp_)
+	ParentID *string `json:"parent_id,omitempty" url:"parent_id,omitempty"`
 	// Filter companies by plan ID (starts with plan_)
 	PlanID *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
 	// Filter companies by one or more plan IDs (each ID starts with plan_)
@@ -11697,11 +12030,25 @@ func (l *ListCompaniesParams) GetCancelAtPeriodEnd() *bool {
 	return l.CancelAtPeriodEnd
 }
 
+func (l *ListCompaniesParams) GetCompanyType() *string {
+	if l == nil {
+		return nil
+	}
+	return l.CompanyType
+}
+
 func (l *ListCompaniesParams) GetCreditTypeIDs() []string {
 	if l == nil {
 		return nil
 	}
 	return l.CreditTypeIDs
+}
+
+func (l *ListCompaniesParams) GetExcludeChildren() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.ExcludeChildren
 }
 
 func (l *ListCompaniesParams) GetHasScheduledDowngrade() *bool {
@@ -11737,6 +12084,13 @@ func (l *ListCompaniesParams) GetOffset() *int64 {
 		return nil
 	}
 	return l.Offset
+}
+
+func (l *ListCompaniesParams) GetParentID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ParentID
 }
 
 func (l *ListCompaniesParams) GetPlanID() *string {
@@ -11867,11 +12221,25 @@ func (l *ListCompaniesParams) SetCancelAtPeriodEnd(cancelAtPeriodEnd *bool) {
 	l.require(listCompaniesParamsFieldCancelAtPeriodEnd)
 }
 
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesParams) SetCompanyType(companyType *string) {
+	l.CompanyType = companyType
+	l.require(listCompaniesParamsFieldCompanyType)
+}
+
 // SetCreditTypeIDs sets the CreditTypeIDs field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *ListCompaniesParams) SetCreditTypeIDs(creditTypeIDs []string) {
 	l.CreditTypeIDs = creditTypeIDs
 	l.require(listCompaniesParamsFieldCreditTypeIDs)
+}
+
+// SetExcludeChildren sets the ExcludeChildren field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesParams) SetExcludeChildren(excludeChildren *bool) {
+	l.ExcludeChildren = excludeChildren
+	l.require(listCompaniesParamsFieldExcludeChildren)
 }
 
 // SetHasScheduledDowngrade sets the HasScheduledDowngrade field and marks it as non-optional;
@@ -11907,6 +12275,13 @@ func (l *ListCompaniesParams) SetMonetizedSubscriptions(monetizedSubscriptions *
 func (l *ListCompaniesParams) SetOffset(offset *int64) {
 	l.Offset = offset
 	l.require(listCompaniesParamsFieldOffset)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompaniesParams) SetParentID(parentID *string) {
+	l.ParentID = parentID
+	l.require(listCompaniesParamsFieldParentID)
 }
 
 // SetPlanID sets the PlanID field and marks it as non-optional;
@@ -14175,6 +14550,109 @@ func (l *LookupUserResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	setCompanyParentResponseFieldData   = big.NewInt(1 << 0)
+	setCompanyParentResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type SetCompanyParentResponse struct {
+	Data *CompanyDetailResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SetCompanyParentResponse) GetData() *CompanyDetailResponseData {
+	if s == nil {
+		return nil
+	}
+	return s.Data
+}
+
+func (s *SetCompanyParentResponse) GetParams() map[string]any {
+	if s == nil {
+		return nil
+	}
+	return s.Params
+}
+
+func (s *SetCompanyParentResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SetCompanyParentResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetCompanyParentResponse) SetData(data *CompanyDetailResponseData) {
+	s.Data = data
+	s.require(setCompanyParentResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetCompanyParentResponse) SetParams(params map[string]any) {
+	s.Params = params
+	s.require(setCompanyParentResponseFieldParams)
+}
+
+func (s *SetCompanyParentResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetCompanyParentResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SetCompanyParentResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SetCompanyParentResponse) MarshalJSON() ([]byte, error) {
+	type embed SetCompanyParentResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SetCompanyParentResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 var (

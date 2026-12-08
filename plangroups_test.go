@@ -331,6 +331,14 @@ func TestSettersCreatePlanGroupRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetUpgradeActivation", func(t *testing.T) {
+		obj := &CreatePlanGroupRequestBody{}
+		var fernTestValueUpgradeActivation *UpgradeActivation
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+		assert.Equal(t, fernTestValueUpgradeActivation, obj.UpgradeActivation)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitCreatePlanGroupRequestBody(t *testing.T) {
@@ -1551,6 +1559,37 @@ func TestSettersMarkExplicitCreatePlanGroupRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetTrialPaymentMethodRequired(fernTestValueTrialPaymentMethodRequired)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetUpgradeActivation_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreatePlanGroupRequestBody{}
+		var fernTestValueUpgradeActivation *UpgradeActivation
+
+		// Act
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -4953,6 +4992,14 @@ func TestSettersPlanGroupDetailResponseData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetUpgradeActivation", func(t *testing.T) {
+		obj := &PlanGroupDetailResponseData{}
+		var fernTestValueUpgradeActivation UpgradeActivation
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+		assert.Equal(t, fernTestValueUpgradeActivation, obj.UpgradeActivation)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersPlanGroupDetailResponseData(t *testing.T) {
@@ -6131,6 +6178,29 @@ func TestGettersPlanGroupDetailResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetTrialPaymentMethodRequired() // Should return zero value
+	})
+
+	t.Run("GetUpgradeActivation", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PlanGroupDetailResponseData{}
+		var expected UpgradeActivation
+		obj.UpgradeActivation = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetUpgradeActivation(), "getter should return the property value")
+	})
+
+	t.Run("GetUpgradeActivation_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PlanGroupDetailResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetUpgradeActivation() // Should return zero value
 	})
 
 }
@@ -7345,6 +7415,37 @@ func TestSettersMarkExplicitPlanGroupDetailResponseData(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetUpgradeActivation_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PlanGroupDetailResponseData{}
+		var fernTestValueUpgradeActivation UpgradeActivation
+
+		// Act
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 }
 
 func TestSettersPlanGroupPlanEntitlementsOrder(t *testing.T) {
@@ -7792,6 +7893,14 @@ func TestSettersPlanGroupResponseData(t *testing.T) {
 		var fernTestValueTrialPaymentMethodRequired *bool
 		obj.SetTrialPaymentMethodRequired(fernTestValueTrialPaymentMethodRequired)
 		assert.Equal(t, fernTestValueTrialPaymentMethodRequired, obj.TrialPaymentMethodRequired)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetUpgradeActivation", func(t *testing.T) {
+		obj := &PlanGroupResponseData{}
+		var fernTestValueUpgradeActivation UpgradeActivation
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+		assert.Equal(t, fernTestValueUpgradeActivation, obj.UpgradeActivation)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -8643,6 +8752,29 @@ func TestGettersPlanGroupResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetTrialPaymentMethodRequired() // Should return zero value
+	})
+
+	t.Run("GetUpgradeActivation", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PlanGroupResponseData{}
+		var expected UpgradeActivation
+		obj.UpgradeActivation = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetUpgradeActivation(), "getter should return the property value")
+	})
+
+	t.Run("GetUpgradeActivation_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PlanGroupResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetUpgradeActivation() // Should return zero value
 	})
 
 }
@@ -9547,6 +9679,37 @@ func TestSettersMarkExplicitPlanGroupResponseData(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetUpgradeActivation_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PlanGroupResponseData{}
+		var fernTestValueUpgradeActivation UpgradeActivation
+
+		// Act
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 }
 
 func TestSettersCreatePlanGroupResponse(t *testing.T) {
@@ -10407,6 +10570,14 @@ func TestSettersUpdatePlanGroupRequestBody(t *testing.T) {
 		var fernTestValueTrialPaymentMethodRequired *bool
 		obj.SetTrialPaymentMethodRequired(fernTestValueTrialPaymentMethodRequired)
 		assert.Equal(t, fernTestValueTrialPaymentMethodRequired, obj.TrialPaymentMethodRequired)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetUpgradeActivation", func(t *testing.T) {
+		obj := &UpdatePlanGroupRequestBody{}
+		var fernTestValueUpgradeActivation *UpgradeActivation
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+		assert.Equal(t, fernTestValueUpgradeActivation, obj.UpgradeActivation)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -11653,6 +11824,37 @@ func TestSettersMarkExplicitUpdatePlanGroupRequestBody(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetUpgradeActivation_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &UpdatePlanGroupRequestBody{}
+		var fernTestValueUpgradeActivation *UpgradeActivation
+
+		// Act
+		obj.SetUpgradeActivation(fernTestValueUpgradeActivation)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 }
 
 func TestJSONMarshalingCheckoutFieldInput(t *testing.T) {
@@ -12559,6 +12761,35 @@ func TestEnumScheduledDowngradeConfigBehavior(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewScheduledDowngradeConfigBehaviorFromString("end_of_billing_period")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumUpgradeActivation(t *testing.T) {
+	t.Run("NewFromString_immediate", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewUpgradeActivationFromString("immediate")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, UpgradeActivation("immediate"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_on_payment", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewUpgradeActivationFromString("on_payment")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, UpgradeActivation("on_payment"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewUpgradeActivationFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewUpgradeActivationFromString("immediate")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

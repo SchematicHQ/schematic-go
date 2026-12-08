@@ -2303,14 +2303,15 @@ var (
 	managePlanRequestFieldCurrency                 = big.NewInt(1 << 15)
 	managePlanRequestFieldCustomFieldValues        = big.NewInt(1 << 16)
 	managePlanRequestFieldDaysUntilDue             = big.NewInt(1 << 17)
-	managePlanRequestFieldPaidOutsideStripe        = big.NewInt(1 << 18)
-	managePlanRequestFieldPayInAdvanceEntitlements = big.NewInt(1 << 19)
-	managePlanRequestFieldPaymentMethodExternalID  = big.NewInt(1 << 20)
-	managePlanRequestFieldPromoCode                = big.NewInt(1 << 21)
-	managePlanRequestFieldProrate                  = big.NewInt(1 << 22)
-	managePlanRequestFieldProrateFirstPeriod       = big.NewInt(1 << 23)
-	managePlanRequestFieldSendInvoice              = big.NewInt(1 << 24)
-	managePlanRequestFieldTrialEnd                 = big.NewInt(1 << 25)
+	managePlanRequestFieldDiscounts                = big.NewInt(1 << 18)
+	managePlanRequestFieldPaidOutsideStripe        = big.NewInt(1 << 19)
+	managePlanRequestFieldPayInAdvanceEntitlements = big.NewInt(1 << 20)
+	managePlanRequestFieldPaymentMethodExternalID  = big.NewInt(1 << 21)
+	managePlanRequestFieldPromoCode                = big.NewInt(1 << 22)
+	managePlanRequestFieldProrate                  = big.NewInt(1 << 23)
+	managePlanRequestFieldProrateFirstPeriod       = big.NewInt(1 << 24)
+	managePlanRequestFieldSendInvoice              = big.NewInt(1 << 25)
+	managePlanRequestFieldTrialEnd                 = big.NewInt(1 << 26)
 )
 
 type ManagePlanRequest struct {
@@ -2342,6 +2343,8 @@ type ManagePlanRequest struct {
 	CustomFieldValues []*CheckoutFieldValue `json:"custom_field_values" url:"custom_field_values"`
 	// Payment terms in days for an invoiced subscription. Defaults to 30.
 	DaysUntilDue *int64 `json:"days_until_due,omitempty" url:"days_until_due,omitempty"`
+	// For a company Schematic bills, the whole set of discounts the subscription carries from the next period: discounts left out end then and new ones start then. Leave empty to keep its discounts as they are.
+	Discounts []*SetDiscount `json:"discounts,omitempty" url:"discounts,omitempty"`
 	// If true, the first invoice is recorded in Stripe as paid outside Stripe and the company gets the plan straight away. Requires collection_method to be send_invoice, and the invoice is not emailed. Defaults to false.
 	PaidOutsideStripe        *bool                            `json:"paid_outside_stripe,omitempty" url:"paid_outside_stripe,omitempty"`
 	PayInAdvanceEntitlements []*UpdatePayInAdvanceRequestBody `json:"pay_in_advance_entitlements" url:"pay_in_advance_entitlements"`
@@ -2486,6 +2489,13 @@ func (m *ManagePlanRequest) GetDaysUntilDue() *int64 {
 		return nil
 	}
 	return m.DaysUntilDue
+}
+
+func (m *ManagePlanRequest) GetDiscounts() []*SetDiscount {
+	if m == nil {
+		return nil
+	}
+	return m.Discounts
 }
 
 func (m *ManagePlanRequest) GetPaidOutsideStripe() *bool {
@@ -2684,6 +2694,13 @@ func (m *ManagePlanRequest) SetCustomFieldValues(customFieldValues []*CheckoutFi
 func (m *ManagePlanRequest) SetDaysUntilDue(daysUntilDue *int64) {
 	m.DaysUntilDue = daysUntilDue
 	m.require(managePlanRequestFieldDaysUntilDue)
+}
+
+// SetDiscounts sets the Discounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagePlanRequest) SetDiscounts(discounts []*SetDiscount) {
+	m.Discounts = discounts
+	m.require(managePlanRequestFieldDiscounts)
 }
 
 // SetPaidOutsideStripe sets the PaidOutsideStripe field and marks it as non-optional;
@@ -3450,30 +3467,39 @@ func (p *PreviewSubscriptionChangeResponseData) String() string {
 
 var (
 	previewSubscriptionDiscountResponseDataFieldAmountOff           = big.NewInt(1 << 0)
-	previewSubscriptionDiscountResponseDataFieldCouponName          = big.NewInt(1 << 1)
-	previewSubscriptionDiscountResponseDataFieldCurrency            = big.NewInt(1 << 2)
-	previewSubscriptionDiscountResponseDataFieldCustomerFacingCode  = big.NewInt(1 << 3)
-	previewSubscriptionDiscountResponseDataFieldDuration            = big.NewInt(1 << 4)
-	previewSubscriptionDiscountResponseDataFieldDurationInMonths    = big.NewInt(1 << 5)
-	previewSubscriptionDiscountResponseDataFieldEndedAt             = big.NewInt(1 << 6)
-	previewSubscriptionDiscountResponseDataFieldIsActive            = big.NewInt(1 << 7)
-	previewSubscriptionDiscountResponseDataFieldPercentOff          = big.NewInt(1 << 8)
-	previewSubscriptionDiscountResponseDataFieldPromoCodeExternalID = big.NewInt(1 << 9)
-	previewSubscriptionDiscountResponseDataFieldStartedAt           = big.NewInt(1 << 10)
+	previewSubscriptionDiscountResponseDataFieldAmountOffPerPeriod  = big.NewInt(1 << 1)
+	previewSubscriptionDiscountResponseDataFieldAppliesTo           = big.NewInt(1 << 2)
+	previewSubscriptionDiscountResponseDataFieldCouponName          = big.NewInt(1 << 3)
+	previewSubscriptionDiscountResponseDataFieldCurrency            = big.NewInt(1 << 4)
+	previewSubscriptionDiscountResponseDataFieldCustomerFacingCode  = big.NewInt(1 << 5)
+	previewSubscriptionDiscountResponseDataFieldDuration            = big.NewInt(1 << 6)
+	previewSubscriptionDiscountResponseDataFieldDurationInMonths    = big.NewInt(1 << 7)
+	previewSubscriptionDiscountResponseDataFieldEndedAt             = big.NewInt(1 << 8)
+	previewSubscriptionDiscountResponseDataFieldIsActive            = big.NewInt(1 << 9)
+	previewSubscriptionDiscountResponseDataFieldLineKey             = big.NewInt(1 << 10)
+	previewSubscriptionDiscountResponseDataFieldPercentOff          = big.NewInt(1 << 11)
+	previewSubscriptionDiscountResponseDataFieldPromoCodeExternalID = big.NewInt(1 << 12)
+	previewSubscriptionDiscountResponseDataFieldStartedAt           = big.NewInt(1 << 13)
 )
 
 type PreviewSubscriptionDiscountResponseData struct {
-	AmountOff           *int64     `json:"amount_off,omitempty" url:"amount_off,omitempty"`
-	CouponName          string     `json:"coupon_name" url:"coupon_name"`
-	Currency            *Currency  `json:"currency,omitempty" url:"currency,omitempty"`
-	CustomerFacingCode  *string    `json:"customer_facing_code,omitempty" url:"customer_facing_code,omitempty"`
-	Duration            string     `json:"duration" url:"duration"`
-	DurationInMonths    *int64     `json:"duration_in_months,omitempty" url:"duration_in_months,omitempty"`
-	EndedAt             *time.Time `json:"ended_at,omitempty" url:"ended_at,omitempty"`
-	IsActive            bool       `json:"is_active" url:"is_active"`
-	PercentOff          *float64   `json:"percent_off,omitempty" url:"percent_off,omitempty"`
-	PromoCodeExternalID *string    `json:"promo_code_external_id,omitempty" url:"promo_code_external_id,omitempty"`
-	StartedAt           time.Time  `json:"started_at" url:"started_at"`
+	AmountOff *int64 `json:"amount_off,omitempty" url:"amount_off,omitempty"`
+	// For a discount Schematic bills, what it takes off a full period of the lines it reduces, in minor units. Usage billed in arrears is left out.
+	AmountOffPerPeriod *int64 `json:"amount_off_per_period,omitempty" url:"amount_off_per_period,omitempty"`
+	// For a discount Schematic bills, what it reduces: the plan base price, one line, or the whole subscription.
+	AppliesTo          *DiscountTarget `json:"applies_to,omitempty" url:"applies_to,omitempty"`
+	CouponName         string          `json:"coupon_name" url:"coupon_name"`
+	Currency           *Currency       `json:"currency,omitempty" url:"currency,omitempty"`
+	CustomerFacingCode *string         `json:"customer_facing_code,omitempty" url:"customer_facing_code,omitempty"`
+	Duration           string          `json:"duration" url:"duration"`
+	DurationInMonths   *int64          `json:"duration_in_months,omitempty" url:"duration_in_months,omitempty"`
+	EndedAt            *time.Time      `json:"ended_at,omitempty" url:"ended_at,omitempty"`
+	IsActive           bool            `json:"is_active" url:"is_active"`
+	// For a discount Schematic bills on one line, the line: feature:<feature_id>, addon:<add_on_id>, credit:<credit_id>:grant_billed or credit:<credit_id>:arrears.
+	LineKey             *string   `json:"line_key,omitempty" url:"line_key,omitempty"`
+	PercentOff          *float64  `json:"percent_off,omitempty" url:"percent_off,omitempty"`
+	PromoCodeExternalID *string   `json:"promo_code_external_id,omitempty" url:"promo_code_external_id,omitempty"`
+	StartedAt           time.Time `json:"started_at" url:"started_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3487,6 +3513,20 @@ func (p *PreviewSubscriptionDiscountResponseData) GetAmountOff() *int64 {
 		return nil
 	}
 	return p.AmountOff
+}
+
+func (p *PreviewSubscriptionDiscountResponseData) GetAmountOffPerPeriod() *int64 {
+	if p == nil {
+		return nil
+	}
+	return p.AmountOffPerPeriod
+}
+
+func (p *PreviewSubscriptionDiscountResponseData) GetAppliesTo() *DiscountTarget {
+	if p == nil {
+		return nil
+	}
+	return p.AppliesTo
 }
 
 func (p *PreviewSubscriptionDiscountResponseData) GetCouponName() string {
@@ -3538,6 +3578,13 @@ func (p *PreviewSubscriptionDiscountResponseData) GetIsActive() bool {
 	return p.IsActive
 }
 
+func (p *PreviewSubscriptionDiscountResponseData) GetLineKey() *string {
+	if p == nil {
+		return nil
+	}
+	return p.LineKey
+}
+
 func (p *PreviewSubscriptionDiscountResponseData) GetPercentOff() *float64 {
 	if p == nil {
 		return nil
@@ -3580,6 +3627,20 @@ func (p *PreviewSubscriptionDiscountResponseData) require(field *big.Int) {
 func (p *PreviewSubscriptionDiscountResponseData) SetAmountOff(amountOff *int64) {
 	p.AmountOff = amountOff
 	p.require(previewSubscriptionDiscountResponseDataFieldAmountOff)
+}
+
+// SetAmountOffPerPeriod sets the AmountOffPerPeriod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PreviewSubscriptionDiscountResponseData) SetAmountOffPerPeriod(amountOffPerPeriod *int64) {
+	p.AmountOffPerPeriod = amountOffPerPeriod
+	p.require(previewSubscriptionDiscountResponseDataFieldAmountOffPerPeriod)
+}
+
+// SetAppliesTo sets the AppliesTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PreviewSubscriptionDiscountResponseData) SetAppliesTo(appliesTo *DiscountTarget) {
+	p.AppliesTo = appliesTo
+	p.require(previewSubscriptionDiscountResponseDataFieldAppliesTo)
 }
 
 // SetCouponName sets the CouponName field and marks it as non-optional;
@@ -3629,6 +3690,13 @@ func (p *PreviewSubscriptionDiscountResponseData) SetEndedAt(endedAt *time.Time)
 func (p *PreviewSubscriptionDiscountResponseData) SetIsActive(isActive bool) {
 	p.IsActive = isActive
 	p.require(previewSubscriptionDiscountResponseDataFieldIsActive)
+}
+
+// SetLineKey sets the LineKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PreviewSubscriptionDiscountResponseData) SetLineKey(lineKey *string) {
+	p.LineKey = lineKey
+	p.require(previewSubscriptionDiscountResponseDataFieldLineKey)
 }
 
 // SetPercentOff sets the PercentOff field and marks it as non-optional;

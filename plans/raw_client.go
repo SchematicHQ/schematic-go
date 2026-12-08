@@ -911,6 +911,55 @@ func (r *RawClient) GetPlanVersionDiff(
 	}, nil
 }
 
+func (r *RawClient) PreviewNativePublish(
+	ctx context.Context,
+	// plan_version_id
+	planVersionID string,
+	request *schematichq.PublishPlanVersionRequestBody,
+	opts ...option.RequestOption,
+) (*core.Response[*schematichq.PreviewNativePublishResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.schematichq.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/plans/version/%v/native-publish-preview",
+		planVersionID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *schematichq.PreviewNativePublishResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(schematichq.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*schematichq.PreviewNativePublishResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) PublishPlanVersion(
 	ctx context.Context,
 	// plan_version_id

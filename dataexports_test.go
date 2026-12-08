@@ -27,6 +27,14 @@ func TestSettersCreateDataExportRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
+		obj := &CreateDataExportRequestBody{}
+		var fernTestValueNotificationEmailRecipientEmailAddresses []string
+		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
+		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetOutputFileType", func(t *testing.T) {
 		obj := &CreateDataExportRequestBody{}
 		var fernTestValueOutputFileType DataExportOutputFileType
@@ -77,6 +85,37 @@ func TestSettersMarkExplicitCreateDataExportRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetMetadata(fernTestValueMetadata)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreateDataExportRequestBody{}
+		var fernTestValueNotificationEmailRecipientEmailAddresses []string
+
+		// Act
+		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -312,14 +351,6 @@ func TestSettersAuditLogExportMetadata(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &AuditLogExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
 	t.Run("SetQ", func(t *testing.T) {
 		obj := &AuditLogExportMetadata{}
 		var fernTestValueQ *string
@@ -403,39 +434,6 @@ func TestGettersAuditLogExportMetadata(t *testing.T) {
 			}
 		}()
 		_ = obj.GetEndTime() // Should return zero value
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AuditLogExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AuditLogExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AuditLogExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
 	})
 
 	t.Run("GetQ", func(t *testing.T) {
@@ -546,37 +544,6 @@ func TestSettersMarkExplicitAuditLogExportMetadata(t *testing.T) {
 
 		// Act
 		obj.SetEndTime(fernTestValueEndTime)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AuditLogExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -726,14 +693,6 @@ func TestSettersCompanyFeatureUsageExportMetadata(t *testing.T) {
 		var fernTestValueMonetizedSubscriptions *bool
 		obj.SetMonetizedSubscriptions(fernTestValueMonetizedSubscriptions)
 		assert.Equal(t, fernTestValueMonetizedSubscriptions, obj.MonetizedSubscriptions)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &CompanyFeatureUsageExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -1122,39 +1081,6 @@ func TestGettersCompanyFeatureUsageExportMetadata(t *testing.T) {
 			}
 		}()
 		_ = obj.GetMonetizedSubscriptions() // Should return zero value
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CompanyFeatureUsageExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CompanyFeatureUsageExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *CompanyFeatureUsageExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
 	})
 
 	t.Run("GetPlanID", func(t *testing.T) {
@@ -1903,37 +1829,6 @@ func TestSettersMarkExplicitCompanyFeatureUsageExportMetadata(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CompanyFeatureUsageExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
 	t.Run("SetPlanID_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -2418,14 +2313,6 @@ func TestSettersCreditBalanceExportMetadata(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &CreditBalanceExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
 }
 
 func TestGettersCreditBalanceExportMetadata(t *testing.T) {
@@ -2495,39 +2382,6 @@ func TestGettersCreditBalanceExportMetadata(t *testing.T) {
 		_ = obj.GetCompanyID() // Should return zero value
 	})
 
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditBalanceExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditBalanceExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *CreditBalanceExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
-	})
-
 }
 
 func TestSettersMarkExplicitCreditBalanceExportMetadata(t *testing.T) {
@@ -2593,37 +2447,6 @@ func TestSettersMarkExplicitCreditBalanceExportMetadata(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditBalanceExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
 }
 
 func TestSettersCreditLedgerExportMetadata(t *testing.T) {
@@ -2664,14 +2487,6 @@ func TestSettersCreditLedgerExportMetadata(t *testing.T) {
 		var fernTestValueFeatureID *string
 		obj.SetFeatureID(fernTestValueFeatureID)
 		assert.Equal(t, fernTestValueFeatureID, obj.FeatureID)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &CreditLedgerExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -2857,39 +2672,6 @@ func TestGettersCreditLedgerExportMetadata(t *testing.T) {
 			}
 		}()
 		_ = obj.GetFeatureID() // Should return zero value
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditLedgerExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditLedgerExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *CreditLedgerExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
 	})
 
 	t.Run("GetSourceEventID", func(t *testing.T) {
@@ -3093,37 +2875,6 @@ func TestSettersMarkExplicitCreditLedgerExportMetadata(t *testing.T) {
 
 		// Act
 		obj.SetFeatureID(fernTestValueFeatureID)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &CreditLedgerExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -4053,14 +3804,6 @@ func TestSettersEventExportMetadata(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &EventExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
 	t.Run("SetStartTime", func(t *testing.T) {
 		obj := &EventExportMetadata{}
 		var fernTestValueStartTime *time.Time
@@ -4243,39 +3986,6 @@ func TestGettersEventExportMetadata(t *testing.T) {
 			}
 		}()
 		_ = obj.GetFlagID() // Should return zero value
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &EventExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &EventExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *EventExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
 	})
 
 	t.Run("GetStartTime", func(t *testing.T) {
@@ -4502,37 +4212,6 @@ func TestSettersMarkExplicitEventExportMetadata(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &EventExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
 	t.Run("SetStartTime_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -4627,14 +4306,6 @@ func TestSettersUserExportMetadata(t *testing.T) {
 		var fernTestValueIDs []string
 		obj.SetIDs(fernTestValueIDs)
 		assert.Equal(t, fernTestValueIDs, obj.IDs)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		obj := &UserExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
-		assert.Equal(t, fernTestValueNotificationEmailRecipientEmailAddresses, obj.NotificationEmailRecipientEmailAddresses)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -4787,39 +4458,6 @@ func TestGettersUserExportMetadata(t *testing.T) {
 			}
 		}()
 		_ = obj.GetIDs() // Should return zero value
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &UserExportMetadata{}
-		var expected []string
-		obj.NotificationEmailRecipientEmailAddresses = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return the property value")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &UserExportMetadata{}
-		obj.NotificationEmailRecipientEmailAddresses = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetNotificationEmailRecipientEmailAddresses(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetNotificationEmailRecipientEmailAddresses_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *UserExportMetadata
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetNotificationEmailRecipientEmailAddresses() // Should return zero value
 	})
 
 	t.Run("GetPlanID", func(t *testing.T) {
@@ -4992,37 +4630,6 @@ func TestSettersMarkExplicitUserExportMetadata(t *testing.T) {
 
 		// Act
 		obj.SetIDs(fernTestValueIDs)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetNotificationEmailRecipientEmailAddresses_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &UserExportMetadata{}
-		var fernTestValueNotificationEmailRecipientEmailAddresses []string
-
-		// Act
-		obj.SetNotificationEmailRecipientEmailAddresses(fernTestValueNotificationEmailRecipientEmailAddresses)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

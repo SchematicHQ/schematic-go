@@ -217,6 +217,93 @@ func (l *ListIntegrationsRequest) SetOffset(offset *int64) {
 }
 
 var (
+	listZuoraCreditBundleMappingsRequestFieldLimit  = big.NewInt(1 << 0)
+	listZuoraCreditBundleMappingsRequestFieldOffset = big.NewInt(1 << 1)
+)
+
+type ListZuoraCreditBundleMappingsRequest struct {
+	// Page limit (default 100)
+	Limit *int64 `json:"-" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"-" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListZuoraCreditBundleMappingsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsRequest) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listZuoraCreditBundleMappingsRequestFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsRequest) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listZuoraCreditBundleMappingsRequestFieldOffset)
+}
+
+var (
+	setStripePaymentsOnlyRequestBodyFieldPaymentsOnly = big.NewInt(1 << 0)
+)
+
+type SetStripePaymentsOnlyRequestBody struct {
+	// True to have Stripe only collect payments on the invoices Schematic issues. False to have Stripe bill as well.
+	PaymentsOnly *bool `json:"payments_only,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SetStripePaymentsOnlyRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetPaymentsOnly sets the PaymentsOnly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetStripePaymentsOnlyRequestBody) SetPaymentsOnly(paymentsOnly *bool) {
+	s.PaymentsOnly = paymentsOnly
+	s.require(setStripePaymentsOnlyRequestBodyFieldPaymentsOnly)
+}
+
+func (s *SetStripePaymentsOnlyRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetStripePaymentsOnlyRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*s = SetStripePaymentsOnlyRequestBody(body)
+	return nil
+}
+
+func (s *SetStripePaymentsOnlyRequestBody) MarshalJSON() ([]byte, error) {
+	type embed SetStripePaymentsOnlyRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	startDataImportRequestBodyFieldCompanyMatchingCriteria = big.NewInt(1 << 0)
 	startDataImportRequestBodyFieldCompanyMatchingField    = big.NewInt(1 << 1)
 	startDataImportRequestBodyFieldIntegrationID           = big.NewInt(1 << 2)
@@ -3244,6 +3331,249 @@ func (z *ZuoraConnectionHealth) String() string {
 }
 
 var (
+	zuoraCreditBundleMappingFieldCreatedAt            = big.NewInt(1 << 0)
+	zuoraCreditBundleMappingFieldCreditBundleID       = big.NewInt(1 << 1)
+	zuoraCreditBundleMappingFieldCreditBundleName     = big.NewInt(1 << 2)
+	zuoraCreditBundleMappingFieldCreditBundleQuantity = big.NewInt(1 << 3)
+	zuoraCreditBundleMappingFieldCreditBundleStatus   = big.NewInt(1 << 4)
+	zuoraCreditBundleMappingFieldCreditID             = big.NewInt(1 << 5)
+	zuoraCreditBundleMappingFieldCreditName           = big.NewInt(1 << 6)
+	zuoraCreditBundleMappingFieldID                   = big.NewInt(1 << 7)
+	zuoraCreditBundleMappingFieldRatePlanID           = big.NewInt(1 << 8)
+	zuoraCreditBundleMappingFieldUpdatedAt            = big.NewInt(1 << 9)
+)
+
+type ZuoraCreditBundleMapping struct {
+	CreatedAt            time.Time                 `json:"created_at" url:"created_at"`
+	CreditBundleID       string                    `json:"credit_bundle_id" url:"credit_bundle_id"`
+	CreditBundleName     string                    `json:"credit_bundle_name" url:"credit_bundle_name"`
+	CreditBundleQuantity *int64                    `json:"credit_bundle_quantity,omitempty" url:"credit_bundle_quantity,omitempty"`
+	CreditBundleStatus   BillingCreditBundleStatus `json:"credit_bundle_status" url:"credit_bundle_status"`
+	CreditID             string                    `json:"credit_id" url:"credit_id"`
+	CreditName           string                    `json:"credit_name" url:"credit_name"`
+	ID                   string                    `json:"id" url:"id"`
+	// ID of the Zuora product rate plan the credit pack is sold as
+	RatePlanID string    `json:"rate_plan_id" url:"rate_plan_id"`
+	UpdatedAt  time.Time `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreatedAt() time.Time {
+	if z == nil {
+		return time.Time{}
+	}
+	return z.CreatedAt
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditBundleID() string {
+	if z == nil {
+		return ""
+	}
+	return z.CreditBundleID
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditBundleName() string {
+	if z == nil {
+		return ""
+	}
+	return z.CreditBundleName
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditBundleQuantity() *int64 {
+	if z == nil {
+		return nil
+	}
+	return z.CreditBundleQuantity
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditBundleStatus() BillingCreditBundleStatus {
+	if z == nil {
+		return ""
+	}
+	return z.CreditBundleStatus
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditID() string {
+	if z == nil {
+		return ""
+	}
+	return z.CreditID
+}
+
+func (z *ZuoraCreditBundleMapping) GetCreditName() string {
+	if z == nil {
+		return ""
+	}
+	return z.CreditName
+}
+
+func (z *ZuoraCreditBundleMapping) GetID() string {
+	if z == nil {
+		return ""
+	}
+	return z.ID
+}
+
+func (z *ZuoraCreditBundleMapping) GetRatePlanID() string {
+	if z == nil {
+		return ""
+	}
+	return z.RatePlanID
+}
+
+func (z *ZuoraCreditBundleMapping) GetUpdatedAt() time.Time {
+	if z == nil {
+		return time.Time{}
+	}
+	return z.UpdatedAt
+}
+
+func (z *ZuoraCreditBundleMapping) GetExtraProperties() map[string]interface{} {
+	if z == nil {
+		return nil
+	}
+	return z.extraProperties
+}
+
+func (z *ZuoraCreditBundleMapping) require(field *big.Int) {
+	next := new(big.Int)
+	if z.explicitFields != nil {
+		next.Set(z.explicitFields)
+	}
+	next.Or(next, field)
+	z.explicitFields = next
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreatedAt(createdAt time.Time) {
+	z.CreatedAt = createdAt
+	z.require(zuoraCreditBundleMappingFieldCreatedAt)
+}
+
+// SetCreditBundleID sets the CreditBundleID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditBundleID(creditBundleID string) {
+	z.CreditBundleID = creditBundleID
+	z.require(zuoraCreditBundleMappingFieldCreditBundleID)
+}
+
+// SetCreditBundleName sets the CreditBundleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditBundleName(creditBundleName string) {
+	z.CreditBundleName = creditBundleName
+	z.require(zuoraCreditBundleMappingFieldCreditBundleName)
+}
+
+// SetCreditBundleQuantity sets the CreditBundleQuantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditBundleQuantity(creditBundleQuantity *int64) {
+	z.CreditBundleQuantity = creditBundleQuantity
+	z.require(zuoraCreditBundleMappingFieldCreditBundleQuantity)
+}
+
+// SetCreditBundleStatus sets the CreditBundleStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditBundleStatus(creditBundleStatus BillingCreditBundleStatus) {
+	z.CreditBundleStatus = creditBundleStatus
+	z.require(zuoraCreditBundleMappingFieldCreditBundleStatus)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditID(creditID string) {
+	z.CreditID = creditID
+	z.require(zuoraCreditBundleMappingFieldCreditID)
+}
+
+// SetCreditName sets the CreditName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetCreditName(creditName string) {
+	z.CreditName = creditName
+	z.require(zuoraCreditBundleMappingFieldCreditName)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetID(id string) {
+	z.ID = id
+	z.require(zuoraCreditBundleMappingFieldID)
+}
+
+// SetRatePlanID sets the RatePlanID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetRatePlanID(ratePlanID string) {
+	z.RatePlanID = ratePlanID
+	z.require(zuoraCreditBundleMappingFieldRatePlanID)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetUpdatedAt(updatedAt time.Time) {
+	z.UpdatedAt = updatedAt
+	z.require(zuoraCreditBundleMappingFieldUpdatedAt)
+}
+
+func (z *ZuoraCreditBundleMapping) UnmarshalJSON(data []byte) error {
+	type embed ZuoraCreditBundleMapping
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*z),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*z = ZuoraCreditBundleMapping(unmarshaler.embed)
+	z.CreatedAt = unmarshaler.CreatedAt.Time()
+	z.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *z)
+	if err != nil {
+		return err
+	}
+	z.extraProperties = extraProperties
+	z.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (z *ZuoraCreditBundleMapping) MarshalJSON() ([]byte, error) {
+	type embed ZuoraCreditBundleMapping
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed:     embed(*z),
+		CreatedAt: internal.NewDateTime(z.CreatedAt),
+		UpdatedAt: internal.NewDateTime(z.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (z *ZuoraCreditBundleMapping) String() string {
+	if z == nil {
+		return "<nil>"
+	}
+	if len(z.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(z.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(z); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", z)
+}
+
+var (
 	zuoraIntegrationConfigFieldBaseURL                    = big.NewInt(1 << 0)
 	zuoraIntegrationConfigFieldCalloutSigningSecretMasked = big.NewInt(1 << 1)
 	zuoraIntegrationConfigFieldCalloutSigningSecretSetAt  = big.NewInt(1 << 2)
@@ -3822,6 +4152,109 @@ func (c *ClaimStripeSandboxKeysResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	deleteZuoraCreditBundleMappingResponseFieldData   = big.NewInt(1 << 0)
+	deleteZuoraCreditBundleMappingResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type DeleteZuoraCreditBundleMappingResponse struct {
+	Data *DeleteResponse `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) GetData() *DeleteResponse {
+	if d == nil {
+		return nil
+	}
+	return d.Data
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) GetParams() map[string]any {
+	if d == nil {
+		return nil
+	}
+	return d.Params
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteZuoraCreditBundleMappingResponse) SetData(data *DeleteResponse) {
+	d.Data = data
+	d.require(deleteZuoraCreditBundleMappingResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteZuoraCreditBundleMappingResponse) SetParams(params map[string]any) {
+	d.Params = params
+	d.require(deleteZuoraCreditBundleMappingResponseFieldParams)
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler DeleteZuoraCreditBundleMappingResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DeleteZuoraCreditBundleMappingResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) MarshalJSON() ([]byte, error) {
+	type embed DeleteZuoraCreditBundleMappingResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DeleteZuoraCreditBundleMappingResponse) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
 }
 
 var (
@@ -5143,6 +5576,214 @@ func (l *ListStripeSandboxCountriesResponse) String() string {
 }
 
 var (
+	listZuoraCreditBundleMappingsParamsFieldLimit  = big.NewInt(1 << 0)
+	listZuoraCreditBundleMappingsParamsFieldOffset = big.NewInt(1 << 1)
+)
+
+// Input parameters
+type ListZuoraCreditBundleMappingsParams struct {
+	// Page limit (default 100)
+	Limit *int64 `json:"limit,omitempty" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) GetOffset() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Offset
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsParams) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listZuoraCreditBundleMappingsParamsFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsParams) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listZuoraCreditBundleMappingsParamsFieldOffset)
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListZuoraCreditBundleMappingsParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListZuoraCreditBundleMappingsParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) MarshalJSON() ([]byte, error) {
+	type embed ListZuoraCreditBundleMappingsParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListZuoraCreditBundleMappingsParams) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listZuoraCreditBundleMappingsResponseFieldData   = big.NewInt(1 << 0)
+	listZuoraCreditBundleMappingsResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ListZuoraCreditBundleMappingsResponse struct {
+	Data []*ZuoraCreditBundleMapping `json:"data" url:"data"`
+	// Input parameters
+	Params *ListZuoraCreditBundleMappingsParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) GetData() []*ZuoraCreditBundleMapping {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) GetParams() *ListZuoraCreditBundleMappingsParams {
+	if l == nil {
+		return nil
+	}
+	return l.Params
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsResponse) SetData(data []*ZuoraCreditBundleMapping) {
+	l.Data = data
+	l.require(listZuoraCreditBundleMappingsResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListZuoraCreditBundleMappingsResponse) SetParams(params *ListZuoraCreditBundleMappingsParams) {
+	l.Params = params
+	l.require(listZuoraCreditBundleMappingsResponseFieldParams)
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListZuoraCreditBundleMappingsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListZuoraCreditBundleMappingsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) MarshalJSON() ([]byte, error) {
+	type embed ListZuoraCreditBundleMappingsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListZuoraCreditBundleMappingsResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
 	loadSampleDataSetResponseFieldData   = big.NewInt(1 << 0)
 	loadSampleDataSetResponseFieldParams = big.NewInt(1 << 1)
 )
@@ -5349,6 +5990,109 @@ func (r *RunIntegrationResponse) String() string {
 }
 
 var (
+	setStripePaymentsOnlyResponseFieldData   = big.NewInt(1 << 0)
+	setStripePaymentsOnlyResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type SetStripePaymentsOnlyResponse struct {
+	Data *IntegrationInstallResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SetStripePaymentsOnlyResponse) GetData() *IntegrationInstallResponseData {
+	if s == nil {
+		return nil
+	}
+	return s.Data
+}
+
+func (s *SetStripePaymentsOnlyResponse) GetParams() map[string]any {
+	if s == nil {
+		return nil
+	}
+	return s.Params
+}
+
+func (s *SetStripePaymentsOnlyResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SetStripePaymentsOnlyResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetStripePaymentsOnlyResponse) SetData(data *IntegrationInstallResponseData) {
+	s.Data = data
+	s.require(setStripePaymentsOnlyResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetStripePaymentsOnlyResponse) SetParams(params map[string]any) {
+	s.Params = params
+	s.require(setStripePaymentsOnlyResponseFieldParams)
+}
+
+func (s *SetStripePaymentsOnlyResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetStripePaymentsOnlyResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SetStripePaymentsOnlyResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SetStripePaymentsOnlyResponse) MarshalJSON() ([]byte, error) {
+	type embed SetStripePaymentsOnlyResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SetStripePaymentsOnlyResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
 	startDataImportResponseFieldData   = big.NewInt(1 << 0)
 	startDataImportResponseFieldParams = big.NewInt(1 << 1)
 )
@@ -5552,4 +6296,166 @@ func (u *UninstallIntegrationResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	upsertZuoraCreditBundleMappingResponseFieldData   = big.NewInt(1 << 0)
+	upsertZuoraCreditBundleMappingResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type UpsertZuoraCreditBundleMappingResponse struct {
+	Data *ZuoraCreditBundleMapping `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) GetData() *ZuoraCreditBundleMapping {
+	if u == nil {
+		return nil
+	}
+	return u.Data
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) GetParams() map[string]any {
+	if u == nil {
+		return nil
+	}
+	return u.Params
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertZuoraCreditBundleMappingResponse) SetData(data *ZuoraCreditBundleMapping) {
+	u.Data = data
+	u.require(upsertZuoraCreditBundleMappingResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertZuoraCreditBundleMappingResponse) SetParams(params map[string]any) {
+	u.Params = params
+	u.require(upsertZuoraCreditBundleMappingResponseFieldParams)
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpsertZuoraCreditBundleMappingResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpsertZuoraCreditBundleMappingResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) MarshalJSON() ([]byte, error) {
+	type embed UpsertZuoraCreditBundleMappingResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpsertZuoraCreditBundleMappingResponse) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	upsertZuoraCreditBundleMappingRequestBodyFieldCreditBundleID = big.NewInt(1 << 0)
+	upsertZuoraCreditBundleMappingRequestBodyFieldRatePlanID     = big.NewInt(1 << 1)
+)
+
+type UpsertZuoraCreditBundleMappingRequestBody struct {
+	// The credit bundle a payment for the rate plan grants
+	CreditBundleID string `json:"credit_bundle_id" url:"-"`
+	// ID of the Zuora product rate plan the credit pack is sold as
+	RatePlanID string `json:"rate_plan_id" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpsertZuoraCreditBundleMappingRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetCreditBundleID sets the CreditBundleID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertZuoraCreditBundleMappingRequestBody) SetCreditBundleID(creditBundleID string) {
+	u.CreditBundleID = creditBundleID
+	u.require(upsertZuoraCreditBundleMappingRequestBodyFieldCreditBundleID)
+}
+
+// SetRatePlanID sets the RatePlanID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpsertZuoraCreditBundleMappingRequestBody) SetRatePlanID(ratePlanID string) {
+	u.RatePlanID = ratePlanID
+	u.require(upsertZuoraCreditBundleMappingRequestBodyFieldRatePlanID)
+}
+
+func (u *UpsertZuoraCreditBundleMappingRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpsertZuoraCreditBundleMappingRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpsertZuoraCreditBundleMappingRequestBody(body)
+	return nil
+}
+
+func (u *UpsertZuoraCreditBundleMappingRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpsertZuoraCreditBundleMappingRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

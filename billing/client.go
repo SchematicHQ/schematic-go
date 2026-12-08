@@ -329,6 +329,29 @@ func (c *Client) CreateDiscount(
 
 // Example:
 //
+//	_, err := client.Billing.GetDiscount(
+//	    context.TODO(),
+//	    "discount_id",
+//	)
+func (c *Client) GetDiscount(
+	ctx context.Context,
+	// discount_id
+	discountID string,
+	opts ...option.RequestOption,
+) (*schematichq.GetDiscountResponse, error) {
+	response, err := c.WithRawResponse.GetDiscount(
+		ctx,
+		discountID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.UpsertDiscountRequestBody{
 //	    AppliesTo: schematichq.DiscountTargetBase,
 //	    Duration: schematichq.DiscountDurationForever,
@@ -372,6 +395,29 @@ func (c *Client) ArchiveDiscount(
 	opts ...option.RequestOption,
 ) (*schematichq.ArchiveDiscountResponse, error) {
 	response, err := c.WithRawResponse.ArchiveDiscount(
+		ctx,
+		discountID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Billing.GetDiscountUsage(
+//	    context.TODO(),
+//	    "discount_id",
+//	)
+func (c *Client) GetDiscountUsage(
+	ctx context.Context,
+	// discount_id
+	discountID string,
+	opts ...option.RequestOption,
+) (*schematichq.GetDiscountUsageResponse, error) {
+	response, err := c.WithRawResponse.GetDiscountUsage(
 		ctx,
 		discountID,
 		opts...,
@@ -1385,6 +1431,29 @@ func (c *Client) MoveToDefaultPlan(
 	opts ...option.RequestOption,
 ) (*schematichq.MoveToDefaultPlanResponse, error) {
 	response, err := c.WithRawResponse.MoveToDefaultPlan(
+		ctx,
+		companyID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Billing.MoveStripeToDefaultPlan(
+//	    context.TODO(),
+//	    "company_id",
+//	)
+func (c *Client) MoveStripeToDefaultPlan(
+	ctx context.Context,
+	// company_id
+	companyID string,
+	opts ...option.RequestOption,
+) (*schematichq.MoveStripeToDefaultPlanResponse, error) {
+	response, err := c.WithRawResponse.MoveStripeToDefaultPlan(
 		ctx,
 		companyID,
 		opts...,

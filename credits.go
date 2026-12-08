@@ -1604,6 +1604,34 @@ func (l *ListCompanyCreditBalancesRequest) SetCompanyID(companyID string) {
 }
 
 var (
+	listCompanyCreditOverdraftsRequestFieldCompanyID = big.NewInt(1 << 0)
+)
+
+type ListCompanyCreditOverdraftsRequest struct {
+	// The company whose overdraft limits to list.
+	CompanyID string `json:"-" url:"company_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListCompanyCreditOverdraftsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyCreditOverdraftsRequest) SetCompanyID(companyID string) {
+	l.CompanyID = companyID
+	l.require(listCompanyCreditOverdraftsRequestFieldCompanyID)
+}
+
+var (
 	listCompanyGrantsRequestFieldCompanyID = big.NewInt(1 << 0)
 	listCompanyGrantsRequestFieldOrder     = big.NewInt(1 << 1)
 	listCompanyGrantsRequestFieldDir       = big.NewInt(1 << 2)
@@ -2075,6 +2103,75 @@ func (r *ReserveCreditsRequestBody) MarshalJSON() ([]byte, error) {
 		ExpiresAt: internal.NewOptionalDateTime(r.ExpiresAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	saveCompanyCreditOverdraftRequestBodyFieldCompanyID      = big.NewInt(1 << 0)
+	saveCompanyCreditOverdraftRequestBodyFieldCreditID       = big.NewInt(1 << 1)
+	saveCompanyCreditOverdraftRequestBodyFieldOverdraftLimit = big.NewInt(1 << 2)
+)
+
+type SaveCompanyCreditOverdraftRequestBody struct {
+	// The company the limit applies to.
+	CompanyID string `json:"company_id" url:"-"`
+	// The credit the limit applies to.
+	CreditID string `json:"credit_id" url:"-"`
+	// The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SaveCompanyCreditOverdraftRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftRequestBody) SetCompanyID(companyID string) {
+	s.CompanyID = companyID
+	s.require(saveCompanyCreditOverdraftRequestBodyFieldCompanyID)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftRequestBody) SetCreditID(creditID string) {
+	s.CreditID = creditID
+	s.require(saveCompanyCreditOverdraftRequestBodyFieldCreditID)
+}
+
+// SetOverdraftLimit sets the OverdraftLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftRequestBody) SetOverdraftLimit(overdraftLimit *float64) {
+	s.OverdraftLimit = overdraftLimit
+	s.require(saveCompanyCreditOverdraftRequestBodyFieldOverdraftLimit)
+}
+
+func (s *SaveCompanyCreditOverdraftRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler SaveCompanyCreditOverdraftRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*s = SaveCompanyCreditOverdraftRequestBody(body)
+	return nil
+}
+
+func (s *SaveCompanyCreditOverdraftRequestBody) MarshalJSON() ([]byte, error) {
+	type embed SaveCompanyCreditOverdraftRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
@@ -3024,6 +3121,296 @@ func (c *CompanyCreditBalanceResponseData) MarshalJSON() ([]byte, error) {
 }
 
 func (c *CompanyCreditBalanceResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	companyCreditOverdraftResponseDataFieldAdminLimit                 = big.NewInt(1 << 0)
+	companyCreditOverdraftResponseDataFieldCanChangeLimit             = big.NewInt(1 << 1)
+	companyCreditOverdraftResponseDataFieldCompanyLimit               = big.NewInt(1 << 2)
+	companyCreditOverdraftResponseDataFieldCreditID                   = big.NewInt(1 << 3)
+	companyCreditOverdraftResponseDataFieldCurrency                   = big.NewInt(1 << 4)
+	companyCreditOverdraftResponseDataFieldDebt                       = big.NewInt(1 << 5)
+	companyCreditOverdraftResponseDataFieldLimitSource                = big.NewInt(1 << 6)
+	companyCreditOverdraftResponseDataFieldMaxLimit                   = big.NewInt(1 << 7)
+	companyCreditOverdraftResponseDataFieldOverdraftLimit             = big.NewInt(1 << 8)
+	companyCreditOverdraftResponseDataFieldPlanDefaultLimit           = big.NewInt(1 << 9)
+	companyCreditOverdraftResponseDataFieldPlanMaxLimit               = big.NewInt(1 << 10)
+	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 11)
+	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 12)
+)
+
+type CompanyCreditOverdraftResponseData struct {
+	// The cap an admin set for this company, in credits; null when none is set. It only ever lowers the limit in force.
+	AdminLimit *float64 `json:"admin_limit,omitempty" url:"admin_limit,omitempty"`
+	// Whether the company's plan lets it set its own overdraft limit for this credit.
+	CanChangeLimit bool `json:"can_change_limit" url:"can_change_limit"`
+	// The limit the company set itself, in credits; null when it has not set one. Ignored while the plan doesn't let it choose, and capped by max_limit.
+	CompanyLimit *float64 `json:"company_limit,omitempty" url:"company_limit,omitempty"`
+	CreditID     string   `json:"credit_id" url:"credit_id"`
+	// The currency postpaid_rate_per_unit is in.
+	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
+	// How far the balance is below zero, in credits.
+	Debt float64 `json:"debt" url:"debt"`
+	// Who set overdraft_limit: the plan's default, the company, or an admin's cap.
+	LimitSource CreditOverdraftLimitSource `json:"limit_source" url:"limit_source"`
+	// The highest overdraft limit the company may set, in credits: the plan's maximum, or the admin limit when lower; null when neither is set.
+	MaxLimit *float64 `json:"max_limit,omitempty" url:"max_limit,omitempty"`
+	// How far the balance may go below zero, in credits; null for no limit.
+	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
+	// The plan's overdraft limit for a company that has not set its own, in credits; null for no limit.
+	PlanDefaultLimit *float64 `json:"plan_default_limit,omitempty" url:"plan_default_limit,omitempty"`
+	// The highest limit the plan lets a company choose, in credits, before any admin limit; null when the plan sets no maximum.
+	PlanMaxLimit *float64 `json:"plan_max_limit,omitempty" url:"plan_max_limit,omitempty"`
+	// Amount charged per credit consumed past zero, in the currency's minor unit.
+	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
+	// Decimal form of postpaid_rate_per_unit, for rates finer than one minor unit.
+	PostpaidRatePerUnitDecimal *string `json:"postpaid_rate_per_unit_decimal,omitempty" url:"postpaid_rate_per_unit_decimal,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetAdminLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.AdminLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetCanChangeLimit() bool {
+	if c == nil {
+		return false
+	}
+	return c.CanChangeLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetCompanyLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetCreditID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CreditID
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetCurrency() *Currency {
+	if c == nil {
+		return nil
+	}
+	return c.Currency
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetDebt() float64 {
+	if c == nil {
+		return 0
+	}
+	return c.Debt
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetLimitSource() CreditOverdraftLimitSource {
+	if c == nil {
+		return ""
+	}
+	return c.LimitSource
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetMaxLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MaxLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetOverdraftLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.OverdraftLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetPlanDefaultLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.PlanDefaultLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetPlanMaxLimit() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.PlanMaxLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetPostpaidRatePerUnit() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.PostpaidRatePerUnit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetPostpaidRatePerUnitDecimal() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PostpaidRatePerUnitDecimal
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanyCreditOverdraftResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetAdminLimit sets the AdminLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetAdminLimit(adminLimit *float64) {
+	c.AdminLimit = adminLimit
+	c.require(companyCreditOverdraftResponseDataFieldAdminLimit)
+}
+
+// SetCanChangeLimit sets the CanChangeLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetCanChangeLimit(canChangeLimit bool) {
+	c.CanChangeLimit = canChangeLimit
+	c.require(companyCreditOverdraftResponseDataFieldCanChangeLimit)
+}
+
+// SetCompanyLimit sets the CompanyLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetCompanyLimit(companyLimit *float64) {
+	c.CompanyLimit = companyLimit
+	c.require(companyCreditOverdraftResponseDataFieldCompanyLimit)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetCreditID(creditID string) {
+	c.CreditID = creditID
+	c.require(companyCreditOverdraftResponseDataFieldCreditID)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetCurrency(currency *Currency) {
+	c.Currency = currency
+	c.require(companyCreditOverdraftResponseDataFieldCurrency)
+}
+
+// SetDebt sets the Debt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetDebt(debt float64) {
+	c.Debt = debt
+	c.require(companyCreditOverdraftResponseDataFieldDebt)
+}
+
+// SetLimitSource sets the LimitSource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetLimitSource(limitSource CreditOverdraftLimitSource) {
+	c.LimitSource = limitSource
+	c.require(companyCreditOverdraftResponseDataFieldLimitSource)
+}
+
+// SetMaxLimit sets the MaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetMaxLimit(maxLimit *float64) {
+	c.MaxLimit = maxLimit
+	c.require(companyCreditOverdraftResponseDataFieldMaxLimit)
+}
+
+// SetOverdraftLimit sets the OverdraftLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetOverdraftLimit(overdraftLimit *float64) {
+	c.OverdraftLimit = overdraftLimit
+	c.require(companyCreditOverdraftResponseDataFieldOverdraftLimit)
+}
+
+// SetPlanDefaultLimit sets the PlanDefaultLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetPlanDefaultLimit(planDefaultLimit *float64) {
+	c.PlanDefaultLimit = planDefaultLimit
+	c.require(companyCreditOverdraftResponseDataFieldPlanDefaultLimit)
+}
+
+// SetPlanMaxLimit sets the PlanMaxLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetPlanMaxLimit(planMaxLimit *float64) {
+	c.PlanMaxLimit = planMaxLimit
+	c.require(companyCreditOverdraftResponseDataFieldPlanMaxLimit)
+}
+
+// SetPostpaidRatePerUnit sets the PostpaidRatePerUnit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetPostpaidRatePerUnit(postpaidRatePerUnit *int64) {
+	c.PostpaidRatePerUnit = postpaidRatePerUnit
+	c.require(companyCreditOverdraftResponseDataFieldPostpaidRatePerUnit)
+}
+
+// SetPostpaidRatePerUnitDecimal sets the PostpaidRatePerUnitDecimal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetPostpaidRatePerUnitDecimal(postpaidRatePerUnitDecimal *string) {
+	c.PostpaidRatePerUnitDecimal = postpaidRatePerUnitDecimal
+	c.require(companyCreditOverdraftResponseDataFieldPostpaidRatePerUnitDecimal)
+}
+
+func (c *CompanyCreditOverdraftResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CompanyCreditOverdraftResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CompanyCreditOverdraftResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanyCreditOverdraftResponseData) MarshalJSON() ([]byte, error) {
+	type embed CompanyCreditOverdraftResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanyCreditOverdraftResponseData) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -4153,39 +4540,41 @@ var (
 	creditEventLedgerResponseDataFieldBurnBreakdown              = big.NewInt(1 << 4)
 	creditEventLedgerResponseDataFieldCompany                    = big.NewInt(1 << 5)
 	creditEventLedgerResponseDataFieldCompanyID                  = big.NewInt(1 << 6)
-	creditEventLedgerResponseDataFieldCredit                     = big.NewInt(1 << 7)
-	creditEventLedgerResponseDataFieldCreditName                 = big.NewInt(1 << 8)
-	creditEventLedgerResponseDataFieldCurrency                   = big.NewInt(1 << 9)
-	creditEventLedgerResponseDataFieldEnvironmentID              = big.NewInt(1 << 10)
-	creditEventLedgerResponseDataFieldEventAt                    = big.NewInt(1 << 11)
-	creditEventLedgerResponseDataFieldEventID                    = big.NewInt(1 << 12)
-	creditEventLedgerResponseDataFieldEventIDs                   = big.NewInt(1 << 13)
-	creditEventLedgerResponseDataFieldEventType                  = big.NewInt(1 << 14)
-	creditEventLedgerResponseDataFieldExpiryType                 = big.NewInt(1 << 15)
-	creditEventLedgerResponseDataFieldExpiryUnit                 = big.NewInt(1 << 16)
-	creditEventLedgerResponseDataFieldExpiryUnitCount            = big.NewInt(1 << 17)
-	creditEventLedgerResponseDataFieldFeature                    = big.NewInt(1 << 18)
-	creditEventLedgerResponseDataFieldFeatureID                  = big.NewInt(1 << 19)
-	creditEventLedgerResponseDataFieldFromGrantID                = big.NewInt(1 << 20)
-	creditEventLedgerResponseDataFieldGrantExpiresAt             = big.NewInt(1 << 21)
-	creditEventLedgerResponseDataFieldGrantID                    = big.NewInt(1 << 22)
-	creditEventLedgerResponseDataFieldGrantQuantity              = big.NewInt(1 << 23)
-	creditEventLedgerResponseDataFieldGrantQuantityRemaining     = big.NewInt(1 << 24)
-	creditEventLedgerResponseDataFieldGrantReason                = big.NewInt(1 << 25)
-	creditEventLedgerResponseDataFieldGrantValidFrom             = big.NewInt(1 << 26)
-	creditEventLedgerResponseDataFieldKind                       = big.NewInt(1 << 27)
-	creditEventLedgerResponseDataFieldPlanID                     = big.NewInt(1 << 28)
-	creditEventLedgerResponseDataFieldQuantityConsumed           = big.NewInt(1 << 29)
-	creditEventLedgerResponseDataFieldQuantityRemainingAtZeroOut = big.NewInt(1 << 30)
-	creditEventLedgerResponseDataFieldSourceID                   = big.NewInt(1 << 31)
-	creditEventLedgerResponseDataFieldSourceIDString             = big.NewInt(1 << 32)
-	creditEventLedgerResponseDataFieldSourceType                 = big.NewInt(1 << 33)
-	creditEventLedgerResponseDataFieldToGrantID                  = big.NewInt(1 << 34)
-	creditEventLedgerResponseDataFieldTransferReason             = big.NewInt(1 << 35)
-	creditEventLedgerResponseDataFieldUsageEventID               = big.NewInt(1 << 36)
-	creditEventLedgerResponseDataFieldUsageReason                = big.NewInt(1 << 37)
-	creditEventLedgerResponseDataFieldUserID                     = big.NewInt(1 << 38)
-	creditEventLedgerResponseDataFieldZeroedOutReason            = big.NewInt(1 << 39)
+	creditEventLedgerResponseDataFieldCost                       = big.NewInt(1 << 7)
+	creditEventLedgerResponseDataFieldCostCurrency               = big.NewInt(1 << 8)
+	creditEventLedgerResponseDataFieldCredit                     = big.NewInt(1 << 9)
+	creditEventLedgerResponseDataFieldCreditName                 = big.NewInt(1 << 10)
+	creditEventLedgerResponseDataFieldCurrency                   = big.NewInt(1 << 11)
+	creditEventLedgerResponseDataFieldEnvironmentID              = big.NewInt(1 << 12)
+	creditEventLedgerResponseDataFieldEventAt                    = big.NewInt(1 << 13)
+	creditEventLedgerResponseDataFieldEventID                    = big.NewInt(1 << 14)
+	creditEventLedgerResponseDataFieldEventIDs                   = big.NewInt(1 << 15)
+	creditEventLedgerResponseDataFieldEventType                  = big.NewInt(1 << 16)
+	creditEventLedgerResponseDataFieldExpiryType                 = big.NewInt(1 << 17)
+	creditEventLedgerResponseDataFieldExpiryUnit                 = big.NewInt(1 << 18)
+	creditEventLedgerResponseDataFieldExpiryUnitCount            = big.NewInt(1 << 19)
+	creditEventLedgerResponseDataFieldFeature                    = big.NewInt(1 << 20)
+	creditEventLedgerResponseDataFieldFeatureID                  = big.NewInt(1 << 21)
+	creditEventLedgerResponseDataFieldFromGrantID                = big.NewInt(1 << 22)
+	creditEventLedgerResponseDataFieldGrantExpiresAt             = big.NewInt(1 << 23)
+	creditEventLedgerResponseDataFieldGrantID                    = big.NewInt(1 << 24)
+	creditEventLedgerResponseDataFieldGrantQuantity              = big.NewInt(1 << 25)
+	creditEventLedgerResponseDataFieldGrantQuantityRemaining     = big.NewInt(1 << 26)
+	creditEventLedgerResponseDataFieldGrantReason                = big.NewInt(1 << 27)
+	creditEventLedgerResponseDataFieldGrantValidFrom             = big.NewInt(1 << 28)
+	creditEventLedgerResponseDataFieldKind                       = big.NewInt(1 << 29)
+	creditEventLedgerResponseDataFieldPlanID                     = big.NewInt(1 << 30)
+	creditEventLedgerResponseDataFieldQuantityConsumed           = big.NewInt(1 << 31)
+	creditEventLedgerResponseDataFieldQuantityRemainingAtZeroOut = big.NewInt(1 << 32)
+	creditEventLedgerResponseDataFieldSourceID                   = big.NewInt(1 << 33)
+	creditEventLedgerResponseDataFieldSourceIDString             = big.NewInt(1 << 34)
+	creditEventLedgerResponseDataFieldSourceType                 = big.NewInt(1 << 35)
+	creditEventLedgerResponseDataFieldToGrantID                  = big.NewInt(1 << 36)
+	creditEventLedgerResponseDataFieldTransferReason             = big.NewInt(1 << 37)
+	creditEventLedgerResponseDataFieldUsageEventID               = big.NewInt(1 << 38)
+	creditEventLedgerResponseDataFieldUsageReason                = big.NewInt(1 << 39)
+	creditEventLedgerResponseDataFieldUserID                     = big.NewInt(1 << 40)
+	creditEventLedgerResponseDataFieldZeroedOutReason            = big.NewInt(1 << 41)
 )
 
 type CreditEventLedgerResponseData struct {
@@ -4194,9 +4583,13 @@ type CreditEventLedgerResponseData struct {
 	BillingCreditBundleID *string `json:"billing_credit_bundle_id,omitempty" url:"billing_credit_bundle_id,omitempty"`
 	BillingCreditID       *string `json:"billing_credit_id,omitempty" url:"billing_credit_id,omitempty"`
 	// The part of the draw this row covers: one line per priced quantity, including the request line, summing to the row amount. When one of the entitlement's per-model rates priced the draw, every line carries that rate's provider and model; both are absent when the default rates priced it. Set on inference-driven draws only.
-	BurnBreakdown              []*CreditBurnBreakdownLine       `json:"burn_breakdown,omitempty" url:"burn_breakdown,omitempty"`
-	Company                    *CompanyLedgerResponseData       `json:"company,omitempty" url:"company,omitempty"`
-	CompanyID                  string                           `json:"company_id" url:"company_id"`
+	BurnBreakdown []*CreditBurnBreakdownLine `json:"burn_breakdown,omitempty" url:"burn_breakdown,omitempty"`
+	Company       *CompanyLedgerResponseData `json:"company,omitempty" url:"company,omitempty"`
+	CompanyID     string                     `json:"company_id" url:"company_id"`
+	// The inference call's cost as a decimal amount in cost_currency (dollars, not cents, for usd). Absent unless one priced inference event drew the row. A draw that spans several grants repeats the whole cost on each row.
+	Cost *string `json:"cost,omitempty" url:"cost,omitempty"`
+	// Lowercase ISO currency code for cost. Absent when cost is.
+	CostCurrency               *string                          `json:"cost_currency,omitempty" url:"cost_currency,omitempty"`
 	Credit                     *BillingCreditLedgerResponseData `json:"credit,omitempty" url:"credit,omitempty"`
 	CreditName                 string                           `json:"credit_name" url:"credit_name"`
 	Currency                   *Currency                        `json:"currency,omitempty" url:"currency,omitempty"`
@@ -4286,6 +4679,20 @@ func (c *CreditEventLedgerResponseData) GetCompanyID() string {
 		return ""
 	}
 	return c.CompanyID
+}
+
+func (c *CreditEventLedgerResponseData) GetCost() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Cost
+}
+
+func (c *CreditEventLedgerResponseData) GetCostCurrency() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CostCurrency
 }
 
 func (c *CreditEventLedgerResponseData) GetCredit() *BillingCreditLedgerResponseData {
@@ -4582,6 +4989,20 @@ func (c *CreditEventLedgerResponseData) SetCompany(company *CompanyLedgerRespons
 func (c *CreditEventLedgerResponseData) SetCompanyID(companyID string) {
 	c.CompanyID = companyID
 	c.require(creditEventLedgerResponseDataFieldCompanyID)
+}
+
+// SetCost sets the Cost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditEventLedgerResponseData) SetCost(cost *string) {
+	c.Cost = cost
+	c.require(creditEventLedgerResponseDataFieldCost)
+}
+
+// SetCostCurrency sets the CostCurrency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditEventLedgerResponseData) SetCostCurrency(costCurrency *string) {
+	c.CostCurrency = costCurrency
+	c.require(creditEventLedgerResponseDataFieldCostCurrency)
 }
 
 // SetCredit sets the Credit field and marks it as non-optional;
@@ -5234,6 +5655,31 @@ func NewCreditLedgerSourceTypeFromString(s string) (CreditLedgerSourceType, erro
 }
 
 func (c CreditLedgerSourceType) Ptr() *CreditLedgerSourceType {
+	return &c
+}
+
+type CreditOverdraftLimitSource string
+
+const (
+	CreditOverdraftLimitSourceAdmin   CreditOverdraftLimitSource = "admin"
+	CreditOverdraftLimitSourceCompany CreditOverdraftLimitSource = "company"
+	CreditOverdraftLimitSourcePlan    CreditOverdraftLimitSource = "plan"
+)
+
+func NewCreditOverdraftLimitSourceFromString(s string) (CreditOverdraftLimitSource, error) {
+	switch s {
+	case "admin":
+		return CreditOverdraftLimitSourceAdmin, nil
+	case "company":
+		return CreditOverdraftLimitSourceCompany, nil
+	case "plan":
+		return CreditOverdraftLimitSourcePlan, nil
+	}
+	var t CreditOverdraftLimitSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreditOverdraftLimitSource) Ptr() *CreditOverdraftLimitSource {
 	return &c
 }
 
@@ -10966,6 +11412,197 @@ func (l *ListCompanyCreditBalancesResponse) String() string {
 }
 
 var (
+	listCompanyCreditOverdraftsParamsFieldCompanyID = big.NewInt(1 << 0)
+)
+
+// Input parameters
+type ListCompanyCreditOverdraftsParams struct {
+	// The company whose overdraft limits to list.
+	CompanyID *string `json:"company_id,omitempty" url:"company_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListCompanyCreditOverdraftsParams) GetCompanyID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.CompanyID
+}
+
+func (l *ListCompanyCreditOverdraftsParams) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListCompanyCreditOverdraftsParams) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyCreditOverdraftsParams) SetCompanyID(companyID *string) {
+	l.CompanyID = companyID
+	l.require(listCompanyCreditOverdraftsParamsFieldCompanyID)
+}
+
+func (l *ListCompanyCreditOverdraftsParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListCompanyCreditOverdraftsParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListCompanyCreditOverdraftsParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListCompanyCreditOverdraftsParams) MarshalJSON() ([]byte, error) {
+	type embed ListCompanyCreditOverdraftsParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListCompanyCreditOverdraftsParams) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listCompanyCreditOverdraftsResponseFieldData   = big.NewInt(1 << 0)
+	listCompanyCreditOverdraftsResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ListCompanyCreditOverdraftsResponse struct {
+	Data []*CompanyCreditOverdraftResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params *ListCompanyCreditOverdraftsParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) GetData() []*CompanyCreditOverdraftResponseData {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) GetParams() *ListCompanyCreditOverdraftsParams {
+	if l == nil {
+		return nil
+	}
+	return l.Params
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyCreditOverdraftsResponse) SetData(data []*CompanyCreditOverdraftResponseData) {
+	l.Data = data
+	l.require(listCompanyCreditOverdraftsResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListCompanyCreditOverdraftsResponse) SetParams(params *ListCompanyCreditOverdraftsParams) {
+	l.Params = params
+	l.require(listCompanyCreditOverdraftsResponseFieldParams)
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListCompanyCreditOverdraftsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListCompanyCreditOverdraftsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) MarshalJSON() ([]byte, error) {
+	type embed ListCompanyCreditOverdraftsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListCompanyCreditOverdraftsResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
 	listCompanyGrantsParamsFieldCompanyID = big.NewInt(1 << 0)
 	listCompanyGrantsParamsFieldDir       = big.NewInt(1 << 1)
 	listCompanyGrantsParamsFieldLimit     = big.NewInt(1 << 2)
@@ -12642,6 +13279,109 @@ func (r *ReserveCreditsResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	saveCompanyCreditOverdraftResponseFieldData   = big.NewInt(1 << 0)
+	saveCompanyCreditOverdraftResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type SaveCompanyCreditOverdraftResponse struct {
+	Data *CompanyCreditOverdraftResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) GetData() *CompanyCreditOverdraftResponseData {
+	if s == nil {
+		return nil
+	}
+	return s.Data
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) GetParams() map[string]any {
+	if s == nil {
+		return nil
+	}
+	return s.Params
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftResponse) SetData(data *CompanyCreditOverdraftResponseData) {
+	s.Data = data
+	s.require(saveCompanyCreditOverdraftResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftResponse) SetParams(params map[string]any) {
+	s.Params = params
+	s.require(saveCompanyCreditOverdraftResponseFieldParams)
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SaveCompanyCreditOverdraftResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SaveCompanyCreditOverdraftResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) MarshalJSON() ([]byte, error) {
+	type embed SaveCompanyCreditOverdraftResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SaveCompanyCreditOverdraftResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 var (

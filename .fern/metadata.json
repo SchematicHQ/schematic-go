@@ -10,7 +10,7 @@
     },
     "packageName": "schematichq"
   },
-  "originGitCommit": "5797ab3477df63a1c3e42c4ca08605eff8725b7d",
+  "originGitCommit": "a81dd1cc9326ef4c7e61e2a1b60cbed800ce4ccf",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
   "requestedVersion": "1.6.17",

@@ -5456,6 +5456,263 @@ func TestSettersMarkExplicitSlackConnectInviteView(t *testing.T) {
 
 }
 
+func TestSettersWhoAmIClientResponseData(t *testing.T) {
+	t.Run("SetCurrentVersion", func(t *testing.T) {
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueCurrentVersion string
+		obj.SetCurrentVersion(fernTestValueCurrentVersion)
+		assert.Equal(t, fernTestValueCurrentVersion, obj.CurrentVersion)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMinimumVersion", func(t *testing.T) {
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueMinimumVersion string
+		obj.SetMinimumVersion(fernTestValueMinimumVersion)
+		assert.Equal(t, fernTestValueMinimumVersion, obj.MinimumVersion)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetName", func(t *testing.T) {
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueName ClientAppName
+		obj.SetName(fernTestValueName)
+		assert.Equal(t, fernTestValueName, obj.Name)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetUpgradeRequired", func(t *testing.T) {
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueUpgradeRequired bool
+		obj.SetUpgradeRequired(fernTestValueUpgradeRequired)
+		assert.Equal(t, fernTestValueUpgradeRequired, obj.UpgradeRequired)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWhoAmIClientResponseData(t *testing.T) {
+	t.Run("GetCurrentVersion", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var expected string
+		obj.CurrentVersion = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCurrentVersion(), "getter should return the property value")
+	})
+
+	t.Run("GetCurrentVersion_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCurrentVersion() // Should return zero value
+	})
+
+	t.Run("GetMinimumVersion", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var expected string
+		obj.MinimumVersion = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMinimumVersion(), "getter should return the property value")
+	})
+
+	t.Run("GetMinimumVersion_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMinimumVersion() // Should return zero value
+	})
+
+	t.Run("GetName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var expected ClientAppName
+		obj.Name = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetName(), "getter should return the property value")
+	})
+
+	t.Run("GetName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetName() // Should return zero value
+	})
+
+	t.Run("GetUpgradeRequired", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var expected bool
+		obj.UpgradeRequired = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetUpgradeRequired(), "getter should return the property value")
+	})
+
+	t.Run("GetUpgradeRequired_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetUpgradeRequired() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWhoAmIClientResponseData(t *testing.T) {
+	t.Run("SetCurrentVersion_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueCurrentVersion string
+
+		// Act
+		obj.SetCurrentVersion(fernTestValueCurrentVersion)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMinimumVersion_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueMinimumVersion string
+
+		// Act
+		obj.SetMinimumVersion(fernTestValueMinimumVersion)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueName ClientAppName
+
+		// Act
+		obj.SetName(fernTestValueName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetUpgradeRequired_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+		var fernTestValueUpgradeRequired bool
+
+		// Act
+		obj.SetUpgradeRequired(fernTestValueUpgradeRequired)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersWhoAmIResponseData(t *testing.T) {
 	t.Run("SetAccountID", func(t *testing.T) {
 		obj := &WhoAmIResponseData{}
@@ -5486,6 +5743,14 @@ func TestSettersWhoAmIResponseData(t *testing.T) {
 		var fernTestValueAPIKeyID *string
 		obj.SetAPIKeyID(fernTestValueAPIKeyID)
 		assert.Equal(t, fernTestValueAPIKeyID, obj.APIKeyID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetClient", func(t *testing.T) {
+		obj := &WhoAmIResponseData{}
+		var fernTestValueClient *WhoAmIClientResponseData
+		obj.SetClient(fernTestValueClient)
+		assert.Equal(t, fernTestValueClient, obj.Client)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -5640,6 +5905,39 @@ func TestGettersWhoAmIResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetAPIKeyID() // Should return zero value
+	})
+
+	t.Run("GetClient", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIResponseData{}
+		var expected *WhoAmIClientResponseData
+		obj.Client = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClient(), "getter should return the property value")
+	})
+
+	t.Run("GetClient_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIResponseData{}
+		obj.Client = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetClient(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetClient_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClient() // Should return zero value
 	})
 
 	t.Run("GetEnvironmentID", func(t *testing.T) {
@@ -5934,6 +6232,37 @@ func TestSettersMarkExplicitWhoAmIResponseData(t *testing.T) {
 
 		// Act
 		obj.SetAPIKeyID(fernTestValueAPIKeyID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetClient_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIResponseData{}
+		var fernTestValueClient *WhoAmIClientResponseData
+
+		// Act
+		obj.SetClient(fernTestValueClient)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -12508,6 +12837,39 @@ func TestJSONMarshalingUpdateOnboardingStateResponse(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingWhoAmIClientResponseData(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WhoAmIClientResponseData{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WhoAmIClientResponseData
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WhoAmIClientResponseData
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WhoAmIClientResponseData
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingWhoAmIResponseData(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -13005,6 +13367,22 @@ func TestStringUpdateOnboardingStateResponse(t *testing.T) {
 	})
 }
 
+func TestStringWhoAmIClientResponseData(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WhoAmIClientResponseData{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
 func TestStringWhoAmIResponseData(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -13018,6 +13396,35 @@ func TestStringWhoAmIResponseData(t *testing.T) {
 		var obj *WhoAmIResponseData
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestEnumClientAppName(t *testing.T) {
+	t.Run("NewFromString_stripe_app", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewClientAppNameFromString("stripe_app")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ClientAppName("stripe_app"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_web_app", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewClientAppNameFromString("web_app")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ClientAppName("web_app"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewClientAppNameFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewClientAppNameFromString("stripe_app")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
 	})
 }
 
@@ -13963,6 +14370,29 @@ func TestExtraPropertiesUpdateOnboardingStateResponse(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *UpdateOnboardingStateResponse
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWhoAmIClientResponseData(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WhoAmIClientResponseData{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WhoAmIClientResponseData
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

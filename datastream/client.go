@@ -536,6 +536,7 @@ func (c *DataStreamClient) withParentCredits(ctx context.Context, company *rules
 	parent := c.getCompanyFromCache(keys)
 	if parent == nil {
 		if c.replicatorMode {
+			c.logger.Debug(ctx, fmt.Sprintf("Parent company '%s' is not cached; evaluating company '%s' with its own credits", parentID, company.ID))
 			return company, nil
 		}
 		if !c.IsConnected() {

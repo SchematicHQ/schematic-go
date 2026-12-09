@@ -272,6 +272,44 @@ func TestParentCreditPartialChangesTheChildsNextEvaluation(t *testing.T) {
 	assert.Equal(t, 3.0, company.CreditBalances[pooledCreditID])
 }
 
+func TestFullChildMessageMovingToAnotherParentPoolsTheNewParent(t *testing.T) {
+	const otherParentID = "comp_parent_2"
+	otherParentKeys := map[string]string{"id": otherParentID}
+	h := newParentHarness(t, nil)
+	h.pushChildAndParent(t, 2, 100)
+	require.True(t, h.check(t))
+
+	h.outgoing <- fullCompanyMessage(pooledCompany(pooledChildID, pooledChildKeys, new(otherParentID), 2))
+	h.awaitRequest(t, otherParentKeys)
+	h.outgoing <- fullCompanyMessage(pooledCompany(otherParentID, map[string]string{"company_id": "parent-2"}, nil, 1))
+	h.awaitCached(t, otherParentKeys)
+
+	assert.False(t, h.check(t))
+	company, err := h.client.GetCompany(context.Background(), pooledChildKeys)
+	require.NoError(t, err)
+	assert.Equal(t, 3.0, company.CreditBalances[pooledCreditID])
+	assert.Equal(t, 3.0, *company.Entitlements[0].CreditRemaining)
+}
+
+func TestFullChildMessageDroppingItsParentEvaluatesOwnCredits(t *testing.T) {
+	h := newParentHarness(t, nil)
+	h.pushChildAndParent(t, 2, 100)
+	require.True(t, h.check(t))
+
+	h.outgoing <- fullCompanyMessage(pooledCompany(pooledChildID, pooledChildKeys, nil, 2))
+
+	require.Eventually(t, func() bool {
+		cached := h.client.GetCachedCompany(pooledChildKeys)
+		return cached != nil && cached.CreditBalances[pooledCreditID] == 2
+	}, 2*time.Second, 10*time.Millisecond)
+	assert.False(t, h.check(t))
+	company, err := h.client.GetCompany(context.Background(), pooledChildKeys)
+	require.NoError(t, err)
+	assert.Nil(t, company.ParentID)
+	assert.Equal(t, 2.0, company.CreditBalances[pooledCreditID])
+	assert.Equal(t, 2.0, *company.Entitlements[0].CreditRemaining)
+}
+
 func TestCachedChildKeepsItsOwnCreditsAfterAMergedEvaluation(t *testing.T) {
 	h := newParentHarness(t, nil)
 	h.pushChildAndParent(t, 2, 100)

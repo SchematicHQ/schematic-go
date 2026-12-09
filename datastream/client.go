@@ -524,10 +524,10 @@ func (c *DataStreamClient) subscribeToParent(company *rulesengine.Company) {
 }
 
 // withParentCredits pools a child's parent credits into a copy, so the cache
-// keeps the child's own figures. The replicator does not declare the
-// parent-companies capability, so its companies already carry combined ones.
+// keeps the child's own figures. In replicator mode the replicator fills the
+// cache, so a parent it has not cached leaves the child with its own figures.
 func (c *DataStreamClient) withParentCredits(ctx context.Context, company *rulesengine.Company) (*rulesengine.Company, error) {
-	if c.replicatorMode || company == nil || company.ParentID == nil || *company.ParentID == "" {
+	if company == nil || company.ParentID == nil || *company.ParentID == "" {
 		return company, nil
 	}
 
@@ -535,6 +535,9 @@ func (c *DataStreamClient) withParentCredits(ctx context.Context, company *rules
 	keys := companyIDKeys(parentID)
 	parent := c.getCompanyFromCache(keys)
 	if parent == nil {
+		if c.replicatorMode {
+			return company, nil
+		}
 		if !c.IsConnected() {
 			return nil, fmt.Errorf("parent company %s is not cached and datastream is not connected", parentID)
 		}
@@ -1124,7 +1127,7 @@ func (c *DataStreamClient) evaluateBulk(
 // parent is cached too; otherwise it comes back with its own figures.
 func (c *DataStreamClient) GetCachedCompany(keys map[string]string) *rulesengine.Company {
 	company := c.getCompanyFromCache(keys)
-	if c.replicatorMode || company == nil || company.ParentID == nil || *company.ParentID == "" {
+	if company == nil || company.ParentID == nil || *company.ParentID == "" {
 		return company
 	}
 
@@ -1211,7 +1214,6 @@ func (c *DataStreamClient) flagCacheScanPattern() string {
 // backend can filter on it without parsing client identifiers.
 func datastreamHandshakeHeaders() http.Header {
 	h := http.Header{}
-	h.Set(datastreamCapabilitiesHeader, capabilityParentCompanies)
 	h.Set("X-Schematic-Datastream-Mode", "direct")
 	h.Set("X-Schematic-Client", schematicgo.SDKName)
 	h.Set("X-Schematic-Client-Version", schematicgo.SDKVersion())

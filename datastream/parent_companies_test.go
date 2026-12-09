@@ -4,12 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/gorilla/websocket"
 	schematicdatastreamws "github.com/schematichq/schematic-datastream-ws"
 	schematicgo "github.com/schematichq/schematic-go"
 	"github.com/schematichq/schematic-go/cache"
@@ -204,38 +202,6 @@ func (h *parentHarness) pushChildAndParent(t *testing.T, childBalance, parentBal
 	h.awaitCached(t, pooledParentKeys)
 }
 
-func TestConnectDeclaresParentCompaniesCapability(t *testing.T) {
-	upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
-	headers := make(chan http.Header, 1)
-	done := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case headers <- r.Header.Clone():
-		default:
-		}
-		conn, err := upgrader.Upgrade(w, r, nil)
-		if err != nil {
-			return
-		}
-		defer func() { _ = conn.Close() }()
-		<-done
-	}))
-	defer server.Close()
-	defer close(done)
-
-	client := datastream.NewDataStreamClient(createTestClientOptions(server.URL, NewMockLogger(), "test-api-key"), nil)
-	client.Start()
-	defer client.Close()
-
-	select {
-	case h := <-headers:
-		assert.Equal(t, "parent-companies", h.Get("X-Schematic-Datastream-Capabilities"))
-		assert.Equal(t, "direct", h.Get("X-Schematic-Datastream-Mode"))
-	case <-time.After(2 * time.Second):
-		t.Fatal("no connect request")
-	}
-}
-
 func TestChildCompanySubscribesToParentByID(t *testing.T) {
 	h := newParentHarness(t, nil)
 
@@ -322,19 +288,21 @@ func TestCachedChildKeepsItsOwnCreditsAfterAMergedEvaluation(t *testing.T) {
 	assert.Equal(t, 2.0, *stored.Entitlements[0].CreditRemaining)
 }
 
-func TestReplicatorModeNeverMergesParentCredits(t *testing.T) {
+func newPooledReplicatorClient(t *testing.T, companies ...*rulesengine.Company) *datastream.DataStreamClient {
+	t.Helper()
 	const version = "v1"
 	ctx := context.Background()
 	health := startHealthServer(t, http.StatusOK, true, version)
 
-	companies := cache.NewLocalCache[*rulesengine.Company](100, time.Minute)
+	companyCache := cache.NewLocalCache[*rulesengine.Company](100, time.Minute)
 	flags := cache.NewLocalCache[*rulesengine.Flag](100, time.Minute)
-	require.NoError(t, companies.Set(ctx, "schematic:company:"+version+":"+pooledChildID, pooledChild(2), nil))
-	require.NoError(t, companies.Set(ctx, "schematic:company:"+version+":"+pooledParentID, pooledParent(100), nil))
+	for _, company := range companies {
+		require.NoError(t, companyCache.Set(ctx, "schematic:company:"+version+":"+company.ID, company, nil))
+	}
 	require.NoError(t, flags.Set(ctx, "schematic:flags:"+version+":"+pooledFlagKey, pooledCreditFlag(t), nil))
 
 	options := createTestClientOptions("", NewMockLogger(), "test-api-key")
-	options.CompanyCache = companies
+	options.CompanyCache = companyCache
 	options.FlagCache = flags
 	client := datastream.NewDataStreamClient(options, &core.DatastreamOptions{
 		CacheTTL:              5 * time.Minute,
@@ -345,18 +313,34 @@ func TestReplicatorModeNeverMergesParentCredits(t *testing.T) {
 	client.Start()
 	t.Cleanup(client.Close)
 	require.Eventually(t, client.IsCacheReady, 2*time.Second, 5*time.Millisecond)
+	return client
+}
 
+func TestReplicatorModeMergesACachedParent(t *testing.T) {
+	client := newPooledReplicatorClient(t, pooledChild(2), pooledParent(100))
+	ctx := context.Background()
 	childKeys := map[string]string{"id": pooledChildID}
-	require.NotNil(t, client.GetCachedCompany(pooledParentKeys))
+
+	result, err := client.CheckFlag(ctx, &schematicgo.CheckFlagRequestBody{Company: childKeys}, pooledFlagKey)
+	require.NoError(t, err)
+	assert.True(t, result.Value)
+
+	assert.Equal(t, 102.0, client.GetCachedCompany(childKeys).CreditBalances[pooledCreditID])
+	company, err := client.GetCompany(ctx, childKeys)
+	require.NoError(t, err)
+	assert.Equal(t, 102.0, company.CreditBalances[pooledCreditID])
+}
+
+func TestReplicatorModeKeepsOwnCreditsWithoutACachedParent(t *testing.T) {
+	client := newPooledReplicatorClient(t, pooledChild(2))
+	ctx := context.Background()
+	childKeys := map[string]string{"id": pooledChildID}
 
 	result, err := client.CheckFlag(ctx, &schematicgo.CheckFlagRequestBody{Company: childKeys}, pooledFlagKey)
 	require.NoError(t, err)
 	assert.False(t, result.Value)
 
 	assert.Equal(t, 2.0, client.GetCachedCompany(childKeys).CreditBalances[pooledCreditID])
-	company, err := client.GetCompany(ctx, childKeys)
-	require.NoError(t, err)
-	assert.Equal(t, 2.0, company.CreditBalances[pooledCreditID])
 }
 
 func TestCompanyWithoutEntityKeysIsCachedByID(t *testing.T) {

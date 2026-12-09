@@ -1035,6 +1035,13 @@ func (c *DataStreamClient) GetCompany(ctx context.Context, keys map[string]strin
 	return c.withParentCredits(ctx, company)
 }
 
+// GetCompanyWithoutParent resolves company keys the way GetCompany does but
+// returns a child with its own credit figures, so it never waits on or fails
+// with the child's parent.
+func (c *DataStreamClient) GetCompanyWithoutParent(ctx context.Context, keys map[string]string) (*rulesengine.Company, error) {
+	return c.getCompany(ctx, keys)
+}
+
 // GetUser resolves user keys the same way GetCompany resolves company keys.
 func (c *DataStreamClient) GetUser(ctx context.Context, keys map[string]string) (*rulesengine.User, error) {
 	return c.getUser(ctx, keys)

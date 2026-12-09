@@ -445,7 +445,7 @@ func (c *SchematicClient) resolveCompanyIDForPrewarm(ctx context.Context, keys m
 
 	deadline := time.Now().Add(c.prewarmResolveTimeout)
 	for {
-		company, err := c.datastreamClient.GetCompany(ctx, keys)
+		company, err := c.datastreamClient.GetCompanyWithoutParent(ctx, keys)
 		if err == nil && company != nil && company.ID != "" {
 			return company.ID, nil
 		}

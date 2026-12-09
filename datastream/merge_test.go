@@ -919,6 +919,73 @@ func TestMergeParentCredits_ParentWithoutTotalLeavesTotalAndUsedAlone(t *testing
 	assert.Equal(t, 40.0, *ent.CreditUsed)
 }
 
+func TestMergeParentCredits_CreditTotalAndUsed(t *testing.T) {
+	tests := []struct {
+		name        string
+		childTotal  *float64
+		childUsed   *float64
+		parentTotal *float64
+		wantTotal   *float64
+		wantUsed    *float64
+	}{
+		{
+			name:        "both carry a total",
+			childTotal:  new(50.0),
+			childUsed:   new(40.0),
+			parentTotal: new(300.0),
+			wantTotal:   new(350.0),
+			wantUsed:    new(240.0),
+		},
+		{
+			name:        "both carry a total and the pool is unspent",
+			childTotal:  new(10.0),
+			childUsed:   new(0.0),
+			parentTotal: new(100.0),
+			wantTotal:   new(110.0),
+			wantUsed:    new(0.0),
+		},
+		{
+			name:      "neither carries a total",
+			childUsed: new(40.0),
+			wantUsed:  new(40.0),
+		},
+		{
+			name:       "only the child carries a total",
+			childTotal: new(50.0),
+			childUsed:  new(40.0),
+			wantTotal:  new(50.0),
+			wantUsed:   new(40.0),
+		},
+		{
+			name:        "only the parent carries a total",
+			childUsed:   new(40.0),
+			parentTotal: new(300.0),
+			wantTotal:   new(300.0),
+			wantUsed:    new(40.0),
+		},
+		{
+			name:        "child without credit used",
+			childTotal:  new(50.0),
+			parentTotal: new(300.0),
+			wantTotal:   new(350.0),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			child := childCompany(10, creditEntitlement(10, 5, tt.childTotal, tt.childUsed))
+
+			merged := MergeParentCredits(child, parentCompany(100, tt.parentTotal))
+
+			ent := merged.Entitlements[0]
+			assert.Equal(t, 110.0, *ent.CreditRemaining)
+			assert.Equal(t, 115.0, *ent.CreditSettled)
+			assert.Equal(t, tt.wantTotal, ent.CreditTotal)
+			assert.Equal(t, tt.wantUsed, ent.CreditUsed)
+		})
+	}
+}
+
 func TestMergeParentCredits_ParentAtOrBelowZeroSharesNothing(t *testing.T) {
 	for _, balance := range []float64{0, -20} {
 		child := childCompany(10, creditEntitlement(10, 5, new(50.0), new(40.0)))

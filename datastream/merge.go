@@ -254,12 +254,15 @@ func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company
 			if parentTotal == nil {
 				continue
 			}
+			childTotal := ent.CreditTotal
 			total := *parentTotal
-			if ent.CreditTotal != nil {
-				total += *ent.CreditTotal
+			if childTotal != nil {
+				total += *childTotal
 			}
 			ent.CreditTotal = new(total)
-			if ent.CreditUsed != nil {
+			// A child payload that predates credit_total carries credit_used alone;
+			// recomputing it from the parent's total would drop the child's grants.
+			if childTotal != nil && ent.CreditUsed != nil {
 				ent.CreditUsed = new(max(total-remaining, 0))
 			}
 		}

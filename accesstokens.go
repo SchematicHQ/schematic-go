@@ -13,13 +13,16 @@ import (
 var (
 	issueTemporaryAccessTokenRequestBodyFieldLookup       = big.NewInt(1 << 0)
 	issueTemporaryAccessTokenRequestBodyFieldResourceType = big.NewInt(1 << 1)
-	issueTemporaryAccessTokenRequestBodyFieldUserLookup   = big.NewInt(1 << 2)
+	issueTemporaryAccessTokenRequestBodyFieldScopes       = big.NewInt(1 << 2)
+	issueTemporaryAccessTokenRequestBodyFieldUserLookup   = big.NewInt(1 << 3)
 )
 
 type IssueTemporaryAccessTokenRequestBody struct {
 	// Key-value pairs that identify the company the token is for, such as {"id": "your-company-id"}.
 	Lookup       map[string]string                `json:"lookup" url:"-"`
 	ResourceType TemporaryAccessTokenResourceType `json:"resource_type" url:"-"`
+	// Optional scopes that limit what the token can reach, keyed by scope type. Each value identifies the resource, such as {"catalog": {"id": "catalog_abc"}}. A catalog scope limits the token to reading and checking out from that catalog. Without scopes, the token can use every catalog.
+	Scopes map[string]map[string]string `json:"scopes,omitempty" url:"-"`
 	// Optional key-value pairs that identify the user of your app the token is for, such as {"email": "user@example.com"}. The user must belong to the company named by lookup. Writes made with the token are attributed to this user in the audit log; the token's access is the same either way.
 	UserLookup map[string]string `json:"user_lookup,omitempty" url:"-"`
 
@@ -48,6 +51,13 @@ func (i *IssueTemporaryAccessTokenRequestBody) SetLookup(lookup map[string]strin
 func (i *IssueTemporaryAccessTokenRequestBody) SetResourceType(resourceType TemporaryAccessTokenResourceType) {
 	i.ResourceType = resourceType
 	i.require(issueTemporaryAccessTokenRequestBodyFieldResourceType)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueTemporaryAccessTokenRequestBody) SetScopes(scopes map[string]map[string]string) {
+	i.Scopes = scopes
+	i.require(issueTemporaryAccessTokenRequestBodyFieldScopes)
 }
 
 // SetUserLookup sets the UserLookup field and marks it as non-optional;
@@ -86,9 +96,10 @@ var (
 	issueTemporaryAccessTokenResponseDataFieldID            = big.NewInt(1 << 4)
 	issueTemporaryAccessTokenResponseDataFieldIssuerType    = big.NewInt(1 << 5)
 	issueTemporaryAccessTokenResponseDataFieldResourceType  = big.NewInt(1 << 6)
-	issueTemporaryAccessTokenResponseDataFieldToken         = big.NewInt(1 << 7)
-	issueTemporaryAccessTokenResponseDataFieldUpdatedAt     = big.NewInt(1 << 8)
-	issueTemporaryAccessTokenResponseDataFieldUserID        = big.NewInt(1 << 9)
+	issueTemporaryAccessTokenResponseDataFieldScopes        = big.NewInt(1 << 7)
+	issueTemporaryAccessTokenResponseDataFieldToken         = big.NewInt(1 << 8)
+	issueTemporaryAccessTokenResponseDataFieldUpdatedAt     = big.NewInt(1 << 9)
+	issueTemporaryAccessTokenResponseDataFieldUserID        = big.NewInt(1 << 10)
 )
 
 type IssueTemporaryAccessTokenResponseData struct {
@@ -99,8 +110,10 @@ type IssueTemporaryAccessTokenResponseData struct {
 	ID            string                           `json:"id" url:"id"`
 	IssuerType    TemporaryAccessTokenIssuerType   `json:"issuer_type" url:"issuer_type"`
 	ResourceType  TemporaryAccessTokenResourceType `json:"resource_type" url:"resource_type"`
-	Token         string                           `json:"token" url:"token"`
-	UpdatedAt     time.Time                        `json:"updated_at" url:"updated_at"`
+	// The scopes that limit what the token can reach, as named in the request's scopes.
+	Scopes    map[string]map[string]string `json:"scopes" url:"scopes"`
+	Token     string                       `json:"token" url:"token"`
+	UpdatedAt time.Time                    `json:"updated_at" url:"updated_at"`
 	// The user the token was issued for, when the request named one in user_lookup.
 	UserID *string `json:"user_id,omitempty" url:"user_id,omitempty"`
 
@@ -151,6 +164,13 @@ func (i *IssueTemporaryAccessTokenResponseData) GetIssuerType() TemporaryAccessT
 		return ""
 	}
 	return i.IssuerType
+}
+
+func (i *IssueTemporaryAccessTokenResponseData) GetScopes() map[string]map[string]string {
+	if i == nil {
+		return nil
+	}
+	return i.Scopes
 }
 
 func (i *IssueTemporaryAccessTokenResponseData) GetToken() string {
@@ -237,6 +257,13 @@ func (i *IssueTemporaryAccessTokenResponseData) SetIssuerType(issuerType Tempora
 func (i *IssueTemporaryAccessTokenResponseData) SetResourceType(resourceType TemporaryAccessTokenResourceType) {
 	i.ResourceType = resourceType
 	i.require(issueTemporaryAccessTokenResponseDataFieldResourceType)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueTemporaryAccessTokenResponseData) SetScopes(scopes map[string]map[string]string) {
+	i.Scopes = scopes
+	i.require(issueTemporaryAccessTokenResponseDataFieldScopes)
 }
 
 // SetToken sets the Token field and marks it as non-optional;

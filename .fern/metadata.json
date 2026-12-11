@@ -10,10 +10,10 @@
     },
     "packageName": "schematichq"
   },
-  "originGitCommit": "a81dd1cc9326ef4c7e61e2a1b60cbed800ce4ccf",
+  "originGitCommit": "652ea63d3f1e6895a193a434d2deab25d15c9c17",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "1.6.17",
+  "requestedVersion": "1.6.18",
   "ciProvider": "github",
-  "sdkVersion": "v1.6.17"
+  "sdkVersion": "v1.6.18"
 }

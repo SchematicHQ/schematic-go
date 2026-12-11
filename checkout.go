@@ -923,53 +923,58 @@ var (
 	checkoutSubscriptionFieldCustomerExternalID               = big.NewInt(1 << 9)
 	checkoutSubscriptionFieldDefaultPaymentMethodID           = big.NewInt(1 << 10)
 	checkoutSubscriptionFieldExpiredAt                        = big.NewInt(1 << 11)
-	checkoutSubscriptionFieldID                               = big.NewInt(1 << 12)
-	checkoutSubscriptionFieldInterval                         = big.NewInt(1 << 13)
-	checkoutSubscriptionFieldInvoiceID                        = big.NewInt(1 << 14)
-	checkoutSubscriptionFieldInvoiceURL                       = big.NewInt(1 << 15)
-	checkoutSubscriptionFieldMetadata                         = big.NewInt(1 << 16)
-	checkoutSubscriptionFieldPauseBehavior                    = big.NewInt(1 << 17)
-	checkoutSubscriptionFieldPauseResumesAt                   = big.NewInt(1 << 18)
-	checkoutSubscriptionFieldPausedAt                         = big.NewInt(1 << 19)
-	checkoutSubscriptionFieldPeriodEnd                        = big.NewInt(1 << 20)
-	checkoutSubscriptionFieldPeriodStart                      = big.NewInt(1 << 21)
-	checkoutSubscriptionFieldProviderType                     = big.NewInt(1 << 22)
-	checkoutSubscriptionFieldStatus                           = big.NewInt(1 << 23)
-	checkoutSubscriptionFieldSubscriptionExternalID           = big.NewInt(1 << 24)
-	checkoutSubscriptionFieldTotalPrice                       = big.NewInt(1 << 25)
-	checkoutSubscriptionFieldTrialEnd                         = big.NewInt(1 << 26)
-	checkoutSubscriptionFieldTrialEndSetting                  = big.NewInt(1 << 27)
+	checkoutSubscriptionFieldHeldUntil                        = big.NewInt(1 << 12)
+	checkoutSubscriptionFieldID                               = big.NewInt(1 << 13)
+	checkoutSubscriptionFieldInterval                         = big.NewInt(1 << 14)
+	checkoutSubscriptionFieldInvoiceID                        = big.NewInt(1 << 15)
+	checkoutSubscriptionFieldInvoiceURL                       = big.NewInt(1 << 16)
+	checkoutSubscriptionFieldMetadata                         = big.NewInt(1 << 17)
+	checkoutSubscriptionFieldPauseBehavior                    = big.NewInt(1 << 18)
+	checkoutSubscriptionFieldPauseResumesAt                   = big.NewInt(1 << 19)
+	checkoutSubscriptionFieldPausedAt                         = big.NewInt(1 << 20)
+	checkoutSubscriptionFieldPaymentFailure                   = big.NewInt(1 << 21)
+	checkoutSubscriptionFieldPeriodEnd                        = big.NewInt(1 << 22)
+	checkoutSubscriptionFieldPeriodStart                      = big.NewInt(1 << 23)
+	checkoutSubscriptionFieldProviderType                     = big.NewInt(1 << 24)
+	checkoutSubscriptionFieldStatus                           = big.NewInt(1 << 25)
+	checkoutSubscriptionFieldSubscriptionExternalID           = big.NewInt(1 << 26)
+	checkoutSubscriptionFieldTotalPrice                       = big.NewInt(1 << 27)
+	checkoutSubscriptionFieldTrialEnd                         = big.NewInt(1 << 28)
+	checkoutSubscriptionFieldTrialEndSetting                  = big.NewInt(1 << 29)
 )
 
 type CheckoutSubscription struct {
-	AccessRevokedAt                  *time.Time                          `json:"access_revoked_at,omitempty" url:"access_revoked_at,omitempty"`
-	ApplicationID                    *string                             `json:"application_id,omitempty" url:"application_id,omitempty"`
-	CancelAt                         *int64                              `json:"cancel_at,omitempty" url:"cancel_at,omitempty"`
-	CancelAtPeriodEnd                bool                                `json:"cancel_at_period_end" url:"cancel_at_period_end"`
-	CompanyID                        *string                             `json:"company_id,omitempty" url:"company_id,omitempty"`
-	ConfirmPaymentIntentClientSecret *string                             `json:"confirm_payment_intent_client_secret,omitempty" url:"confirm_payment_intent_client_secret,omitempty"`
-	ConfirmPaymentIntentID           *string                             `json:"confirm_payment_intent_id,omitempty" url:"confirm_payment_intent_id,omitempty"`
-	CreatedAt                        time.Time                           `json:"created_at" url:"created_at"`
-	Currency                         Currency                            `json:"currency" url:"currency"`
-	CustomerExternalID               string                              `json:"customer_external_id" url:"customer_external_id"`
-	DefaultPaymentMethodID           *string                             `json:"default_payment_method_id,omitempty" url:"default_payment_method_id,omitempty"`
-	ExpiredAt                        *time.Time                          `json:"expired_at,omitempty" url:"expired_at,omitempty"`
-	ID                               string                              `json:"id" url:"id"`
-	Interval                         string                              `json:"interval" url:"interval"`
-	InvoiceID                        *string                             `json:"invoice_id,omitempty" url:"invoice_id,omitempty"`
-	InvoiceURL                       *string                             `json:"invoice_url,omitempty" url:"invoice_url,omitempty"`
-	Metadata                         map[string]any                      `json:"metadata,omitempty" url:"metadata,omitempty"`
-	PauseBehavior                    *BillingSubscriptionPauseBehavior   `json:"pause_behavior,omitempty" url:"pause_behavior,omitempty"`
-	PauseResumesAt                   *int64                              `json:"pause_resumes_at,omitempty" url:"pause_resumes_at,omitempty"`
-	PausedAt                         *time.Time                          `json:"paused_at,omitempty" url:"paused_at,omitempty"`
-	PeriodEnd                        int64                               `json:"period_end" url:"period_end"`
-	PeriodStart                      int64                               `json:"period_start" url:"period_start"`
-	ProviderType                     BillingProviderType                 `json:"provider_type" url:"provider_type"`
-	Status                           string                              `json:"status" url:"status"`
-	SubscriptionExternalID           string                              `json:"subscription_external_id" url:"subscription_external_id"`
-	TotalPrice                       int64                               `json:"total_price" url:"total_price"`
-	TrialEnd                         *int64                              `json:"trial_end,omitempty" url:"trial_end,omitempty"`
-	TrialEndSetting                  *BillingSubscriptionTrialEndSetting `json:"trial_end_setting,omitempty" url:"trial_end_setting,omitempty"`
+	AccessRevokedAt                  *time.Time `json:"access_revoked_at,omitempty" url:"access_revoked_at,omitempty"`
+	ApplicationID                    *string    `json:"application_id,omitempty" url:"application_id,omitempty"`
+	CancelAt                         *int64     `json:"cancel_at,omitempty" url:"cancel_at,omitempty"`
+	CancelAtPeriodEnd                bool       `json:"cancel_at_period_end" url:"cancel_at_period_end"`
+	CompanyID                        *string    `json:"company_id,omitempty" url:"company_id,omitempty"`
+	ConfirmPaymentIntentClientSecret *string    `json:"confirm_payment_intent_client_secret,omitempty" url:"confirm_payment_intent_client_secret,omitempty"`
+	ConfirmPaymentIntentID           *string    `json:"confirm_payment_intent_id,omitempty" url:"confirm_payment_intent_id,omitempty"`
+	CreatedAt                        time.Time  `json:"created_at" url:"created_at"`
+	Currency                         Currency   `json:"currency" url:"currency"`
+	CustomerExternalID               string     `json:"customer_external_id" url:"customer_external_id"`
+	DefaultPaymentMethodID           *string    `json:"default_payment_method_id,omitempty" url:"default_payment_method_id,omitempty"`
+	ExpiredAt                        *time.Time `json:"expired_at,omitempty" url:"expired_at,omitempty"`
+	// Set while the billing provider holds the change until its payment succeeds. The hold lapses at this time, and nothing has changed yet.
+	HeldUntil              *time.Time                          `json:"held_until,omitempty" url:"held_until,omitempty"`
+	ID                     string                              `json:"id" url:"id"`
+	Interval               string                              `json:"interval" url:"interval"`
+	InvoiceID              *string                             `json:"invoice_id,omitempty" url:"invoice_id,omitempty"`
+	InvoiceURL             *string                             `json:"invoice_url,omitempty" url:"invoice_url,omitempty"`
+	Metadata               map[string]any                      `json:"metadata,omitempty" url:"metadata,omitempty"`
+	PauseBehavior          *BillingSubscriptionPauseBehavior   `json:"pause_behavior,omitempty" url:"pause_behavior,omitempty"`
+	PauseResumesAt         *int64                              `json:"pause_resumes_at,omitempty" url:"pause_resumes_at,omitempty"`
+	PausedAt               *time.Time                          `json:"paused_at,omitempty" url:"paused_at,omitempty"`
+	PaymentFailure         *PaymentFailureResponseData         `json:"payment_failure,omitempty" url:"payment_failure,omitempty"`
+	PeriodEnd              int64                               `json:"period_end" url:"period_end"`
+	PeriodStart            int64                               `json:"period_start" url:"period_start"`
+	ProviderType           BillingProviderType                 `json:"provider_type" url:"provider_type"`
+	Status                 string                              `json:"status" url:"status"`
+	SubscriptionExternalID string                              `json:"subscription_external_id" url:"subscription_external_id"`
+	TotalPrice             int64                               `json:"total_price" url:"total_price"`
+	TrialEnd               *int64                              `json:"trial_end,omitempty" url:"trial_end,omitempty"`
+	TrialEndSetting        *BillingSubscriptionTrialEndSetting `json:"trial_end_setting,omitempty" url:"trial_end_setting,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1062,6 +1067,13 @@ func (c *CheckoutSubscription) GetExpiredAt() *time.Time {
 	return c.ExpiredAt
 }
 
+func (c *CheckoutSubscription) GetHeldUntil() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.HeldUntil
+}
+
 func (c *CheckoutSubscription) GetID() string {
 	if c == nil {
 		return ""
@@ -1116,6 +1128,13 @@ func (c *CheckoutSubscription) GetPausedAt() *time.Time {
 		return nil
 	}
 	return c.PausedAt
+}
+
+func (c *CheckoutSubscription) GetPaymentFailure() *PaymentFailureResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.PaymentFailure
 }
 
 func (c *CheckoutSubscription) GetPeriodEnd() int64 {
@@ -1274,6 +1293,13 @@ func (c *CheckoutSubscription) SetExpiredAt(expiredAt *time.Time) {
 	c.require(checkoutSubscriptionFieldExpiredAt)
 }
 
+// SetHeldUntil sets the HeldUntil field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSubscription) SetHeldUntil(heldUntil *time.Time) {
+	c.HeldUntil = heldUntil
+	c.require(checkoutSubscriptionFieldHeldUntil)
+}
+
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CheckoutSubscription) SetID(id string) {
@@ -1328,6 +1354,13 @@ func (c *CheckoutSubscription) SetPauseResumesAt(pauseResumesAt *int64) {
 func (c *CheckoutSubscription) SetPausedAt(pausedAt *time.Time) {
 	c.PausedAt = pausedAt
 	c.require(checkoutSubscriptionFieldPausedAt)
+}
+
+// SetPaymentFailure sets the PaymentFailure field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckoutSubscription) SetPaymentFailure(paymentFailure *PaymentFailureResponseData) {
+	c.PaymentFailure = paymentFailure
+	c.require(checkoutSubscriptionFieldPaymentFailure)
 }
 
 // SetPeriodEnd sets the PeriodEnd field and marks it as non-optional;
@@ -1393,6 +1426,7 @@ func (c *CheckoutSubscription) UnmarshalJSON(data []byte) error {
 		AccessRevokedAt *internal.DateTime `json:"access_revoked_at,omitempty"`
 		CreatedAt       *internal.DateTime `json:"created_at"`
 		ExpiredAt       *internal.DateTime `json:"expired_at,omitempty"`
+		HeldUntil       *internal.DateTime `json:"held_until,omitempty"`
 		PausedAt        *internal.DateTime `json:"paused_at,omitempty"`
 	}{
 		embed: embed(*c),
@@ -1404,6 +1438,7 @@ func (c *CheckoutSubscription) UnmarshalJSON(data []byte) error {
 	c.AccessRevokedAt = unmarshaler.AccessRevokedAt.TimePtr()
 	c.CreatedAt = unmarshaler.CreatedAt.Time()
 	c.ExpiredAt = unmarshaler.ExpiredAt.TimePtr()
+	c.HeldUntil = unmarshaler.HeldUntil.TimePtr()
 	c.PausedAt = unmarshaler.PausedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
@@ -1421,12 +1456,14 @@ func (c *CheckoutSubscription) MarshalJSON() ([]byte, error) {
 		AccessRevokedAt *internal.DateTime `json:"access_revoked_at,omitempty"`
 		CreatedAt       *internal.DateTime `json:"created_at"`
 		ExpiredAt       *internal.DateTime `json:"expired_at,omitempty"`
+		HeldUntil       *internal.DateTime `json:"held_until,omitempty"`
 		PausedAt        *internal.DateTime `json:"paused_at,omitempty"`
 	}{
 		embed:           embed(*c),
 		AccessRevokedAt: internal.NewOptionalDateTime(c.AccessRevokedAt),
 		CreatedAt:       internal.NewDateTime(c.CreatedAt),
 		ExpiredAt:       internal.NewOptionalDateTime(c.ExpiredAt),
+		HeldUntil:       internal.NewOptionalDateTime(c.HeldUntil),
 		PausedAt:        internal.NewOptionalDateTime(c.PausedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
@@ -1753,8 +1790,9 @@ var (
 	companyBillingDetailsResponseDataFieldCheckoutSettings = big.NewInt(1 << 1)
 	companyBillingDetailsResponseDataFieldCustomFields     = big.NewInt(1 << 2)
 	companyBillingDetailsResponseDataFieldEmail            = big.NewInt(1 << 3)
-	companyBillingDetailsResponseDataFieldPhone            = big.NewInt(1 << 4)
-	companyBillingDetailsResponseDataFieldTaxIDs           = big.NewInt(1 << 5)
+	companyBillingDetailsResponseDataFieldLegalName        = big.NewInt(1 << 4)
+	companyBillingDetailsResponseDataFieldPhone            = big.NewInt(1 << 5)
+	companyBillingDetailsResponseDataFieldTaxIDs           = big.NewInt(1 << 6)
 )
 
 type CompanyBillingDetailsResponseData struct {
@@ -1762,6 +1800,7 @@ type CompanyBillingDetailsResponseData struct {
 	CheckoutSettings *CompanyBillingCheckoutSettings `json:"checkout_settings" url:"checkout_settings"`
 	CustomFields     []*CheckoutFieldWithValue       `json:"custom_fields" url:"custom_fields"`
 	Email            *string                         `json:"email,omitempty" url:"email,omitempty"`
+	LegalName        *string                         `json:"legal_name,omitempty" url:"legal_name,omitempty"`
 	Phone            *string                         `json:"phone,omitempty" url:"phone,omitempty"`
 	TaxIDs           []*CompanyTaxIDView             `json:"tax_ids" url:"tax_ids"`
 
@@ -1798,6 +1837,13 @@ func (c *CompanyBillingDetailsResponseData) GetEmail() *string {
 		return nil
 	}
 	return c.Email
+}
+
+func (c *CompanyBillingDetailsResponseData) GetLegalName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LegalName
 }
 
 func (c *CompanyBillingDetailsResponseData) GetPhone() *string {
@@ -1856,6 +1902,13 @@ func (c *CompanyBillingDetailsResponseData) SetCustomFields(customFields []*Chec
 func (c *CompanyBillingDetailsResponseData) SetEmail(email *string) {
 	c.Email = email
 	c.require(companyBillingDetailsResponseDataFieldEmail)
+}
+
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsResponseData) SetLegalName(legalName *string) {
+	c.LegalName = legalName
+	c.require(companyBillingDetailsResponseDataFieldLegalName)
 }
 
 // SetPhone sets the Phone field and marks it as non-optional;
@@ -2970,6 +3023,110 @@ func (m *ManagePlanResponseResponseData) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	paymentFailureResponseDataFieldInvoiceURL = big.NewInt(1 << 0)
+	paymentFailureResponseDataFieldMessage    = big.NewInt(1 << 1)
+)
+
+type PaymentFailureResponseData struct {
+	// Where the open invoice can be paid.
+	InvoiceURL *string `json:"invoice_url,omitempty" url:"invoice_url,omitempty"`
+	// Why the charge did not go through, in the billing provider's words.
+	Message string `json:"message" url:"message"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PaymentFailureResponseData) GetInvoiceURL() *string {
+	if p == nil {
+		return nil
+	}
+	return p.InvoiceURL
+}
+
+func (p *PaymentFailureResponseData) GetMessage() string {
+	if p == nil {
+		return ""
+	}
+	return p.Message
+}
+
+func (p *PaymentFailureResponseData) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PaymentFailureResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetInvoiceURL sets the InvoiceURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PaymentFailureResponseData) SetInvoiceURL(invoiceURL *string) {
+	p.InvoiceURL = invoiceURL
+	p.require(paymentFailureResponseDataFieldInvoiceURL)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PaymentFailureResponseData) SetMessage(message string) {
+	p.Message = message
+	p.require(paymentFailureResponseDataFieldMessage)
+}
+
+func (p *PaymentFailureResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler PaymentFailureResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PaymentFailureResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PaymentFailureResponseData) MarshalJSON() ([]byte, error) {
+	type embed PaymentFailureResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PaymentFailureResponseData) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
 }
 
 var (
@@ -6461,19 +6618,22 @@ func (u *UpdateCustomerSubscriptionTrialEndResponse) String() string {
 }
 
 var (
-	updateCompanyBillingDetailsRequestBodyFieldAddress = big.NewInt(1 << 0)
-	updateCompanyBillingDetailsRequestBodyFieldEmail   = big.NewInt(1 << 1)
-	updateCompanyBillingDetailsRequestBodyFieldPhone   = big.NewInt(1 << 2)
-	updateCompanyBillingDetailsRequestBodyFieldTaxID   = big.NewInt(1 << 3)
-	updateCompanyBillingDetailsRequestBodyFieldValues  = big.NewInt(1 << 4)
+	updateCompanyBillingDetailsRequestBodyFieldAddress   = big.NewInt(1 << 0)
+	updateCompanyBillingDetailsRequestBodyFieldEmail     = big.NewInt(1 << 1)
+	updateCompanyBillingDetailsRequestBodyFieldLegalName = big.NewInt(1 << 2)
+	updateCompanyBillingDetailsRequestBodyFieldPhone     = big.NewInt(1 << 3)
+	updateCompanyBillingDetailsRequestBodyFieldTaxID     = big.NewInt(1 << 4)
+	updateCompanyBillingDetailsRequestBodyFieldValues    = big.NewInt(1 << 5)
 )
 
 type UpdateCompanyBillingDetailsRequestBody struct {
 	Address *CustomerBillingAddress `json:"address,omitempty" url:"-"`
 	Email   *string                 `json:"email,omitempty" url:"-"`
-	Phone   *string                 `json:"phone,omitempty" url:"-"`
-	TaxID   *TaxIDInput             `json:"tax_id,omitempty" url:"-"`
-	Values  []*CheckoutFieldValue   `json:"values" url:"-"`
+	// The legal entity a Schematic invoice is addressed to, in place of the company name. A blank one clears it. Stripe does not receive it.
+	LegalName *string               `json:"legal_name,omitempty" url:"-"`
+	Phone     *string               `json:"phone,omitempty" url:"-"`
+	TaxID     *TaxIDInput           `json:"tax_id,omitempty" url:"-"`
+	Values    []*CheckoutFieldValue `json:"values" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -6500,6 +6660,13 @@ func (u *UpdateCompanyBillingDetailsRequestBody) SetAddress(address *CustomerBil
 func (u *UpdateCompanyBillingDetailsRequestBody) SetEmail(email *string) {
 	u.Email = email
 	u.require(updateCompanyBillingDetailsRequestBodyFieldEmail)
+}
+
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCompanyBillingDetailsRequestBody) SetLegalName(legalName *string) {
+	u.LegalName = legalName
+	u.require(updateCompanyBillingDetailsRequestBodyFieldLegalName)
 }
 
 // SetPhone sets the Phone field and marks it as non-optional;

@@ -188,23 +188,33 @@ func (c *CreatePlanBundleRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	createCustomPlanBundlePlanRequestBodyFieldCompanyID   = big.NewInt(1 << 0)
-	createCustomPlanBundlePlanRequestBodyFieldDescription = big.NewInt(1 << 1)
-	createCustomPlanBundlePlanRequestBodyFieldIcon        = big.NewInt(1 << 2)
-	createCustomPlanBundlePlanRequestBodyFieldName        = big.NewInt(1 << 3)
+	createCustomPlanBundlePlanRequestBodyFieldBillingProvider = big.NewInt(1 << 0)
+	createCustomPlanBundlePlanRequestBodyFieldCompanyID       = big.NewInt(1 << 1)
+	createCustomPlanBundlePlanRequestBodyFieldDescription     = big.NewInt(1 << 2)
+	createCustomPlanBundlePlanRequestBodyFieldIcon            = big.NewInt(1 << 3)
+	createCustomPlanBundlePlanRequestBodyFieldName            = big.NewInt(1 << 4)
 )
 
 type CreateCustomPlanBundlePlanRequestBody struct {
-	CompanyID   string    `json:"company_id" url:"company_id"`
-	Description *string   `json:"description,omitempty" url:"description,omitempty"`
-	Icon        *PlanIcon `json:"icon,omitempty" url:"icon,omitempty"`
-	Name        string    `json:"name" url:"name"`
+	// Who bills the plan: stripe or schematic. Schematic needs Schematic Billing on, and Stripe needs a Stripe connection that bills. Omit it to bill through the environment's default provider.
+	BillingProvider *BillingProviderType `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	CompanyID       string               `json:"company_id" url:"company_id"`
+	Description     *string              `json:"description,omitempty" url:"description,omitempty"`
+	Icon            *PlanIcon            `json:"icon,omitempty" url:"icon,omitempty"`
+	Name            string               `json:"name" url:"name"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CreateCustomPlanBundlePlanRequestBody) GetBillingProvider() *BillingProviderType {
+	if c == nil {
+		return nil
+	}
+	return c.BillingProvider
 }
 
 func (c *CreateCustomPlanBundlePlanRequestBody) GetCompanyID() string {
@@ -249,6 +259,13 @@ func (c *CreateCustomPlanBundlePlanRequestBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCustomPlanBundlePlanRequestBody) SetBillingProvider(billingProvider *BillingProviderType) {
+	c.BillingProvider = billingProvider
+	c.require(createCustomPlanBundlePlanRequestBodyFieldBillingProvider)
 }
 
 // SetCompanyID sets the CompanyID field and marks it as non-optional;
@@ -1955,6 +1972,7 @@ var (
 	updatePlanBundleRequestBodyFieldPlanVersionID      = big.NewInt(1 << 4)
 	updatePlanBundleRequestBodyFieldRenewalDestination = big.NewInt(1 << 5)
 	updatePlanBundleRequestBodyFieldRenewalPolicy      = big.NewInt(1 << 6)
+	updatePlanBundleRequestBodyFieldTerm               = big.NewInt(1 << 7)
 )
 
 type UpdatePlanBundleRequestBody struct {
@@ -1966,6 +1984,8 @@ type UpdatePlanBundleRequestBody struct {
 	// Where the company moves at term end when the version's renewal_policy is migrate_to_plan. Left out, the version keeps the destination it has; refused for any other policy.
 	RenewalDestination *RenewalDestinationRequestBody `json:"renewal_destination,omitempty" url:"-"`
 	RenewalPolicy      *RenewalPolicy                 `json:"renewal_policy,omitempty" url:"-"`
+	// Which term of a custom plan the edit changes when no plan_version_id names it: current_term, the default, or next_term, which drafts from the staged next term. Refused when the plan's open draft is for the other term.
+	Term *PlanVersionTerm `json:"term,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2027,6 +2047,13 @@ func (u *UpdatePlanBundleRequestBody) SetRenewalDestination(renewalDestination *
 func (u *UpdatePlanBundleRequestBody) SetRenewalPolicy(renewalPolicy *RenewalPolicy) {
 	u.RenewalPolicy = renewalPolicy
 	u.require(updatePlanBundleRequestBodyFieldRenewalPolicy)
+}
+
+// SetTerm sets the Term field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdatePlanBundleRequestBody) SetTerm(term *PlanVersionTerm) {
+	u.Term = term
+	u.require(updatePlanBundleRequestBodyFieldTerm)
 }
 
 func (u *UpdatePlanBundleRequestBody) UnmarshalJSON(data []byte) error {

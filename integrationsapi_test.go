@@ -6020,6 +6020,149 @@ func TestSettersMarkExplicitWorkOsIntegrationConfig(t *testing.T) {
 
 }
 
+func TestSettersZuoraCalloutHealth(t *testing.T) {
+	t.Run("SetLastReceivedAt", func(t *testing.T) {
+		obj := &ZuoraCalloutHealth{}
+		var fernTestValueLastReceivedAt *time.Time
+		obj.SetLastReceivedAt(fernTestValueLastReceivedAt)
+		assert.Equal(t, fernTestValueLastReceivedAt, obj.LastReceivedAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetStale", func(t *testing.T) {
+		obj := &ZuoraCalloutHealth{}
+		var fernTestValueStale bool
+		obj.SetStale(fernTestValueStale)
+		assert.Equal(t, fernTestValueStale, obj.Stale)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersZuoraCalloutHealth(t *testing.T) {
+	t.Run("GetLastReceivedAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+		var expected *time.Time
+		obj.LastReceivedAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLastReceivedAt(), "getter should return the property value")
+	})
+
+	t.Run("GetLastReceivedAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+		obj.LastReceivedAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetLastReceivedAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetLastReceivedAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraCalloutHealth
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLastReceivedAt() // Should return zero value
+	})
+
+	t.Run("GetStale", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+		var expected bool
+		obj.Stale = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetStale(), "getter should return the property value")
+	})
+
+	t.Run("GetStale_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraCalloutHealth
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetStale() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitZuoraCalloutHealth(t *testing.T) {
+	t.Run("SetLastReceivedAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+		var fernTestValueLastReceivedAt *time.Time
+
+		// Act
+		obj.SetLastReceivedAt(fernTestValueLastReceivedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetStale_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+		var fernTestValueStale bool
+
+		// Act
+		obj.SetStale(fernTestValueStale)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersZuoraCalloutSigningSecret(t *testing.T) {
 	t.Run("SetCalloutSigningSecret", func(t *testing.T) {
 		obj := &ZuoraCalloutSigningSecret{}
@@ -6092,6 +6235,14 @@ func TestSettersMarkExplicitZuoraCalloutSigningSecret(t *testing.T) {
 }
 
 func TestSettersZuoraConnectionHealth(t *testing.T) {
+	t.Run("SetCallouts", func(t *testing.T) {
+		obj := &ZuoraConnectionHealth{}
+		var fernTestValueCallouts *ZuoraCalloutHealth
+		obj.SetCallouts(fernTestValueCallouts)
+		assert.Equal(t, fernTestValueCallouts, obj.Callouts)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCheckedAt", func(t *testing.T) {
 		obj := &ZuoraConnectionHealth{}
 		var fernTestValueCheckedAt time.Time
@@ -6119,6 +6270,39 @@ func TestSettersZuoraConnectionHealth(t *testing.T) {
 }
 
 func TestGettersZuoraConnectionHealth(t *testing.T) {
+	t.Run("GetCallouts", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraConnectionHealth{}
+		var expected *ZuoraCalloutHealth
+		obj.Callouts = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCallouts(), "getter should return the property value")
+	})
+
+	t.Run("GetCallouts_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraConnectionHealth{}
+		obj.Callouts = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCallouts(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCallouts_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraConnectionHealth
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCallouts() // Should return zero value
+	})
+
 	t.Run("GetCheckedAt", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -6201,6 +6385,37 @@ func TestGettersZuoraConnectionHealth(t *testing.T) {
 }
 
 func TestSettersMarkExplicitZuoraConnectionHealth(t *testing.T) {
+	t.Run("SetCallouts_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraConnectionHealth{}
+		var fernTestValueCallouts *ZuoraCalloutHealth
+
+		// Act
+		obj.SetCallouts(fernTestValueCallouts)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetCheckedAt_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -6366,6 +6581,14 @@ func TestSettersZuoraCreditBundleMapping(t *testing.T) {
 		var fernTestValueRatePlanID string
 		obj.SetRatePlanID(fernTestValueRatePlanID)
 		assert.Equal(t, fernTestValueRatePlanID, obj.RatePlanID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetRatePlanName", func(t *testing.T) {
+		obj := &ZuoraCreditBundleMapping{}
+		var fernTestValueRatePlanName *string
+		obj.SetRatePlanName(fernTestValueRatePlanName)
+		assert.Equal(t, fernTestValueRatePlanName, obj.RatePlanName)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -6595,6 +6818,39 @@ func TestGettersZuoraCreditBundleMapping(t *testing.T) {
 			}
 		}()
 		_ = obj.GetRatePlanID() // Should return zero value
+	})
+
+	t.Run("GetRatePlanName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCreditBundleMapping{}
+		var expected *string
+		obj.RatePlanName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetRatePlanName(), "getter should return the property value")
+	})
+
+	t.Run("GetRatePlanName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCreditBundleMapping{}
+		obj.RatePlanName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetRatePlanName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetRatePlanName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraCreditBundleMapping
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetRatePlanName() // Should return zero value
 	})
 
 	t.Run("GetUpdatedAt", func(t *testing.T) {
@@ -6902,6 +7158,37 @@ func TestSettersMarkExplicitZuoraCreditBundleMapping(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetRatePlanName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCreditBundleMapping{}
+		var fernTestValueRatePlanName *string
+
+		// Act
+		obj.SetRatePlanName(fernTestValueRatePlanName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetUpdatedAt_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -6936,6 +7223,14 @@ func TestSettersMarkExplicitZuoraCreditBundleMapping(t *testing.T) {
 }
 
 func TestSettersZuoraIntegrationConfig(t *testing.T) {
+	t.Run("SetAccountCompanyType", func(t *testing.T) {
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueAccountCompanyType *string
+		obj.SetAccountCompanyType(fernTestValueAccountCompanyType)
+		assert.Equal(t, fernTestValueAccountCompanyType, obj.AccountCompanyType)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetBaseURL", func(t *testing.T) {
 		obj := &ZuoraIntegrationConfig{}
 		var fernTestValueBaseURL *string
@@ -6960,6 +7255,14 @@ func TestSettersZuoraIntegrationConfig(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetChildCompanyType", func(t *testing.T) {
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueChildCompanyType *string
+		obj.SetChildCompanyType(fernTestValueChildCompanyType)
+		assert.Equal(t, fernTestValueChildCompanyType, obj.ChildCompanyType)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetClientID", func(t *testing.T) {
 		obj := &ZuoraIntegrationConfig{}
 		var fernTestValueClientID *string
@@ -6976,9 +7279,58 @@ func TestSettersZuoraIntegrationConfig(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetImportAccountHierarchy", func(t *testing.T) {
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueImportAccountHierarchy *bool
+		obj.SetImportAccountHierarchy(fernTestValueImportAccountHierarchy)
+		assert.Equal(t, fernTestValueImportAccountHierarchy, obj.ImportAccountHierarchy)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSubscriptionCompanyKeyField", func(t *testing.T) {
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueSubscriptionCompanyKeyField *string
+		obj.SetSubscriptionCompanyKeyField(fernTestValueSubscriptionCompanyKeyField)
+		assert.Equal(t, fernTestValueSubscriptionCompanyKeyField, obj.SubscriptionCompanyKeyField)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersZuoraIntegrationConfig(t *testing.T) {
+	t.Run("GetAccountCompanyType", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var expected *string
+		obj.AccountCompanyType = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAccountCompanyType(), "getter should return the property value")
+	})
+
+	t.Run("GetAccountCompanyType_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		obj.AccountCompanyType = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAccountCompanyType(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAccountCompanyType_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraIntegrationConfig
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAccountCompanyType() // Should return zero value
+	})
+
 	t.Run("GetBaseURL", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7078,6 +7430,39 @@ func TestGettersZuoraIntegrationConfig(t *testing.T) {
 		_ = obj.GetCalloutSigningSecretSetAt() // Should return zero value
 	})
 
+	t.Run("GetChildCompanyType", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var expected *string
+		obj.ChildCompanyType = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetChildCompanyType(), "getter should return the property value")
+	})
+
+	t.Run("GetChildCompanyType_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		obj.ChildCompanyType = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetChildCompanyType(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetChildCompanyType_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraIntegrationConfig
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetChildCompanyType() // Should return zero value
+	})
+
 	t.Run("GetClientID", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7134,9 +7519,106 @@ func TestGettersZuoraIntegrationConfig(t *testing.T) {
 		_ = obj.GetHasCalloutSigningSecret() // Should return zero value
 	})
 
+	t.Run("GetImportAccountHierarchy", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var expected *bool
+		obj.ImportAccountHierarchy = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetImportAccountHierarchy(), "getter should return the property value")
+	})
+
+	t.Run("GetImportAccountHierarchy_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		obj.ImportAccountHierarchy = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetImportAccountHierarchy(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetImportAccountHierarchy_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraIntegrationConfig
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetImportAccountHierarchy() // Should return zero value
+	})
+
+	t.Run("GetSubscriptionCompanyKeyField", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var expected *string
+		obj.SubscriptionCompanyKeyField = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSubscriptionCompanyKeyField(), "getter should return the property value")
+	})
+
+	t.Run("GetSubscriptionCompanyKeyField_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		obj.SubscriptionCompanyKeyField = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSubscriptionCompanyKeyField(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSubscriptionCompanyKeyField_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraIntegrationConfig
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSubscriptionCompanyKeyField() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitZuoraIntegrationConfig(t *testing.T) {
+	t.Run("SetAccountCompanyType_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueAccountCompanyType *string
+
+		// Act
+		obj.SetAccountCompanyType(fernTestValueAccountCompanyType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetBaseURL_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7230,6 +7712,37 @@ func TestSettersMarkExplicitZuoraIntegrationConfig(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetChildCompanyType_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueChildCompanyType *string
+
+		// Act
+		obj.SetChildCompanyType(fernTestValueChildCompanyType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetClientID_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7269,6 +7782,68 @@ func TestSettersMarkExplicitZuoraIntegrationConfig(t *testing.T) {
 
 		// Act
 		obj.SetHasCalloutSigningSecret(fernTestValueHasCalloutSigningSecret)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetImportAccountHierarchy_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueImportAccountHierarchy *bool
+
+		// Act
+		obj.SetImportAccountHierarchy(fernTestValueImportAccountHierarchy)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSubscriptionCompanyKeyField_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraIntegrationConfig{}
+		var fernTestValueSubscriptionCompanyKeyField *string
+
+		// Act
+		obj.SetSubscriptionCompanyKeyField(fernTestValueSubscriptionCompanyKeyField)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -12886,6 +13461,39 @@ func TestJSONMarshalingWorkOsIntegrationConfig(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingZuoraCalloutHealth(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ZuoraCalloutHealth{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled ZuoraCalloutHealth
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj ZuoraCalloutHealth
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj ZuoraCalloutHealth
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingZuoraCalloutSigningSecret(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -13735,6 +14343,22 @@ func TestStringWorkOsIntegrationConfig(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *WorkOsIntegrationConfig
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringZuoraCalloutHealth(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &ZuoraCalloutHealth{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraCalloutHealth
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -14803,6 +15427,29 @@ func TestExtraPropertiesWorkOsIntegrationConfig(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *WorkOsIntegrationConfig
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesZuoraCalloutHealth(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &ZuoraCalloutHealth{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ZuoraCalloutHealth
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

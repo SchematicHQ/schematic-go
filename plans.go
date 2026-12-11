@@ -284,21 +284,24 @@ func (c *CountPlansRequest) SetOffset(offset *int64) {
 }
 
 var (
-	createCustomPlanRequestBodyFieldCompanyID        = big.NewInt(1 << 0)
-	createCustomPlanRequestBodyFieldCopiedFromPlanID = big.NewInt(1 << 1)
-	createCustomPlanRequestBodyFieldCopiedPriceID    = big.NewInt(1 << 2)
-	createCustomPlanRequestBodyFieldDescription      = big.NewInt(1 << 3)
-	createCustomPlanRequestBodyFieldIcon             = big.NewInt(1 << 4)
-	createCustomPlanRequestBodyFieldName             = big.NewInt(1 << 5)
+	createCustomPlanRequestBodyFieldBillingProvider  = big.NewInt(1 << 0)
+	createCustomPlanRequestBodyFieldCompanyID        = big.NewInt(1 << 1)
+	createCustomPlanRequestBodyFieldCopiedFromPlanID = big.NewInt(1 << 2)
+	createCustomPlanRequestBodyFieldCopiedPriceID    = big.NewInt(1 << 3)
+	createCustomPlanRequestBodyFieldDescription      = big.NewInt(1 << 4)
+	createCustomPlanRequestBodyFieldIcon             = big.NewInt(1 << 5)
+	createCustomPlanRequestBodyFieldName             = big.NewInt(1 << 6)
 )
 
 type CreateCustomPlanRequestBody struct {
-	CompanyID        string    `json:"company_id" url:"-"`
-	CopiedFromPlanID *string   `json:"copied_from_plan_id,omitempty" url:"-"`
-	CopiedPriceID    *string   `json:"copied_price_id,omitempty" url:"-"`
-	Description      *string   `json:"description,omitempty" url:"-"`
-	Icon             *PlanIcon `json:"icon,omitempty" url:"-"`
-	Name             string    `json:"name" url:"-"`
+	// Who bills the plan: stripe or schematic. Schematic needs Schematic Billing on, and Stripe needs a Stripe connection that bills. Omit it to bill through the environment's default provider.
+	BillingProvider  *BillingProviderType `json:"billing_provider,omitempty" url:"-"`
+	CompanyID        string               `json:"company_id" url:"-"`
+	CopiedFromPlanID *string              `json:"copied_from_plan_id,omitempty" url:"-"`
+	CopiedPriceID    *string              `json:"copied_price_id,omitempty" url:"-"`
+	Description      *string              `json:"description,omitempty" url:"-"`
+	Icon             *PlanIcon            `json:"icon,omitempty" url:"-"`
+	Name             string               `json:"name" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -311,6 +314,13 @@ func (c *CreateCustomPlanRequestBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateCustomPlanRequestBody) SetBillingProvider(billingProvider *BillingProviderType) {
+	c.BillingProvider = billingProvider
+	c.require(createCustomPlanRequestBodyFieldBillingProvider)
 }
 
 // SetCompanyID sets the CompanyID field and marks it as non-optional;
@@ -1032,6 +1042,8 @@ func NewAmendmentProrationLandsOnFromString(s string) (AmendmentProrationLandsOn
 func (a AmendmentProrationLandsOn) Ptr() *AmendmentProrationLandsOn {
 	return &a
 }
+
+type CancelCustomPlanBillingRequestBody = map[string]any
 
 type MarkCustomPlanBillingPaidRequestBody = map[string]any
 
@@ -2248,8 +2260,9 @@ var (
 	publishPlanVersionRequestBodyFieldScheduledAt            = big.NewInt(1 << 21)
 	publishPlanVersionRequestBodyFieldSendInvoice            = big.NewInt(1 << 22)
 	publishPlanVersionRequestBodyFieldTaxID                  = big.NewInt(1 << 23)
-	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 24)
-	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 25)
+	publishPlanVersionRequestBodyFieldTerm                   = big.NewInt(1 << 24)
+	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 25)
+	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 26)
 )
 
 type PublishPlanVersionRequestBody struct {
@@ -2262,7 +2275,7 @@ type PublishPlanVersionRequestBody struct {
 	BillingCycleAnchor *time.Time `json:"billing_cycle_anchor,omitempty" url:"billing_cycle_anchor,omitempty"`
 	// The company that pays for the subscription a custom plan's first publish starts. Must already have a Stripe customer. Only honored on a first publish that starts a subscription, and not when Schematic bills the company.
 	BillingEntityID *string `json:"billing_entity_id,omitempty" url:"billing_entity_id,omitempty"`
-	// The date the contract term starts. A past date backdates the subscription so the first invoice covers the term from this date to the renewal date. Requires billing_cycle_anchor. Only honored on a first publish that starts a subscription.
+	// The date the contract term starts. A past date backdates the subscription so the first invoice covers the term from this date to the renewal date, and requires billing_cycle_anchor. A future date, at most a year away, holds the publish: the company stays on its current plan, and the subscription starts on that date, renews one billing period later and sends its first invoice then. A future date takes no billing_cycle_anchor, prorate_first_period, trial or charge_automatically, and needs a company with no subscription. Only honored on a first publish that starts a subscription.
 	BillingStartDate *time.Time `json:"billing_start_date,omitempty" url:"billing_start_date,omitempty"`
 	// How a custom plan's invoice is collected. send_invoice issues it for the company to pay; charge_automatically charges the default payment method straight away. On a first publish, omitted charges the default payment method when the company has one and the first period is billed, and sends the invoice otherwise. On a republish, omitted means send_invoice, and it is only accepted with migration_strategy immediate and proration_behavior always_invoice.
 	CollectionMethod *BillingCollectionMethod `json:"collection_method,omitempty" url:"collection_method,omitempty"`
@@ -2294,6 +2307,8 @@ type PublishPlanVersionRequestBody struct {
 	// Whether Stripe emails the invoice when it is finalized. Defaults to true.
 	SendInvoice *bool       `json:"send_invoice,omitempty" url:"send_invoice,omitempty"`
 	TaxID       *TaxIDInput `json:"tax_id,omitempty" url:"tax_id,omitempty"`
+	// Which term a custom-plan republish covers. current_term, the default, changes the term the company is in. next_term starts a new term without prorating anything: with migration_strategy end_of_billing_period when the current term ends, or with scheduled on the last renewal on or before scheduled_at. A next term takes its own end_date (required when the version doesn't renew), collection_method, days_until_due, send_invoice and coupon_external_id, which apply to every invoice of the new term. Only for a custom plan billed through Stripe.
+	Term *PlanVersionTerm `json:"term,omitempty" url:"term,omitempty"`
 	// Starts the custom plan with a trial that ends at this time. Nothing is invoiced until the trial ends, and the billing period renews from then. Only for a company Schematic bills itself, on a first publish that starts a subscription.
 	TrialEnd *time.Time `json:"trial_end,omitempty" url:"trial_end,omitempty"`
 	// What happens when the trial reaches its end date: subscribe starts billing, cancel moves the company off the plan. Defaults to subscribe. Requires trial_end.
@@ -2472,6 +2487,13 @@ func (p *PublishPlanVersionRequestBody) GetTaxID() *TaxIDInput {
 		return nil
 	}
 	return p.TaxID
+}
+
+func (p *PublishPlanVersionRequestBody) GetTerm() *PlanVersionTerm {
+	if p == nil {
+		return nil
+	}
+	return p.Term
 }
 
 func (p *PublishPlanVersionRequestBody) GetTrialEnd() *time.Time {
@@ -2670,6 +2692,13 @@ func (p *PublishPlanVersionRequestBody) SetSendInvoice(sendInvoice *bool) {
 func (p *PublishPlanVersionRequestBody) SetTaxID(taxID *TaxIDInput) {
 	p.TaxID = taxID
 	p.require(publishPlanVersionRequestBodyFieldTaxID)
+}
+
+// SetTerm sets the Term field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetTerm(term *PlanVersionTerm) {
+	p.Term = term
+	p.require(publishPlanVersionRequestBodyFieldTerm)
 }
 
 // SetTrialEnd sets the TrialEnd field and marks it as non-optional;
@@ -3313,26 +3342,27 @@ var (
 	publishPreviewResponseDataFieldCurrentPeriodStart      = big.NewInt(1 << 5)
 	publishPreviewResponseDataFieldDefaultCollectionMethod = big.NewInt(1 << 6)
 	publishPreviewResponseDataFieldDefaultDaysUntilDue     = big.NewInt(1 << 7)
-	publishPreviewResponseDataFieldDefaultSendInvoice      = big.NewInt(1 << 8)
-	publishPreviewResponseDataFieldEarliestEndDate         = big.NewInt(1 << 9)
-	publishPreviewResponseDataFieldEffectiveAt             = big.NewInt(1 << 10)
-	publishPreviewResponseDataFieldEndsAt                  = big.NewInt(1 << 11)
-	publishPreviewResponseDataFieldHasBillingChanges       = big.NewInt(1 << 12)
-	publishPreviewResponseDataFieldImmediateInvoiceAmount  = big.NewInt(1 << 13)
-	publishPreviewResponseDataFieldIntervalChange          = big.NewInt(1 << 14)
-	publishPreviewResponseDataFieldLandsOn                 = big.NewInt(1 << 15)
-	publishPreviewResponseDataFieldNewRecurringAmount      = big.NewInt(1 << 16)
-	publishPreviewResponseDataFieldNextInvoiceAmount       = big.NewInt(1 << 17)
-	publishPreviewResponseDataFieldNextInvoiceAt           = big.NewInt(1 << 18)
-	publishPreviewResponseDataFieldNote                    = big.NewInt(1 << 19)
-	publishPreviewResponseDataFieldPayInAdvance            = big.NewInt(1 << 20)
-	publishPreviewResponseDataFieldPaymentMethod           = big.NewInt(1 << 21)
-	publishPreviewResponseDataFieldProrationCharge         = big.NewInt(1 << 22)
-	publishPreviewResponseDataFieldProrationCredit         = big.NewInt(1 << 23)
-	publishPreviewResponseDataFieldProrationLines          = big.NewInt(1 << 24)
-	publishPreviewResponseDataFieldProrationTotal          = big.NewInt(1 << 25)
-	publishPreviewResponseDataFieldWillUpdateSubscription  = big.NewInt(1 << 26)
-	publishPreviewResponseDataFieldWouldFail               = big.NewInt(1 << 27)
+	publishPreviewResponseDataFieldDefaultEndDate          = big.NewInt(1 << 8)
+	publishPreviewResponseDataFieldDefaultSendInvoice      = big.NewInt(1 << 9)
+	publishPreviewResponseDataFieldEarliestEndDate         = big.NewInt(1 << 10)
+	publishPreviewResponseDataFieldEffectiveAt             = big.NewInt(1 << 11)
+	publishPreviewResponseDataFieldEndsAt                  = big.NewInt(1 << 12)
+	publishPreviewResponseDataFieldHasBillingChanges       = big.NewInt(1 << 13)
+	publishPreviewResponseDataFieldImmediateInvoiceAmount  = big.NewInt(1 << 14)
+	publishPreviewResponseDataFieldIntervalChange          = big.NewInt(1 << 15)
+	publishPreviewResponseDataFieldLandsOn                 = big.NewInt(1 << 16)
+	publishPreviewResponseDataFieldNewRecurringAmount      = big.NewInt(1 << 17)
+	publishPreviewResponseDataFieldNextInvoiceAmount       = big.NewInt(1 << 18)
+	publishPreviewResponseDataFieldNextInvoiceAt           = big.NewInt(1 << 19)
+	publishPreviewResponseDataFieldNote                    = big.NewInt(1 << 20)
+	publishPreviewResponseDataFieldPayInAdvance            = big.NewInt(1 << 21)
+	publishPreviewResponseDataFieldPaymentMethod           = big.NewInt(1 << 22)
+	publishPreviewResponseDataFieldProrationCharge         = big.NewInt(1 << 23)
+	publishPreviewResponseDataFieldProrationCredit         = big.NewInt(1 << 24)
+	publishPreviewResponseDataFieldProrationLines          = big.NewInt(1 << 25)
+	publishPreviewResponseDataFieldProrationTotal          = big.NewInt(1 << 26)
+	publishPreviewResponseDataFieldWillUpdateSubscription  = big.NewInt(1 << 27)
+	publishPreviewResponseDataFieldWouldFail               = big.NewInt(1 << 28)
 )
 
 type PublishPreviewResponseData struct {
@@ -3348,6 +3378,8 @@ type PublishPreviewResponseData struct {
 	DefaultCollectionMethod BillingCollectionMethod `json:"default_collection_method" url:"default_collection_method"`
 	// Payment terms the amendment invoice gets when the publish request leaves days_until_due out.
 	DefaultDaysUntilDue int64 `json:"default_days_until_due" url:"default_days_until_due"`
+	// For a next term (term next_term) whose version doesn't renew, the end the term takes by default: as long as the current term, or a year, from the next term's start, moved back to a renewal. Null otherwise.
+	DefaultEndDate *time.Time `json:"default_end_date,omitempty" url:"default_end_date,omitempty"`
 	// Whether the amendment invoice is emailed when the publish request leaves send_invoice out.
 	DefaultSendInvoice bool `json:"default_send_invoice" url:"default_send_invoice"`
 	// For a version that doesn't renew, the soonest end_date the publish accepts: the first renewal after now, or after the amendment applies when that is later, on the interval the subscription has once it applies. The term's last day is the day before. Reported whether or not the request sends an end date. Null when the version renews.
@@ -3441,6 +3473,13 @@ func (p *PublishPreviewResponseData) GetDefaultDaysUntilDue() int64 {
 		return 0
 	}
 	return p.DefaultDaysUntilDue
+}
+
+func (p *PublishPreviewResponseData) GetDefaultEndDate() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.DefaultEndDate
 }
 
 func (p *PublishPreviewResponseData) GetDefaultSendInvoice() bool {
@@ -3655,6 +3694,13 @@ func (p *PublishPreviewResponseData) SetDefaultDaysUntilDue(defaultDaysUntilDue 
 	p.require(publishPreviewResponseDataFieldDefaultDaysUntilDue)
 }
 
+// SetDefaultEndDate sets the DefaultEndDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPreviewResponseData) SetDefaultEndDate(defaultEndDate *time.Time) {
+	p.DefaultEndDate = defaultEndDate
+	p.require(publishPreviewResponseDataFieldDefaultEndDate)
+}
+
 // SetDefaultSendInvoice sets the DefaultSendInvoice field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PublishPreviewResponseData) SetDefaultSendInvoice(defaultSendInvoice bool) {
@@ -3801,6 +3847,7 @@ func (p *PublishPreviewResponseData) UnmarshalJSON(data []byte) error {
 		embed
 		CurrentPeriodEnd   *internal.DateTime `json:"current_period_end,omitempty"`
 		CurrentPeriodStart *internal.DateTime `json:"current_period_start,omitempty"`
+		DefaultEndDate     *internal.DateTime `json:"default_end_date,omitempty"`
 		EarliestEndDate    *internal.DateTime `json:"earliest_end_date,omitempty"`
 		EffectiveAt        *internal.DateTime `json:"effective_at,omitempty"`
 		EndsAt             *internal.DateTime `json:"ends_at,omitempty"`
@@ -3814,6 +3861,7 @@ func (p *PublishPreviewResponseData) UnmarshalJSON(data []byte) error {
 	*p = PublishPreviewResponseData(unmarshaler.embed)
 	p.CurrentPeriodEnd = unmarshaler.CurrentPeriodEnd.TimePtr()
 	p.CurrentPeriodStart = unmarshaler.CurrentPeriodStart.TimePtr()
+	p.DefaultEndDate = unmarshaler.DefaultEndDate.TimePtr()
 	p.EarliestEndDate = unmarshaler.EarliestEndDate.TimePtr()
 	p.EffectiveAt = unmarshaler.EffectiveAt.TimePtr()
 	p.EndsAt = unmarshaler.EndsAt.TimePtr()
@@ -3833,6 +3881,7 @@ func (p *PublishPreviewResponseData) MarshalJSON() ([]byte, error) {
 		embed
 		CurrentPeriodEnd   *internal.DateTime `json:"current_period_end,omitempty"`
 		CurrentPeriodStart *internal.DateTime `json:"current_period_start,omitempty"`
+		DefaultEndDate     *internal.DateTime `json:"default_end_date,omitempty"`
 		EarliestEndDate    *internal.DateTime `json:"earliest_end_date,omitempty"`
 		EffectiveAt        *internal.DateTime `json:"effective_at,omitempty"`
 		EndsAt             *internal.DateTime `json:"ends_at,omitempty"`
@@ -3841,6 +3890,7 @@ func (p *PublishPreviewResponseData) MarshalJSON() ([]byte, error) {
 		embed:              embed(*p),
 		CurrentPeriodEnd:   internal.NewOptionalDateTime(p.CurrentPeriodEnd),
 		CurrentPeriodStart: internal.NewOptionalDateTime(p.CurrentPeriodStart),
+		DefaultEndDate:     internal.NewOptionalDateTime(p.DefaultEndDate),
 		EarliestEndDate:    internal.NewOptionalDateTime(p.EarliestEndDate),
 		EffectiveAt:        internal.NewOptionalDateTime(p.EffectiveAt),
 		EndsAt:             internal.NewOptionalDateTime(p.EndsAt),
@@ -3863,6 +3913,109 @@ func (p *PublishPreviewResponseData) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	cancelScheduledCustomPlanBillingResponseFieldData   = big.NewInt(1 << 0)
+	cancelScheduledCustomPlanBillingResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type CancelScheduledCustomPlanBillingResponse struct {
+	Data *CustomPlanBillingResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) GetData() *CustomPlanBillingResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) GetParams() map[string]any {
+	if c == nil {
+		return nil
+	}
+	return c.Params
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CancelScheduledCustomPlanBillingResponse) SetData(data *CustomPlanBillingResponseData) {
+	c.Data = data
+	c.require(cancelScheduledCustomPlanBillingResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CancelScheduledCustomPlanBillingResponse) SetParams(params map[string]any) {
+	c.Params = params
+	c.require(cancelScheduledCustomPlanBillingResponseFieldParams)
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CancelScheduledCustomPlanBillingResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CancelScheduledCustomPlanBillingResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) MarshalJSON() ([]byte, error) {
+	type embed CancelScheduledCustomPlanBillingResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CancelScheduledCustomPlanBillingResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
 }
 
 var (

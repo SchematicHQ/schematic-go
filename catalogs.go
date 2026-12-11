@@ -1346,22 +1346,25 @@ func (c *CatalogConfigPlanCreditResponseData) String() string {
 
 var (
 	catalogConfigurationResponseDataFieldAddOns              = big.NewInt(1 << 0)
-	catalogConfigurationResponseDataFieldCustomCreditAmounts = big.NewInt(1 << 1)
-	catalogConfigurationResponseDataFieldCustomPlanCtaText   = big.NewInt(1 << 2)
-	catalogConfigurationResponseDataFieldCustomPlanCtaURL    = big.NewInt(1 << 3)
-	catalogConfigurationResponseDataFieldCustomPlanID        = big.NewInt(1 << 4)
-	catalogConfigurationResponseDataFieldCustomPlanPriceText = big.NewInt(1 << 5)
-	catalogConfigurationResponseDataFieldCustomPlansVisible  = big.NewInt(1 << 6)
-	catalogConfigurationResponseDataFieldOrderedAddOns       = big.NewInt(1 << 7)
-	catalogConfigurationResponseDataFieldOrderedBundles      = big.NewInt(1 << 8)
-	catalogConfigurationResponseDataFieldOrderedPlans        = big.NewInt(1 << 9)
-	catalogConfigurationResponseDataFieldPlans               = big.NewInt(1 << 10)
-	catalogConfigurationResponseDataFieldPricingModel        = big.NewInt(1 << 11)
-	catalogConfigurationResponseDataFieldPricingURL          = big.NewInt(1 << 12)
+	catalogConfigurationResponseDataFieldBillingProvider     = big.NewInt(1 << 1)
+	catalogConfigurationResponseDataFieldCustomCreditAmounts = big.NewInt(1 << 2)
+	catalogConfigurationResponseDataFieldCustomPlanCtaText   = big.NewInt(1 << 3)
+	catalogConfigurationResponseDataFieldCustomPlanCtaURL    = big.NewInt(1 << 4)
+	catalogConfigurationResponseDataFieldCustomPlanID        = big.NewInt(1 << 5)
+	catalogConfigurationResponseDataFieldCustomPlanPriceText = big.NewInt(1 << 6)
+	catalogConfigurationResponseDataFieldCustomPlansVisible  = big.NewInt(1 << 7)
+	catalogConfigurationResponseDataFieldOrderedAddOns       = big.NewInt(1 << 8)
+	catalogConfigurationResponseDataFieldOrderedBundles      = big.NewInt(1 << 9)
+	catalogConfigurationResponseDataFieldOrderedPlans        = big.NewInt(1 << 10)
+	catalogConfigurationResponseDataFieldPlans               = big.NewInt(1 << 11)
+	catalogConfigurationResponseDataFieldPricingModel        = big.NewInt(1 << 12)
+	catalogConfigurationResponseDataFieldPricingURL          = big.NewInt(1 << 13)
 )
 
 type CatalogConfigurationResponseData struct {
-	AddOns              []*PlanGroupPlanDetailResponseData             `json:"add_ons" url:"add_ons"`
+	AddOns []*PlanGroupPlanDetailResponseData `json:"add_ons" url:"add_ons"`
+	// Who bills this catalog's plans in this environment. Null when the catalog offers plans from every provider.
+	BillingProvider     *BillingProviderType                           `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
 	CustomCreditAmounts []*CatalogConfigCustomCreditAmountResponseData `json:"custom_credit_amounts" url:"custom_credit_amounts"`
 	CustomPlanCtaText   *string                                        `json:"custom_plan_cta_text,omitempty" url:"custom_plan_cta_text,omitempty"`
 	CustomPlanCtaURL    *string                                        `json:"custom_plan_cta_url,omitempty" url:"custom_plan_cta_url,omitempty"`
@@ -1387,6 +1390,13 @@ func (c *CatalogConfigurationResponseData) GetAddOns() []*PlanGroupPlanDetailRes
 		return nil
 	}
 	return c.AddOns
+}
+
+func (c *CatalogConfigurationResponseData) GetBillingProvider() *BillingProviderType {
+	if c == nil {
+		return nil
+	}
+	return c.BillingProvider
 }
 
 func (c *CatalogConfigurationResponseData) GetCustomCreditAmounts() []*CatalogConfigCustomCreditAmountResponseData {
@@ -1494,6 +1504,13 @@ func (c *CatalogConfigurationResponseData) require(field *big.Int) {
 func (c *CatalogConfigurationResponseData) SetAddOns(addOns []*PlanGroupPlanDetailResponseData) {
 	c.AddOns = addOns
 	c.require(catalogConfigurationResponseDataFieldAddOns)
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CatalogConfigurationResponseData) SetBillingProvider(billingProvider *BillingProviderType) {
+	c.BillingProvider = billingProvider
+	c.require(catalogConfigurationResponseDataFieldBillingProvider)
 }
 
 // SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;
@@ -6065,20 +6082,23 @@ func (u *UpdateCatalogRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	updateCatalogConfigurationRequestBodyFieldCustomCreditAmounts = big.NewInt(1 << 0)
-	updateCatalogConfigurationRequestBodyFieldCustomPlanCtaText   = big.NewInt(1 << 1)
-	updateCatalogConfigurationRequestBodyFieldCustomPlanCtaURL    = big.NewInt(1 << 2)
-	updateCatalogConfigurationRequestBodyFieldCustomPlanID        = big.NewInt(1 << 3)
-	updateCatalogConfigurationRequestBodyFieldCustomPlanPriceText = big.NewInt(1 << 4)
-	updateCatalogConfigurationRequestBodyFieldCustomPlansVisible  = big.NewInt(1 << 5)
-	updateCatalogConfigurationRequestBodyFieldOrderedAddOns       = big.NewInt(1 << 6)
-	updateCatalogConfigurationRequestBodyFieldOrderedBundles      = big.NewInt(1 << 7)
-	updateCatalogConfigurationRequestBodyFieldOrderedPlans        = big.NewInt(1 << 8)
-	updateCatalogConfigurationRequestBodyFieldPricingModel        = big.NewInt(1 << 9)
-	updateCatalogConfigurationRequestBodyFieldPricingURL          = big.NewInt(1 << 10)
+	updateCatalogConfigurationRequestBodyFieldBillingProvider     = big.NewInt(1 << 0)
+	updateCatalogConfigurationRequestBodyFieldCustomCreditAmounts = big.NewInt(1 << 1)
+	updateCatalogConfigurationRequestBodyFieldCustomPlanCtaText   = big.NewInt(1 << 2)
+	updateCatalogConfigurationRequestBodyFieldCustomPlanCtaURL    = big.NewInt(1 << 3)
+	updateCatalogConfigurationRequestBodyFieldCustomPlanID        = big.NewInt(1 << 4)
+	updateCatalogConfigurationRequestBodyFieldCustomPlanPriceText = big.NewInt(1 << 5)
+	updateCatalogConfigurationRequestBodyFieldCustomPlansVisible  = big.NewInt(1 << 6)
+	updateCatalogConfigurationRequestBodyFieldOrderedAddOns       = big.NewInt(1 << 7)
+	updateCatalogConfigurationRequestBodyFieldOrderedBundles      = big.NewInt(1 << 8)
+	updateCatalogConfigurationRequestBodyFieldOrderedPlans        = big.NewInt(1 << 9)
+	updateCatalogConfigurationRequestBodyFieldPricingModel        = big.NewInt(1 << 10)
+	updateCatalogConfigurationRequestBodyFieldPricingURL          = big.NewInt(1 << 11)
 )
 
 type UpdateCatalogConfigurationRequestBody struct {
+	// Who bills this catalog's plans in the request environment: stripe or schematic. The catalog then offers only the plans, add-ons and credit bundles that provider bills, and plans that bill nothing. Send null to offer them all.
+	BillingProvider *BillingProviderType `json:"billing_provider,omitempty" url:"-"`
 	// Credit types buyers may purchase in any amount, one entry per credit type, replacing the request environment's rules. An empty list turns the rule off.
 	CustomCreditAmounts []*CatalogCustomCreditAmount  `json:"custom_credit_amounts,omitempty" url:"-"`
 	CustomPlanCtaText   *string                       `json:"custom_plan_cta_text,omitempty" url:"-"`
@@ -6103,6 +6123,13 @@ func (u *UpdateCatalogConfigurationRequestBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	u.explicitFields = next
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCatalogConfigurationRequestBody) SetBillingProvider(billingProvider *BillingProviderType) {
+	u.BillingProvider = billingProvider
+	u.require(updateCatalogConfigurationRequestBodyFieldBillingProvider)
 }
 
 // SetCustomCreditAmounts sets the CustomCreditAmounts field and marks it as non-optional;

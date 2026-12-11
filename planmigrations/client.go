@@ -270,6 +270,29 @@ func (c *Client) CompleteMigrationNow(
 
 // Example:
 //
+//	_, err := client.Planmigrations.ReopenNextTerm(
+//	    context.TODO(),
+//	    "plan_version_migration_id",
+//	)
+func (c *Client) ReopenNextTerm(
+	ctx context.Context,
+	// plan_version_migration_id
+	planVersionMigrationID string,
+	opts ...option.RequestOption,
+) (*schematichq.ReopenNextTermResponse, error) {
+	response, err := c.WithRawResponse.ReopenNextTerm(
+		ctx,
+		planVersionMigrationID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.RetryMigrationRequestBody{
 //	    ErrorCodes: []schematichq.MigrationErrorCode{
 //	        schematichq.MigrationErrorCodeAmbiguousSubscriptionItem,
@@ -291,6 +314,29 @@ func (c *Client) RetryMigration(
 		ctx,
 		planVersionMigrationID,
 		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Planmigrations.RetryNextTerm(
+//	    context.TODO(),
+//	    "plan_version_migration_id",
+//	)
+func (c *Client) RetryNextTerm(
+	ctx context.Context,
+	// plan_version_migration_id
+	planVersionMigrationID string,
+	opts ...option.RequestOption,
+) (*schematichq.RetryNextTermResponse, error) {
+	response, err := c.WithRawResponse.RetryNextTerm(
+		ctx,
+		planVersionMigrationID,
 		opts...,
 	)
 	if err != nil {

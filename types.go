@@ -3788,18 +3788,19 @@ var (
 	billingPlanCreditGrantResponseDataFieldPostpaidEnabled            = big.NewInt(1 << 34)
 	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 35)
 	billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 36)
-	billingPlanCreditGrantResponseDataFieldPrice                      = big.NewInt(1 << 37)
-	billingPlanCreditGrantResponseDataFieldPriceTiers                 = big.NewInt(1 << 38)
-	billingPlanCreditGrantResponseDataFieldResetCadence               = big.NewInt(1 << 39)
-	billingPlanCreditGrantResponseDataFieldResetStart                 = big.NewInt(1 << 40)
-	billingPlanCreditGrantResponseDataFieldResetType                  = big.NewInt(1 << 41)
-	billingPlanCreditGrantResponseDataFieldRolloverPercentage         = big.NewInt(1 << 42)
-	billingPlanCreditGrantResponseDataFieldScaling                    = big.NewInt(1 << 43)
-	billingPlanCreditGrantResponseDataFieldTierMode                   = big.NewInt(1 << 44)
-	billingPlanCreditGrantResponseDataFieldUnitPrice                  = big.NewInt(1 << 45)
-	billingPlanCreditGrantResponseDataFieldUnitPriceDecimal           = big.NewInt(1 << 46)
-	billingPlanCreditGrantResponseDataFieldUpdatedAt                  = big.NewInt(1 << 47)
-	billingPlanCreditGrantResponseDataFieldWarningTiers               = big.NewInt(1 << 48)
+	billingPlanCreditGrantResponseDataFieldPostpaidUserControlled     = big.NewInt(1 << 37)
+	billingPlanCreditGrantResponseDataFieldPrice                      = big.NewInt(1 << 38)
+	billingPlanCreditGrantResponseDataFieldPriceTiers                 = big.NewInt(1 << 39)
+	billingPlanCreditGrantResponseDataFieldResetCadence               = big.NewInt(1 << 40)
+	billingPlanCreditGrantResponseDataFieldResetStart                 = big.NewInt(1 << 41)
+	billingPlanCreditGrantResponseDataFieldResetType                  = big.NewInt(1 << 42)
+	billingPlanCreditGrantResponseDataFieldRolloverPercentage         = big.NewInt(1 << 43)
+	billingPlanCreditGrantResponseDataFieldScaling                    = big.NewInt(1 << 44)
+	billingPlanCreditGrantResponseDataFieldTierMode                   = big.NewInt(1 << 45)
+	billingPlanCreditGrantResponseDataFieldUnitPrice                  = big.NewInt(1 << 46)
+	billingPlanCreditGrantResponseDataFieldUnitPriceDecimal           = big.NewInt(1 << 47)
+	billingPlanCreditGrantResponseDataFieldUpdatedAt                  = big.NewInt(1 << 48)
+	billingPlanCreditGrantResponseDataFieldWarningTiers               = big.NewInt(1 << 49)
 )
 
 type BillingPlanCreditGrantResponseData struct {
@@ -3858,6 +3859,8 @@ type BillingPlanCreditGrantResponseData struct {
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
 	// Decimal form of postpaid_rate_per_unit, for rates finer than one minor unit.
 	PostpaidRatePerUnitDecimal *string `json:"postpaid_rate_per_unit_decimal,omitempty" url:"postpaid_rate_per_unit_decimal,omitempty"`
+	// Whether companies on this plan may turn billing in arrears off for this credit, which stops their usage at a zero balance. An admin can also turn it off or back on for one company, and the company can change it again.
+	PostpaidUserControlled bool `json:"postpaid_user_controlled" url:"postpaid_user_controlled"`
 	// The Stripe price a billed grant bills through. Minted when the plan version is published.
 	Price *BillingPriceResponseData `json:"price,omitempty" url:"price,omitempty"`
 	// Tier table pricing the credits, cheapest bound first. Empty unless billing_mode is billed and the credits are priced on tiers.
@@ -4143,6 +4146,13 @@ func (b *BillingPlanCreditGrantResponseData) GetPostpaidRatePerUnitDecimal() *st
 		return nil
 	}
 	return b.PostpaidRatePerUnitDecimal
+}
+
+func (b *BillingPlanCreditGrantResponseData) GetPostpaidUserControlled() bool {
+	if b == nil {
+		return false
+	}
+	return b.PostpaidUserControlled
 }
 
 func (b *BillingPlanCreditGrantResponseData) GetPrice() *BillingPriceResponseData {
@@ -4502,6 +4512,13 @@ func (b *BillingPlanCreditGrantResponseData) SetPostpaidRatePerUnit(postpaidRate
 func (b *BillingPlanCreditGrantResponseData) SetPostpaidRatePerUnitDecimal(postpaidRatePerUnitDecimal *string) {
 	b.PostpaidRatePerUnitDecimal = postpaidRatePerUnitDecimal
 	b.require(billingPlanCreditGrantResponseDataFieldPostpaidRatePerUnitDecimal)
+}
+
+// SetPostpaidUserControlled sets the PostpaidUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingPlanCreditGrantResponseData) SetPostpaidUserControlled(postpaidUserControlled bool) {
+	b.PostpaidUserControlled = postpaidUserControlled
+	b.require(billingPlanCreditGrantResponseDataFieldPostpaidUserControlled)
 }
 
 // SetPrice sets the Price field and marks it as non-optional;
@@ -11069,6 +11086,7 @@ const (
 	CheckoutProblemCodeOptInRequired                            CheckoutProblemCode = "opt_in_required"
 	CheckoutProblemCodePayInAdvancePriceInvalid                 CheckoutProblemCode = "pay_in_advance_price_invalid"
 	CheckoutProblemCodePayInAdvanceRequired                     CheckoutProblemCode = "pay_in_advance_required"
+	CheckoutProblemCodePaymentDeclined                          CheckoutProblemCode = "payment_declined"
 	CheckoutProblemCodePaymentMethodRequired                    CheckoutProblemCode = "payment_method_required"
 	CheckoutProblemCodePlanNotTrialable                         CheckoutProblemCode = "plan_not_trialable"
 	CheckoutProblemCodePlanUnavailable                          CheckoutProblemCode = "plan_unavailable"
@@ -11157,6 +11175,8 @@ func NewCheckoutProblemCodeFromString(s string) (CheckoutProblemCode, error) {
 		return CheckoutProblemCodePayInAdvancePriceInvalid, nil
 	case "pay_in_advance_required":
 		return CheckoutProblemCodePayInAdvanceRequired, nil
+	case "payment_declined":
+		return CheckoutProblemCodePaymentDeclined, nil
 	case "payment_method_required":
 		return CheckoutProblemCodePaymentMethodRequired, nil
 	case "plan_not_trialable":
@@ -11535,8 +11555,9 @@ var (
 	companyBillingDetailsViewFieldCheckoutSettings = big.NewInt(1 << 1)
 	companyBillingDetailsViewFieldCustomFields     = big.NewInt(1 << 2)
 	companyBillingDetailsViewFieldEmail            = big.NewInt(1 << 3)
-	companyBillingDetailsViewFieldPhone            = big.NewInt(1 << 4)
-	companyBillingDetailsViewFieldTaxIDs           = big.NewInt(1 << 5)
+	companyBillingDetailsViewFieldLegalName        = big.NewInt(1 << 4)
+	companyBillingDetailsViewFieldPhone            = big.NewInt(1 << 5)
+	companyBillingDetailsViewFieldTaxIDs           = big.NewInt(1 << 6)
 )
 
 type CompanyBillingDetailsView struct {
@@ -11544,6 +11565,7 @@ type CompanyBillingDetailsView struct {
 	CheckoutSettings *CompanyBillingCheckoutSettings `json:"checkout_settings" url:"checkout_settings"`
 	CustomFields     []*CheckoutFieldWithValue       `json:"custom_fields" url:"custom_fields"`
 	Email            *string                         `json:"email,omitempty" url:"email,omitempty"`
+	LegalName        *string                         `json:"legal_name,omitempty" url:"legal_name,omitempty"`
 	Phone            *string                         `json:"phone,omitempty" url:"phone,omitempty"`
 	TaxIDs           []*CompanyTaxIDView             `json:"tax_ids" url:"tax_ids"`
 
@@ -11580,6 +11602,13 @@ func (c *CompanyBillingDetailsView) GetEmail() *string {
 		return nil
 	}
 	return c.Email
+}
+
+func (c *CompanyBillingDetailsView) GetLegalName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LegalName
 }
 
 func (c *CompanyBillingDetailsView) GetPhone() *string {
@@ -11638,6 +11667,13 @@ func (c *CompanyBillingDetailsView) SetCustomFields(customFields []*CheckoutFiel
 func (c *CompanyBillingDetailsView) SetEmail(email *string) {
 	c.Email = email
 	c.require(companyBillingDetailsViewFieldEmail)
+}
+
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsView) SetLegalName(legalName *string) {
+	c.LegalName = legalName
+	c.require(companyBillingDetailsViewFieldLegalName)
 }
 
 // SetPhone sets the Phone field and marks it as non-optional;
@@ -12122,17 +12158,18 @@ var (
 	companyDetailResponseDataFieldLogoURL               = big.NewInt(1 << 20)
 	companyDetailResponseDataFieldMetrics               = big.NewInt(1 << 21)
 	companyDetailResponseDataFieldName                  = big.NewInt(1 << 22)
-	companyDetailResponseDataFieldParent                = big.NewInt(1 << 23)
-	companyDetailResponseDataFieldPaymentMethods        = big.NewInt(1 << 24)
-	companyDetailResponseDataFieldPendingMigration      = big.NewInt(1 << 25)
-	companyDetailResponseDataFieldPlan                  = big.NewInt(1 << 26)
-	companyDetailResponseDataFieldPlans                 = big.NewInt(1 << 27)
-	companyDetailResponseDataFieldRules                 = big.NewInt(1 << 28)
-	companyDetailResponseDataFieldScheduledDowngrade    = big.NewInt(1 << 29)
-	companyDetailResponseDataFieldSubscriptionConflicts = big.NewInt(1 << 30)
-	companyDetailResponseDataFieldTraits                = big.NewInt(1 << 31)
-	companyDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 32)
-	companyDetailResponseDataFieldUserCount             = big.NewInt(1 << 33)
+	companyDetailResponseDataFieldNextTermFailure       = big.NewInt(1 << 23)
+	companyDetailResponseDataFieldParent                = big.NewInt(1 << 24)
+	companyDetailResponseDataFieldPaymentMethods        = big.NewInt(1 << 25)
+	companyDetailResponseDataFieldPendingMigration      = big.NewInt(1 << 26)
+	companyDetailResponseDataFieldPlan                  = big.NewInt(1 << 27)
+	companyDetailResponseDataFieldPlans                 = big.NewInt(1 << 28)
+	companyDetailResponseDataFieldRules                 = big.NewInt(1 << 29)
+	companyDetailResponseDataFieldScheduledDowngrade    = big.NewInt(1 << 30)
+	companyDetailResponseDataFieldSubscriptionConflicts = big.NewInt(1 << 31)
+	companyDetailResponseDataFieldTraits                = big.NewInt(1 << 32)
+	companyDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 33)
+	companyDetailResponseDataFieldUserCount             = big.NewInt(1 << 34)
 )
 
 type CompanyDetailResponseData struct {
@@ -12163,6 +12200,8 @@ type CompanyDetailResponseData struct {
 	LogoURL        *string                                  `json:"logo_url,omitempty" url:"logo_url,omitempty"`
 	Metrics        []*CompanyEventPeriodMetricsResponseData `json:"metrics" url:"metrics"`
 	Name           string                                   `json:"name" url:"name"`
+	// A custom plan's next term that couldn't be set up in Stripe: still unattached within a day of its start, or past its start without it. Null otherwise.
+	NextTermFailure *NextTermFailureResponseData `json:"next_term_failure,omitempty" url:"next_term_failure,omitempty"`
 	// The company this company belongs to. Null when it has no parent.
 	Parent             *CompanyParentResponseData      `json:"parent,omitempty" url:"parent,omitempty"`
 	PaymentMethods     []*PaymentMethodResponseData    `json:"payment_methods" url:"payment_methods"`
@@ -12344,6 +12383,13 @@ func (c *CompanyDetailResponseData) GetName() string {
 		return ""
 	}
 	return c.Name
+}
+
+func (c *CompanyDetailResponseData) GetNextTermFailure() *NextTermFailureResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.NextTermFailure
 }
 
 func (c *CompanyDetailResponseData) GetParent() *CompanyParentResponseData {
@@ -12598,6 +12644,13 @@ func (c *CompanyDetailResponseData) SetMetrics(metrics []*CompanyEventPeriodMetr
 func (c *CompanyDetailResponseData) SetName(name string) {
 	c.Name = name
 	c.require(companyDetailResponseDataFieldName)
+}
+
+// SetNextTermFailure sets the NextTermFailure field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyDetailResponseData) SetNextTermFailure(nextTermFailure *NextTermFailureResponseData) {
+	c.NextTermFailure = nextTermFailure
+	c.require(companyDetailResponseDataFieldNextTermFailure)
 }
 
 // SetParent sets the Parent field and marks it as non-optional;
@@ -13951,36 +14004,37 @@ var (
 	companyPlanCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 16)
 	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 17)
 	companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 18)
-	companyPlanCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 19)
-	companyPlanCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 20)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupAmount                  = big.NewInt(1 << 21)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupEnabled                 = big.NewInt(1 << 22)
-	companyPlanCreditGrantViewFieldCompanyAutoTopupThresholdCredits        = big.NewInt(1 << 23)
-	companyPlanCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 24)
-	companyPlanCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 25)
-	companyPlanCreditGrantViewFieldCredit                                  = big.NewInt(1 << 26)
-	companyPlanCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 27)
-	companyPlanCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 28)
-	companyPlanCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 29)
-	companyPlanCreditGrantViewFieldCreditID                                = big.NewInt(1 << 30)
-	companyPlanCreditGrantViewFieldCreditName                              = big.NewInt(1 << 31)
-	companyPlanCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 32)
-	companyPlanCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 33)
-	companyPlanCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 34)
-	companyPlanCreditGrantViewFieldID                                      = big.NewInt(1 << 35)
-	companyPlanCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 36)
-	companyPlanCreditGrantViewFieldPlan                                    = big.NewInt(1 << 37)
-	companyPlanCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 38)
-	companyPlanCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 39)
-	companyPlanCreditGrantViewFieldPluralName                              = big.NewInt(1 << 40)
-	companyPlanCreditGrantViewFieldPrice                                   = big.NewInt(1 << 41)
-	companyPlanCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 42)
-	companyPlanCreditGrantViewFieldResetStart                              = big.NewInt(1 << 43)
-	companyPlanCreditGrantViewFieldResetType                               = big.NewInt(1 << 44)
-	companyPlanCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 45)
-	companyPlanCreditGrantViewFieldScaling                                 = big.NewInt(1 << 46)
-	companyPlanCreditGrantViewFieldSingularName                            = big.NewInt(1 << 47)
-	companyPlanCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 48)
+	companyPlanCreditGrantViewFieldBillingCreditPostpaidUserControlled     = big.NewInt(1 << 19)
+	companyPlanCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 20)
+	companyPlanCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 21)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupAmount                  = big.NewInt(1 << 22)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupEnabled                 = big.NewInt(1 << 23)
+	companyPlanCreditGrantViewFieldCompanyAutoTopupThresholdCredits        = big.NewInt(1 << 24)
+	companyPlanCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 25)
+	companyPlanCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 26)
+	companyPlanCreditGrantViewFieldCredit                                  = big.NewInt(1 << 27)
+	companyPlanCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 28)
+	companyPlanCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 29)
+	companyPlanCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 30)
+	companyPlanCreditGrantViewFieldCreditID                                = big.NewInt(1 << 31)
+	companyPlanCreditGrantViewFieldCreditName                              = big.NewInt(1 << 32)
+	companyPlanCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 33)
+	companyPlanCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 34)
+	companyPlanCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 35)
+	companyPlanCreditGrantViewFieldID                                      = big.NewInt(1 << 36)
+	companyPlanCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 37)
+	companyPlanCreditGrantViewFieldPlan                                    = big.NewInt(1 << 38)
+	companyPlanCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 39)
+	companyPlanCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 40)
+	companyPlanCreditGrantViewFieldPluralName                              = big.NewInt(1 << 41)
+	companyPlanCreditGrantViewFieldPrice                                   = big.NewInt(1 << 42)
+	companyPlanCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 43)
+	companyPlanCreditGrantViewFieldResetStart                              = big.NewInt(1 << 44)
+	companyPlanCreditGrantViewFieldResetType                               = big.NewInt(1 << 45)
+	companyPlanCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 46)
+	companyPlanCreditGrantViewFieldScaling                                 = big.NewInt(1 << 47)
+	companyPlanCreditGrantViewFieldSingularName                            = big.NewInt(1 << 48)
+	companyPlanCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 49)
 )
 
 type CompanyPlanCreditGrantView struct {
@@ -14003,6 +14057,7 @@ type CompanyPlanCreditGrantView struct {
 	BillingCreditPostpaidEnabled            bool                                `json:"billing_credit_postpaid_enabled" url:"billing_credit_postpaid_enabled"`
 	BillingCreditPostpaidRatePerUnit        *int64                              `json:"billing_credit_postpaid_rate_per_unit,omitempty" url:"billing_credit_postpaid_rate_per_unit,omitempty"`
 	BillingCreditPostpaidRatePerUnitDecimal *string                             `json:"billing_credit_postpaid_rate_per_unit_decimal,omitempty" url:"billing_credit_postpaid_rate_per_unit_decimal,omitempty"`
+	BillingCreditPostpaidUserControlled     bool                                `json:"billing_credit_postpaid_user_controlled" url:"billing_credit_postpaid_user_controlled"`
 	BillingMode                             BillingPlanCreditGrantBillingMode   `json:"billing_mode" url:"billing_mode"`
 	BillingProductPriceID                   *string                             `json:"billing_product_price_id,omitempty" url:"billing_product_price_id,omitempty"`
 	CompanyAutoTopupAmount                  *int64                              `json:"company_auto_topup_amount,omitempty" url:"company_auto_topup_amount,omitempty"`
@@ -14177,6 +14232,13 @@ func (c *CompanyPlanCreditGrantView) GetBillingCreditPostpaidRatePerUnitDecimal(
 		return nil
 	}
 	return c.BillingCreditPostpaidRatePerUnitDecimal
+}
+
+func (c *CompanyPlanCreditGrantView) GetBillingCreditPostpaidUserControlled() bool {
+	if c == nil {
+		return false
+	}
+	return c.BillingCreditPostpaidUserControlled
 }
 
 func (c *CompanyPlanCreditGrantView) GetBillingMode() BillingPlanCreditGrantBillingMode {
@@ -14536,6 +14598,13 @@ func (c *CompanyPlanCreditGrantView) SetBillingCreditPostpaidRatePerUnit(billing
 func (c *CompanyPlanCreditGrantView) SetBillingCreditPostpaidRatePerUnitDecimal(billingCreditPostpaidRatePerUnitDecimal *string) {
 	c.BillingCreditPostpaidRatePerUnitDecimal = billingCreditPostpaidRatePerUnitDecimal
 	c.require(companyPlanCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal)
+}
+
+// SetBillingCreditPostpaidUserControlled sets the BillingCreditPostpaidUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyPlanCreditGrantView) SetBillingCreditPostpaidUserControlled(billingCreditPostpaidUserControlled bool) {
+	c.BillingCreditPostpaidUserControlled = billingCreditPostpaidUserControlled
+	c.require(companyPlanCreditGrantViewFieldBillingCreditPostpaidUserControlled)
 }
 
 // SetBillingMode sets the BillingMode field and marks it as non-optional;
@@ -18929,16 +18998,17 @@ var (
 	createBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 27)
 	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 28)
 	createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 29)
-	createBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 30)
-	createBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 31)
-	createBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 32)
-	createBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 33)
-	createBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 34)
-	createBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 35)
-	createBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 36)
-	createBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 37)
-	createBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 38)
-	createBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 39)
+	createBillingPlanCreditGrantRequestBodyFieldPostpaidUserControlled     = big.NewInt(1 << 30)
+	createBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 31)
+	createBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 32)
+	createBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 33)
+	createBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 34)
+	createBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 35)
+	createBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 36)
+	createBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 37)
+	createBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 38)
+	createBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 39)
+	createBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 40)
 )
 
 type CreateBillingPlanCreditGrantRequestBody struct {
@@ -18984,6 +19054,8 @@ type CreateBillingPlanCreditGrantRequestBody struct {
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
 	// Decimal string form of postpaid_rate_per_unit, for rates finer than one minor unit (for example 0.0002). Takes precedence over postpaid_rate_per_unit when both are set, matching how the credit's own price_per_unit_decimal behaves.
 	PostpaidRatePerUnitDecimal *string `json:"postpaid_rate_per_unit_decimal,omitempty" url:"postpaid_rate_per_unit_decimal,omitempty"`
+	// Whether companies on this plan may turn billing in arrears off for this credit, which stops their usage at a zero balance. An admin can also turn it off or back on for one company, and the company can change it again.
+	PostpaidUserControlled *bool `json:"postpaid_user_controlled,omitempty" url:"postpaid_user_controlled,omitempty"`
 	// Tier table pricing the credits on this grant, cheapest bound first, the last tier unbounded. Give this instead of unit_price to charge a rate that changes with the number of credits on the invoice. Requires tier_mode.
 	PriceTiers   []*CreditGrantPriceTierRequestBody `json:"price_tiers,omitempty" url:"price_tiers,omitempty"`
 	ResetCadence BillingPlanCreditGrantResetCadence `json:"reset_cadence" url:"reset_cadence"`
@@ -19210,6 +19282,13 @@ func (c *CreateBillingPlanCreditGrantRequestBody) GetPostpaidRatePerUnitDecimal(
 		return nil
 	}
 	return c.PostpaidRatePerUnitDecimal
+}
+
+func (c *CreateBillingPlanCreditGrantRequestBody) GetPostpaidUserControlled() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.PostpaidUserControlled
 }
 
 func (c *CreateBillingPlanCreditGrantRequestBody) GetPriceTiers() []*CreditGrantPriceTierRequestBody {
@@ -19506,6 +19585,13 @@ func (c *CreateBillingPlanCreditGrantRequestBody) SetPostpaidRatePerUnit(postpai
 func (c *CreateBillingPlanCreditGrantRequestBody) SetPostpaidRatePerUnitDecimal(postpaidRatePerUnitDecimal *string) {
 	c.PostpaidRatePerUnitDecimal = postpaidRatePerUnitDecimal
 	c.require(createBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal)
+}
+
+// SetPostpaidUserControlled sets the PostpaidUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateBillingPlanCreditGrantRequestBody) SetPostpaidUserControlled(postpaidUserControlled *bool) {
+	c.PostpaidUserControlled = postpaidUserControlled
+	c.require(createBillingPlanCreditGrantRequestBodyFieldPostpaidUserControlled)
 }
 
 // SetPriceTiers sets the PriceTiers field and marks it as non-optional;
@@ -19869,23 +19955,33 @@ func (c *CreateEntitlementReqCommon) String() string {
 }
 
 var (
-	createPlanRequestBodyFieldDescription = big.NewInt(1 << 0)
-	createPlanRequestBodyFieldIcon        = big.NewInt(1 << 1)
-	createPlanRequestBodyFieldName        = big.NewInt(1 << 2)
-	createPlanRequestBodyFieldPlanType    = big.NewInt(1 << 3)
+	createPlanRequestBodyFieldBillingProvider = big.NewInt(1 << 0)
+	createPlanRequestBodyFieldDescription     = big.NewInt(1 << 1)
+	createPlanRequestBodyFieldIcon            = big.NewInt(1 << 2)
+	createPlanRequestBodyFieldName            = big.NewInt(1 << 3)
+	createPlanRequestBodyFieldPlanType        = big.NewInt(1 << 4)
 )
 
 type CreatePlanRequestBody struct {
-	Description *string   `json:"description,omitempty" url:"description,omitempty"`
-	Icon        *PlanIcon `json:"icon,omitempty" url:"icon,omitempty"`
-	Name        string    `json:"name" url:"name"`
-	PlanType    PlanType  `json:"plan_type" url:"plan_type"`
+	// Who bills the plan in this environment: stripe or schematic. Schematic needs Schematic Billing on, and Stripe needs a Stripe connection that bills. Omit it to bill through the environment's default provider.
+	BillingProvider *BillingProviderType `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	Description     *string              `json:"description,omitempty" url:"description,omitempty"`
+	Icon            *PlanIcon            `json:"icon,omitempty" url:"icon,omitempty"`
+	Name            string               `json:"name" url:"name"`
+	PlanType        PlanType             `json:"plan_type" url:"plan_type"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CreatePlanRequestBody) GetBillingProvider() *BillingProviderType {
+	if c == nil {
+		return nil
+	}
+	return c.BillingProvider
 }
 
 func (c *CreatePlanRequestBody) GetDescription() *string {
@@ -19930,6 +20026,13 @@ func (c *CreatePlanRequestBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	c.explicitFields = next
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreatePlanRequestBody) SetBillingProvider(billingProvider *BillingProviderType) {
+	c.BillingProvider = billingProvider
+	c.require(createPlanRequestBodyFieldBillingProvider)
 }
 
 // SetDescription sets the Description field and marks it as non-optional;
@@ -22834,42 +22937,51 @@ func (c CustomPlanActivationStrategy) Ptr() *CustomPlanActivationStrategy {
 
 var (
 	customPlanBillingResponseDataFieldActivationStrategy = big.NewInt(1 << 0)
-	customPlanBillingResponseDataFieldBillingCycleAnchor = big.NewInt(1 << 1)
-	customPlanBillingResponseDataFieldBillingEntityID    = big.NewInt(1 << 2)
-	customPlanBillingResponseDataFieldBillingStartDate   = big.NewInt(1 << 3)
-	customPlanBillingResponseDataFieldCheckoutID         = big.NewInt(1 << 4)
-	customPlanBillingResponseDataFieldCompanyID          = big.NewInt(1 << 5)
-	customPlanBillingResponseDataFieldCreatedAt          = big.NewInt(1 << 6)
-	customPlanBillingResponseDataFieldDaysUntilDue       = big.NewInt(1 << 7)
-	customPlanBillingResponseDataFieldEndDate            = big.NewInt(1 << 8)
-	customPlanBillingResponseDataFieldExternalInvoiceID  = big.NewInt(1 << 9)
-	customPlanBillingResponseDataFieldID                 = big.NewInt(1 << 10)
-	customPlanBillingResponseDataFieldMigrationID        = big.NewInt(1 << 11)
-	customPlanBillingResponseDataFieldPaidAt             = big.NewInt(1 << 12)
-	customPlanBillingResponseDataFieldPlanBillingSource  = big.NewInt(1 << 13)
-	customPlanBillingResponseDataFieldPlanID             = big.NewInt(1 << 14)
-	customPlanBillingResponseDataFieldProblems           = big.NewInt(1 << 15)
-	customPlanBillingResponseDataFieldProrateFirstPeriod = big.NewInt(1 << 16)
-	customPlanBillingResponseDataFieldPublishedAt        = big.NewInt(1 << 17)
-	customPlanBillingResponseDataFieldSendInvoice        = big.NewInt(1 << 18)
-	customPlanBillingResponseDataFieldStatus             = big.NewInt(1 << 19)
-	customPlanBillingResponseDataFieldStripeInvoiceURL   = big.NewInt(1 << 20)
-	customPlanBillingResponseDataFieldUpdatedAt          = big.NewInt(1 << 21)
+	customPlanBillingResponseDataFieldAwaitingStart      = big.NewInt(1 << 1)
+	customPlanBillingResponseDataFieldBillingCycleAnchor = big.NewInt(1 << 2)
+	customPlanBillingResponseDataFieldBillingEntityID    = big.NewInt(1 << 3)
+	customPlanBillingResponseDataFieldBillingStartDate   = big.NewInt(1 << 4)
+	customPlanBillingResponseDataFieldCheckoutID         = big.NewInt(1 << 5)
+	customPlanBillingResponseDataFieldCollectionMethod   = big.NewInt(1 << 6)
+	customPlanBillingResponseDataFieldCompanyID          = big.NewInt(1 << 7)
+	customPlanBillingResponseDataFieldCouponExternalID   = big.NewInt(1 << 8)
+	customPlanBillingResponseDataFieldCreatedAt          = big.NewInt(1 << 9)
+	customPlanBillingResponseDataFieldDaysUntilDue       = big.NewInt(1 << 10)
+	customPlanBillingResponseDataFieldEndDate            = big.NewInt(1 << 11)
+	customPlanBillingResponseDataFieldExternalInvoiceID  = big.NewInt(1 << 12)
+	customPlanBillingResponseDataFieldID                 = big.NewInt(1 << 13)
+	customPlanBillingResponseDataFieldMigrationID        = big.NewInt(1 << 14)
+	customPlanBillingResponseDataFieldPaidAt             = big.NewInt(1 << 15)
+	customPlanBillingResponseDataFieldPlanBillingSource  = big.NewInt(1 << 16)
+	customPlanBillingResponseDataFieldPlanID             = big.NewInt(1 << 17)
+	customPlanBillingResponseDataFieldProblems           = big.NewInt(1 << 18)
+	customPlanBillingResponseDataFieldProrateFirstPeriod = big.NewInt(1 << 19)
+	customPlanBillingResponseDataFieldPublishedAt        = big.NewInt(1 << 20)
+	customPlanBillingResponseDataFieldSendInvoice        = big.NewInt(1 << 21)
+	customPlanBillingResponseDataFieldStatus             = big.NewInt(1 << 22)
+	customPlanBillingResponseDataFieldStripeInvoiceURL   = big.NewInt(1 << 23)
+	customPlanBillingResponseDataFieldUpdatedAt          = big.NewInt(1 << 24)
 )
 
 type CustomPlanBillingResponseData struct {
 	ActivationStrategy CustomPlanActivationStrategy `json:"activation_strategy" url:"activation_strategy"`
+	// True while a first publish waits for its billing_start_date. No subscription exists yet, the company stays on its current plan, and the subscription starts on that date. Cancel it with the cancel endpoint.
+	AwaitingStart bool `json:"awaiting_start" url:"awaiting_start"`
 	// The billing period renewal date pinned when the subscription started, when one was set. When no invoice exists yet, the first invoice is raised on this date.
 	BillingCycleAnchor *time.Time `json:"billing_cycle_anchor,omitempty" url:"billing_cycle_anchor,omitempty"`
 	// The company that pays for the subscription, when it isn't the plan's company. Null when the company pays for itself.
 	BillingEntityID *string `json:"billing_entity_id,omitempty" url:"billing_entity_id,omitempty"`
-	// The date the contract term starts, when the operator pinned one. A past date was backdated onto the subscription so the first period runs from the contract date rather than from finalization.
+	// The date the contract term starts, when the operator pinned one. A past date was backdated onto the subscription so the first period runs from the contract date rather than from finalization. While awaiting_start is true, the date the subscription will start.
 	BillingStartDate *time.Time `json:"billing_start_date,omitempty" url:"billing_start_date,omitempty"`
 	// The checkout this billing record was created from, when it was created from one.
-	CheckoutID   *string   `json:"checkout_id,omitempty" url:"checkout_id,omitempty"`
-	CompanyID    string    `json:"company_id" url:"company_id"`
-	CreatedAt    time.Time `json:"created_at" url:"created_at"`
-	DaysUntilDue int64     `json:"days_until_due" url:"days_until_due"`
+	CheckoutID *string `json:"checkout_id,omitempty" url:"checkout_id,omitempty"`
+	// How the invoices this record covers are collected: sent to the customer, or charged to the payment method on file.
+	CollectionMethod BillingCollectionMethod `json:"collection_method" url:"collection_method"`
+	CompanyID        string                  `json:"company_id" url:"company_id"`
+	// The Stripe coupon this record applies, when it has one.
+	CouponExternalID *string   `json:"coupon_external_id,omitempty" url:"coupon_external_id,omitempty"`
+	CreatedAt        time.Time `json:"created_at" url:"created_at"`
+	DaysUntilDue     int64     `json:"days_until_due" url:"days_until_due"`
 	// When a custom plan that doesn't renew ends: the renewal the subscription stops on and the company moves to the fallback plan. Null for a plan that renews.
 	EndDate           *time.Time `json:"end_date,omitempty" url:"end_date,omitempty"`
 	ExternalInvoiceID *string    `json:"external_invoice_id,omitempty" url:"external_invoice_id,omitempty"`
@@ -22904,6 +23016,13 @@ func (c *CustomPlanBillingResponseData) GetActivationStrategy() CustomPlanActiva
 	return c.ActivationStrategy
 }
 
+func (c *CustomPlanBillingResponseData) GetAwaitingStart() bool {
+	if c == nil {
+		return false
+	}
+	return c.AwaitingStart
+}
+
 func (c *CustomPlanBillingResponseData) GetBillingCycleAnchor() *time.Time {
 	if c == nil {
 		return nil
@@ -22932,11 +23051,25 @@ func (c *CustomPlanBillingResponseData) GetCheckoutID() *string {
 	return c.CheckoutID
 }
 
+func (c *CustomPlanBillingResponseData) GetCollectionMethod() BillingCollectionMethod {
+	if c == nil {
+		return ""
+	}
+	return c.CollectionMethod
+}
+
 func (c *CustomPlanBillingResponseData) GetCompanyID() string {
 	if c == nil {
 		return ""
 	}
 	return c.CompanyID
+}
+
+func (c *CustomPlanBillingResponseData) GetCouponExternalID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CouponExternalID
 }
 
 func (c *CustomPlanBillingResponseData) GetCreatedAt() time.Time {
@@ -23074,6 +23207,13 @@ func (c *CustomPlanBillingResponseData) SetActivationStrategy(activationStrategy
 	c.require(customPlanBillingResponseDataFieldActivationStrategy)
 }
 
+// SetAwaitingStart sets the AwaitingStart field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomPlanBillingResponseData) SetAwaitingStart(awaitingStart bool) {
+	c.AwaitingStart = awaitingStart
+	c.require(customPlanBillingResponseDataFieldAwaitingStart)
+}
+
 // SetBillingCycleAnchor sets the BillingCycleAnchor field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CustomPlanBillingResponseData) SetBillingCycleAnchor(billingCycleAnchor *time.Time) {
@@ -23102,11 +23242,25 @@ func (c *CustomPlanBillingResponseData) SetCheckoutID(checkoutID *string) {
 	c.require(customPlanBillingResponseDataFieldCheckoutID)
 }
 
+// SetCollectionMethod sets the CollectionMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomPlanBillingResponseData) SetCollectionMethod(collectionMethod BillingCollectionMethod) {
+	c.CollectionMethod = collectionMethod
+	c.require(customPlanBillingResponseDataFieldCollectionMethod)
+}
+
 // SetCompanyID sets the CompanyID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CustomPlanBillingResponseData) SetCompanyID(companyID string) {
 	c.CompanyID = companyID
 	c.require(customPlanBillingResponseDataFieldCompanyID)
+}
+
+// SetCouponExternalID sets the CouponExternalID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomPlanBillingResponseData) SetCouponExternalID(couponExternalID *string) {
+	c.CouponExternalID = couponExternalID
+	c.require(customPlanBillingResponseDataFieldCouponExternalID)
 }
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
@@ -32044,6 +32198,184 @@ func (m MigrationProrationBehavior) Ptr() *MigrationProrationBehavior {
 	return &m
 }
 
+var (
+	nextTermFailureResponseDataFieldErrorMessage    = big.NewInt(1 << 0)
+	nextTermFailureResponseDataFieldMigrationID     = big.NewInt(1 << 1)
+	nextTermFailureResponseDataFieldPlanID          = big.NewInt(1 << 2)
+	nextTermFailureResponseDataFieldStarted         = big.NewInt(1 << 3)
+	nextTermFailureResponseDataFieldStartsAt        = big.NewInt(1 << 4)
+	nextTermFailureResponseDataFieldToPlanVersionID = big.NewInt(1 << 5)
+)
+
+type NextTermFailureResponseData struct {
+	// What Stripe said when the next term was last tried, if it was.
+	ErrorMessage *string `json:"error_message,omitempty" url:"error_message,omitempty"`
+	// The next term's migration. Retry with its retry-next-term endpoint before the start, cancel it with its cancel endpoint, and after the start reopen its version as a draft with its reopen-next-term endpoint.
+	MigrationID string `json:"migration_id" url:"migration_id"`
+	// The custom plan the next term belongs to. The company may have left it if the current term ended.
+	PlanID string `json:"plan_id" url:"plan_id"`
+	// True once the start has passed. The subscription renewed or ended on the current term, and the next term can't be retried.
+	Started         bool       `json:"started" url:"started"`
+	StartsAt        *time.Time `json:"starts_at,omitempty" url:"starts_at,omitempty"`
+	ToPlanVersionID string     `json:"to_plan_version_id" url:"to_plan_version_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NextTermFailureResponseData) GetErrorMessage() *string {
+	if n == nil {
+		return nil
+	}
+	return n.ErrorMessage
+}
+
+func (n *NextTermFailureResponseData) GetMigrationID() string {
+	if n == nil {
+		return ""
+	}
+	return n.MigrationID
+}
+
+func (n *NextTermFailureResponseData) GetPlanID() string {
+	if n == nil {
+		return ""
+	}
+	return n.PlanID
+}
+
+func (n *NextTermFailureResponseData) GetStarted() bool {
+	if n == nil {
+		return false
+	}
+	return n.Started
+}
+
+func (n *NextTermFailureResponseData) GetStartsAt() *time.Time {
+	if n == nil {
+		return nil
+	}
+	return n.StartsAt
+}
+
+func (n *NextTermFailureResponseData) GetToPlanVersionID() string {
+	if n == nil {
+		return ""
+	}
+	return n.ToPlanVersionID
+}
+
+func (n *NextTermFailureResponseData) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NextTermFailureResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if n.explicitFields != nil {
+		next.Set(n.explicitFields)
+	}
+	next.Or(next, field)
+	n.explicitFields = next
+}
+
+// SetErrorMessage sets the ErrorMessage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetErrorMessage(errorMessage *string) {
+	n.ErrorMessage = errorMessage
+	n.require(nextTermFailureResponseDataFieldErrorMessage)
+}
+
+// SetMigrationID sets the MigrationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetMigrationID(migrationID string) {
+	n.MigrationID = migrationID
+	n.require(nextTermFailureResponseDataFieldMigrationID)
+}
+
+// SetPlanID sets the PlanID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetPlanID(planID string) {
+	n.PlanID = planID
+	n.require(nextTermFailureResponseDataFieldPlanID)
+}
+
+// SetStarted sets the Started field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetStarted(started bool) {
+	n.Started = started
+	n.require(nextTermFailureResponseDataFieldStarted)
+}
+
+// SetStartsAt sets the StartsAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetStartsAt(startsAt *time.Time) {
+	n.StartsAt = startsAt
+	n.require(nextTermFailureResponseDataFieldStartsAt)
+}
+
+// SetToPlanVersionID sets the ToPlanVersionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NextTermFailureResponseData) SetToPlanVersionID(toPlanVersionID string) {
+	n.ToPlanVersionID = toPlanVersionID
+	n.require(nextTermFailureResponseDataFieldToPlanVersionID)
+}
+
+func (n *NextTermFailureResponseData) UnmarshalJSON(data []byte) error {
+	type embed NextTermFailureResponseData
+	var unmarshaler = struct {
+		embed
+		StartsAt *internal.DateTime `json:"starts_at,omitempty"`
+	}{
+		embed: embed(*n),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*n = NextTermFailureResponseData(unmarshaler.embed)
+	n.StartsAt = unmarshaler.StartsAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NextTermFailureResponseData) MarshalJSON() ([]byte, error) {
+	type embed NextTermFailureResponseData
+	var marshaler = struct {
+		embed
+		StartsAt *internal.DateTime `json:"starts_at,omitempty"`
+	}{
+		embed:    embed(*n),
+		StartsAt: internal.NewOptionalDateTime(n.StartsAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NextTermFailureResponseData) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
 type PaymentGating string
 
 const (
@@ -32690,30 +33022,36 @@ func (p *PaymentMethodResponseData) String() string {
 
 var (
 	pendingMigrationResponseDataFieldEffectiveAt         = big.NewInt(1 << 0)
-	pendingMigrationResponseDataFieldMigrationID         = big.NewInt(1 << 1)
-	pendingMigrationResponseDataFieldProrationBehavior   = big.NewInt(1 << 2)
-	pendingMigrationResponseDataFieldScheduledFor        = big.NewInt(1 << 3)
-	pendingMigrationResponseDataFieldStrategy            = big.NewInt(1 << 4)
-	pendingMigrationResponseDataFieldToPlanID            = big.NewInt(1 << 5)
-	pendingMigrationResponseDataFieldToPlanName          = big.NewInt(1 << 6)
-	pendingMigrationResponseDataFieldToPlanVersionID     = big.NewInt(1 << 7)
-	pendingMigrationResponseDataFieldToPlanVersionNumber = big.NewInt(1 << 8)
+	pendingMigrationResponseDataFieldEndsAt              = big.NewInt(1 << 1)
+	pendingMigrationResponseDataFieldMigrationID         = big.NewInt(1 << 2)
+	pendingMigrationResponseDataFieldProrationBehavior   = big.NewInt(1 << 3)
+	pendingMigrationResponseDataFieldScheduledFor        = big.NewInt(1 << 4)
+	pendingMigrationResponseDataFieldStrategy            = big.NewInt(1 << 5)
+	pendingMigrationResponseDataFieldTerm                = big.NewInt(1 << 6)
+	pendingMigrationResponseDataFieldToPlanID            = big.NewInt(1 << 7)
+	pendingMigrationResponseDataFieldToPlanName          = big.NewInt(1 << 8)
+	pendingMigrationResponseDataFieldToPlanVersionID     = big.NewInt(1 << 9)
+	pendingMigrationResponseDataFieldToPlanVersionNumber = big.NewInt(1 << 10)
 )
 
 type PendingMigrationResponseData struct {
 	// When the company moves to the new version: the migration's date for a scheduled migration, or the end of the company's current billing period. Null when no date can be named yet, for example when the company's only subscription is past due or set to cancel; the company then moves at the next opportunity.
 	EffectiveAt *time.Time `json:"effective_at,omitempty" url:"effective_at,omitempty"`
+	// For a next term (term next_term) whose version doesn't renew, when the term ends and the subscription is canceled. Null when it renews, and for a change to the current term.
+	EndsAt      *time.Time `json:"ends_at,omitempty" url:"ends_at,omitempty"`
 	MigrationID string     `json:"migration_id" url:"migration_id"`
 	// How the price difference is billed when the company moves. Always none for an end-of-billing-period migration.
 	ProrationBehavior *MigrationProrationBehavior `json:"proration_behavior,omitempty" url:"proration_behavior,omitempty"`
 	// Deprecated; use effective_at, which carries the same value.
 	ScheduledFor *time.Time `json:"scheduled_for,omitempty" url:"scheduled_for,omitempty"`
 	// Whether the company moves at the end of its billing period (end_of_billing_period) or on a specific date (scheduled). The type is shared with plan version migrations, but only those two values appear here: this view lists deferred migrations only, so an immediate migration is never shown, even while it is pending.
-	Strategy            PlanVersionMigrationStrategy `json:"strategy" url:"strategy"`
-	ToPlanID            string                       `json:"to_plan_id" url:"to_plan_id"`
-	ToPlanName          string                       `json:"to_plan_name" url:"to_plan_name"`
-	ToPlanVersionID     string                       `json:"to_plan_version_id" url:"to_plan_version_id"`
-	ToPlanVersionNumber *int64                       `json:"to_plan_version_number,omitempty" url:"to_plan_version_number,omitempty"`
+	Strategy PlanVersionMigrationStrategy `json:"strategy" url:"strategy"`
+	// Whether the move changes the company's current term (current_term) or starts its next term as a new version of its custom plan (next_term). A next term starts at effective_at.
+	Term                PlanVersionTerm `json:"term" url:"term"`
+	ToPlanID            string          `json:"to_plan_id" url:"to_plan_id"`
+	ToPlanName          string          `json:"to_plan_name" url:"to_plan_name"`
+	ToPlanVersionID     string          `json:"to_plan_version_id" url:"to_plan_version_id"`
+	ToPlanVersionNumber *int64          `json:"to_plan_version_number,omitempty" url:"to_plan_version_number,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -32727,6 +33065,13 @@ func (p *PendingMigrationResponseData) GetEffectiveAt() *time.Time {
 		return nil
 	}
 	return p.EffectiveAt
+}
+
+func (p *PendingMigrationResponseData) GetEndsAt() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.EndsAt
 }
 
 func (p *PendingMigrationResponseData) GetMigrationID() string {
@@ -32755,6 +33100,13 @@ func (p *PendingMigrationResponseData) GetStrategy() PlanVersionMigrationStrateg
 		return ""
 	}
 	return p.Strategy
+}
+
+func (p *PendingMigrationResponseData) GetTerm() PlanVersionTerm {
+	if p == nil {
+		return ""
+	}
+	return p.Term
 }
 
 func (p *PendingMigrationResponseData) GetToPlanID() string {
@@ -32808,6 +33160,13 @@ func (p *PendingMigrationResponseData) SetEffectiveAt(effectiveAt *time.Time) {
 	p.require(pendingMigrationResponseDataFieldEffectiveAt)
 }
 
+// SetEndsAt sets the EndsAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PendingMigrationResponseData) SetEndsAt(endsAt *time.Time) {
+	p.EndsAt = endsAt
+	p.require(pendingMigrationResponseDataFieldEndsAt)
+}
+
 // SetMigrationID sets the MigrationID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PendingMigrationResponseData) SetMigrationID(migrationID string) {
@@ -32834,6 +33193,13 @@ func (p *PendingMigrationResponseData) SetScheduledFor(scheduledFor *time.Time) 
 func (p *PendingMigrationResponseData) SetStrategy(strategy PlanVersionMigrationStrategy) {
 	p.Strategy = strategy
 	p.require(pendingMigrationResponseDataFieldStrategy)
+}
+
+// SetTerm sets the Term field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PendingMigrationResponseData) SetTerm(term PlanVersionTerm) {
+	p.Term = term
+	p.require(pendingMigrationResponseDataFieldTerm)
 }
 
 // SetToPlanID sets the ToPlanID field and marks it as non-optional;
@@ -32869,6 +33235,7 @@ func (p *PendingMigrationResponseData) UnmarshalJSON(data []byte) error {
 	var unmarshaler = struct {
 		embed
 		EffectiveAt  *internal.DateTime `json:"effective_at,omitempty"`
+		EndsAt       *internal.DateTime `json:"ends_at,omitempty"`
 		ScheduledFor *internal.DateTime `json:"scheduled_for,omitempty"`
 	}{
 		embed: embed(*p),
@@ -32878,6 +33245,7 @@ func (p *PendingMigrationResponseData) UnmarshalJSON(data []byte) error {
 	}
 	*p = PendingMigrationResponseData(unmarshaler.embed)
 	p.EffectiveAt = unmarshaler.EffectiveAt.TimePtr()
+	p.EndsAt = unmarshaler.EndsAt.TimePtr()
 	p.ScheduledFor = unmarshaler.ScheduledFor.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *p)
 	if err != nil {
@@ -32893,10 +33261,12 @@ func (p *PendingMigrationResponseData) MarshalJSON() ([]byte, error) {
 	var marshaler = struct {
 		embed
 		EffectiveAt  *internal.DateTime `json:"effective_at,omitempty"`
+		EndsAt       *internal.DateTime `json:"ends_at,omitempty"`
 		ScheduledFor *internal.DateTime `json:"scheduled_for,omitempty"`
 	}{
 		embed:        embed(*p),
 		EffectiveAt:  internal.NewOptionalDateTime(p.EffectiveAt),
+		EndsAt:       internal.NewOptionalDateTime(p.EndsAt),
 		ScheduledFor: internal.NewOptionalDateTime(p.ScheduledFor),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
@@ -33087,33 +33457,34 @@ var (
 	planCreditGrantViewFieldBillingCreditPostpaidEnabled            = big.NewInt(1 << 16)
 	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnit        = big.NewInt(1 << 17)
 	planCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal = big.NewInt(1 << 18)
-	planCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 19)
-	planCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 20)
-	planCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 21)
-	planCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 22)
-	planCreditGrantViewFieldCredit                                  = big.NewInt(1 << 23)
-	planCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 24)
-	planCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 25)
-	planCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 26)
-	planCreditGrantViewFieldCreditID                                = big.NewInt(1 << 27)
-	planCreditGrantViewFieldCreditName                              = big.NewInt(1 << 28)
-	planCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 29)
-	planCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 30)
-	planCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 31)
-	planCreditGrantViewFieldID                                      = big.NewInt(1 << 32)
-	planCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 33)
-	planCreditGrantViewFieldPlan                                    = big.NewInt(1 << 34)
-	planCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 35)
-	planCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 36)
-	planCreditGrantViewFieldPluralName                              = big.NewInt(1 << 37)
-	planCreditGrantViewFieldPrice                                   = big.NewInt(1 << 38)
-	planCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 39)
-	planCreditGrantViewFieldResetStart                              = big.NewInt(1 << 40)
-	planCreditGrantViewFieldResetType                               = big.NewInt(1 << 41)
-	planCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 42)
-	planCreditGrantViewFieldScaling                                 = big.NewInt(1 << 43)
-	planCreditGrantViewFieldSingularName                            = big.NewInt(1 << 44)
-	planCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 45)
+	planCreditGrantViewFieldBillingCreditPostpaidUserControlled     = big.NewInt(1 << 19)
+	planCreditGrantViewFieldBillingMode                             = big.NewInt(1 << 20)
+	planCreditGrantViewFieldBillingProductPriceID                   = big.NewInt(1 << 21)
+	planCreditGrantViewFieldCompanyCreditAmount                     = big.NewInt(1 << 22)
+	planCreditGrantViewFieldCreatedAt                               = big.NewInt(1 << 23)
+	planCreditGrantViewFieldCredit                                  = big.NewInt(1 << 24)
+	planCreditGrantViewFieldCreditAmount                            = big.NewInt(1 << 25)
+	planCreditGrantViewFieldCreditDescription                       = big.NewInt(1 << 26)
+	planCreditGrantViewFieldCreditIcon                              = big.NewInt(1 << 27)
+	planCreditGrantViewFieldCreditID                                = big.NewInt(1 << 28)
+	planCreditGrantViewFieldCreditName                              = big.NewInt(1 << 29)
+	planCreditGrantViewFieldExpiryType                              = big.NewInt(1 << 30)
+	planCreditGrantViewFieldExpiryUnit                              = big.NewInt(1 << 31)
+	planCreditGrantViewFieldExpiryUnitCount                         = big.NewInt(1 << 32)
+	planCreditGrantViewFieldID                                      = big.NewInt(1 << 33)
+	planCreditGrantViewFieldLicenseID                               = big.NewInt(1 << 34)
+	planCreditGrantViewFieldPlan                                    = big.NewInt(1 << 35)
+	planCreditGrantViewFieldPlanID                                  = big.NewInt(1 << 36)
+	planCreditGrantViewFieldPlanVersionID                           = big.NewInt(1 << 37)
+	planCreditGrantViewFieldPluralName                              = big.NewInt(1 << 38)
+	planCreditGrantViewFieldPrice                                   = big.NewInt(1 << 39)
+	planCreditGrantViewFieldResetCadence                            = big.NewInt(1 << 40)
+	planCreditGrantViewFieldResetStart                              = big.NewInt(1 << 41)
+	planCreditGrantViewFieldResetType                               = big.NewInt(1 << 42)
+	planCreditGrantViewFieldRolloverPercentage                      = big.NewInt(1 << 43)
+	planCreditGrantViewFieldScaling                                 = big.NewInt(1 << 44)
+	planCreditGrantViewFieldSingularName                            = big.NewInt(1 << 45)
+	planCreditGrantViewFieldUpdatedAt                               = big.NewInt(1 << 46)
 )
 
 type PlanCreditGrantView struct {
@@ -33136,6 +33507,7 @@ type PlanCreditGrantView struct {
 	BillingCreditPostpaidEnabled            bool                                `json:"billing_credit_postpaid_enabled" url:"billing_credit_postpaid_enabled"`
 	BillingCreditPostpaidRatePerUnit        *int64                              `json:"billing_credit_postpaid_rate_per_unit,omitempty" url:"billing_credit_postpaid_rate_per_unit,omitempty"`
 	BillingCreditPostpaidRatePerUnitDecimal *string                             `json:"billing_credit_postpaid_rate_per_unit_decimal,omitempty" url:"billing_credit_postpaid_rate_per_unit_decimal,omitempty"`
+	BillingCreditPostpaidUserControlled     bool                                `json:"billing_credit_postpaid_user_controlled" url:"billing_credit_postpaid_user_controlled"`
 	BillingMode                             BillingPlanCreditGrantBillingMode   `json:"billing_mode" url:"billing_mode"`
 	BillingProductPriceID                   *string                             `json:"billing_product_price_id,omitempty" url:"billing_product_price_id,omitempty"`
 	CompanyCreditAmount                     int64                               `json:"company_credit_amount" url:"company_credit_amount"`
@@ -33307,6 +33679,13 @@ func (p *PlanCreditGrantView) GetBillingCreditPostpaidRatePerUnitDecimal() *stri
 		return nil
 	}
 	return p.BillingCreditPostpaidRatePerUnitDecimal
+}
+
+func (p *PlanCreditGrantView) GetBillingCreditPostpaidUserControlled() bool {
+	if p == nil {
+		return false
+	}
+	return p.BillingCreditPostpaidUserControlled
 }
 
 func (p *PlanCreditGrantView) GetBillingMode() BillingPlanCreditGrantBillingMode {
@@ -33645,6 +34024,13 @@ func (p *PlanCreditGrantView) SetBillingCreditPostpaidRatePerUnit(billingCreditP
 func (p *PlanCreditGrantView) SetBillingCreditPostpaidRatePerUnitDecimal(billingCreditPostpaidRatePerUnitDecimal *string) {
 	p.BillingCreditPostpaidRatePerUnitDecimal = billingCreditPostpaidRatePerUnitDecimal
 	p.require(planCreditGrantViewFieldBillingCreditPostpaidRatePerUnitDecimal)
+}
+
+// SetBillingCreditPostpaidUserControlled sets the BillingCreditPostpaidUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanCreditGrantView) SetBillingCreditPostpaidUserControlled(billingCreditPostpaidUserControlled bool) {
+	p.BillingCreditPostpaidUserControlled = billingCreditPostpaidUserControlled
+	p.require(planCreditGrantViewFieldBillingCreditPostpaidUserControlled)
 }
 
 // SetBillingMode sets the BillingMode field and marks it as non-optional;
@@ -34401,64 +34787,67 @@ var (
 	planDetailResponseDataFieldAudienceType          = big.NewInt(1 << 1)
 	planDetailResponseDataFieldBillingLinkedResource = big.NewInt(1 << 2)
 	planDetailResponseDataFieldBillingProduct        = big.NewInt(1 << 3)
-	planDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 4)
-	planDetailResponseDataFieldCatalogs              = big.NewInt(1 << 5)
-	planDetailResponseDataFieldChargeType            = big.NewInt(1 << 6)
-	planDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 7)
-	planDetailResponseDataFieldCompanyID             = big.NewInt(1 << 8)
-	planDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 9)
-	planDetailResponseDataFieldCompanyName           = big.NewInt(1 << 10)
-	planDetailResponseDataFieldControlledBy          = big.NewInt(1 << 11)
-	planDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 12)
-	planDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 13)
-	planDetailResponseDataFieldCredits               = big.NewInt(1 << 14)
-	planDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 15)
-	planDetailResponseDataFieldDescription           = big.NewInt(1 << 16)
-	planDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 17)
-	planDetailResponseDataFieldEntitlements          = big.NewInt(1 << 18)
-	planDetailResponseDataFieldFeatures              = big.NewInt(1 << 19)
-	planDetailResponseDataFieldIcon                  = big.NewInt(1 << 20)
-	planDetailResponseDataFieldID                    = big.NewInt(1 << 21)
-	planDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 22)
-	planDetailResponseDataFieldIsDefault             = big.NewInt(1 << 23)
-	planDetailResponseDataFieldIsFree                = big.NewInt(1 << 24)
-	planDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 25)
-	planDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 26)
-	planDetailResponseDataFieldName                  = big.NewInt(1 << 27)
-	planDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 28)
-	planDetailResponseDataFieldPlanType              = big.NewInt(1 << 29)
-	planDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 30)
-	planDetailResponseDataFieldTrialDays             = big.NewInt(1 << 31)
-	planDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 32)
-	planDetailResponseDataFieldVersions              = big.NewInt(1 << 33)
-	planDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 34)
+	planDetailResponseDataFieldBillingProvider       = big.NewInt(1 << 4)
+	planDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 5)
+	planDetailResponseDataFieldCatalogs              = big.NewInt(1 << 6)
+	planDetailResponseDataFieldChargeType            = big.NewInt(1 << 7)
+	planDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 8)
+	planDetailResponseDataFieldCompanyID             = big.NewInt(1 << 9)
+	planDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 10)
+	planDetailResponseDataFieldCompanyName           = big.NewInt(1 << 11)
+	planDetailResponseDataFieldControlledBy          = big.NewInt(1 << 12)
+	planDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 13)
+	planDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 14)
+	planDetailResponseDataFieldCredits               = big.NewInt(1 << 15)
+	planDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 16)
+	planDetailResponseDataFieldDescription           = big.NewInt(1 << 17)
+	planDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 18)
+	planDetailResponseDataFieldEntitlements          = big.NewInt(1 << 19)
+	planDetailResponseDataFieldFeatures              = big.NewInt(1 << 20)
+	planDetailResponseDataFieldIcon                  = big.NewInt(1 << 21)
+	planDetailResponseDataFieldID                    = big.NewInt(1 << 22)
+	planDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 23)
+	planDetailResponseDataFieldIsDefault             = big.NewInt(1 << 24)
+	planDetailResponseDataFieldIsFree                = big.NewInt(1 << 25)
+	planDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 26)
+	planDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 27)
+	planDetailResponseDataFieldName                  = big.NewInt(1 << 28)
+	planDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 29)
+	planDetailResponseDataFieldPlanType              = big.NewInt(1 << 30)
+	planDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 31)
+	planDetailResponseDataFieldTrialDays             = big.NewInt(1 << 32)
+	planDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 33)
+	planDetailResponseDataFieldVersions              = big.NewInt(1 << 34)
+	planDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 35)
 )
 
 type PlanDetailResponseData struct {
-	ActiveVersion         *PlanVersionResponseData              `json:"active_version,omitempty" url:"active_version,omitempty"`
-	AudienceType          *string                               `json:"audience_type,omitempty" url:"audience_type,omitempty"`
-	BillingLinkedResource *BillingLinkedResourceResponseData    `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
-	BillingProduct        *BillingProductDetailResponseData     `json:"billing_product,omitempty" url:"billing_product,omitempty"`
-	BillingStrategy       BillingStrategy                       `json:"billing_strategy" url:"billing_strategy"`
-	Catalogs              []*PlanCatalogMembershipResponseData  `json:"catalogs,omitempty" url:"catalogs,omitempty"`
-	ChargeType            ChargeType                            `json:"charge_type" url:"charge_type"`
-	CompanyCount          int64                                 `json:"company_count" url:"company_count"`
-	CompanyID             *string                               `json:"company_id,omitempty" url:"company_id,omitempty"`
-	CompanyLogoURL        *string                               `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	CompanyName           *string                               `json:"company_name,omitempty" url:"company_name,omitempty"`
-	ControlledBy          BillingProviderType                   `json:"controlled_by" url:"controlled_by"`
-	CopiedFromPlanID      *string                               `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
-	CreatedAt             time.Time                             `json:"created_at" url:"created_at"`
-	Credits               []*BillingCreditResponseData          `json:"credits" url:"credits"`
-	CurrencyPrices        []*PlanCurrencyPricesResponseData     `json:"currency_prices" url:"currency_prices"`
-	Description           string                                `json:"description" url:"description"`
-	DraftVersion          *PlanVersionResponseData              `json:"draft_version,omitempty" url:"draft_version,omitempty"`
-	Entitlements          []*PlanEntitlementResponseData        `json:"entitlements,omitempty" url:"entitlements,omitempty"`
-	Features              []*FeatureInPlanResponseData          `json:"features" url:"features"`
-	Icon                  PlanIcon                              `json:"icon" url:"icon"`
-	ID                    string                                `json:"id" url:"id"`
-	IncludedCreditGrants  []*BillingPlanCreditGrantResponseData `json:"included_credit_grants,omitempty" url:"included_credit_grants,omitempty"`
-	IsDefault             bool                                  `json:"is_default" url:"is_default"`
+	ActiveVersion         *PlanVersionResponseData           `json:"active_version,omitempty" url:"active_version,omitempty"`
+	AudienceType          *string                            `json:"audience_type,omitempty" url:"audience_type,omitempty"`
+	BillingLinkedResource *BillingLinkedResourceResponseData `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
+	BillingProduct        *BillingProductDetailResponseData  `json:"billing_product,omitempty" url:"billing_product,omitempty"`
+	// Who bills the plan in this environment: the provider chosen for it here, or else the provider of its prices. Null when the plan has neither in this environment, so its first prices go to the environment's default provider.
+	BillingProvider      *BillingProviderType                  `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	BillingStrategy      BillingStrategy                       `json:"billing_strategy" url:"billing_strategy"`
+	Catalogs             []*PlanCatalogMembershipResponseData  `json:"catalogs,omitempty" url:"catalogs,omitempty"`
+	ChargeType           ChargeType                            `json:"charge_type" url:"charge_type"`
+	CompanyCount         int64                                 `json:"company_count" url:"company_count"`
+	CompanyID            *string                               `json:"company_id,omitempty" url:"company_id,omitempty"`
+	CompanyLogoURL       *string                               `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
+	CompanyName          *string                               `json:"company_name,omitempty" url:"company_name,omitempty"`
+	ControlledBy         BillingProviderType                   `json:"controlled_by" url:"controlled_by"`
+	CopiedFromPlanID     *string                               `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
+	CreatedAt            time.Time                             `json:"created_at" url:"created_at"`
+	Credits              []*BillingCreditResponseData          `json:"credits" url:"credits"`
+	CurrencyPrices       []*PlanCurrencyPricesResponseData     `json:"currency_prices" url:"currency_prices"`
+	Description          string                                `json:"description" url:"description"`
+	DraftVersion         *PlanVersionResponseData              `json:"draft_version,omitempty" url:"draft_version,omitempty"`
+	Entitlements         []*PlanEntitlementResponseData        `json:"entitlements,omitempty" url:"entitlements,omitempty"`
+	Features             []*FeatureInPlanResponseData          `json:"features" url:"features"`
+	Icon                 PlanIcon                              `json:"icon" url:"icon"`
+	ID                   string                                `json:"id" url:"id"`
+	IncludedCreditGrants []*BillingPlanCreditGrantResponseData `json:"included_credit_grants,omitempty" url:"included_credit_grants,omitempty"`
+	IsDefault            bool                                  `json:"is_default" url:"is_default"`
 	// Deprecated: reports the plan's charge type, not its price. Read the plan's prices to tell whether it costs anything, or billing_strategy to tell how it is billed.
 	IsFree         *bool                      `json:"is_free,omitempty" url:"is_free,omitempty"`
 	IsTrialable    bool                       `json:"is_trialable" url:"is_trialable"`
@@ -34505,6 +34894,13 @@ func (p *PlanDetailResponseData) GetBillingProduct() *BillingProductDetailRespon
 		return nil
 	}
 	return p.BillingProduct
+}
+
+func (p *PlanDetailResponseData) GetBillingProvider() *BillingProviderType {
+	if p == nil {
+		return nil
+	}
+	return p.BillingProvider
 }
 
 func (p *PlanDetailResponseData) GetBillingStrategy() BillingStrategy {
@@ -34766,6 +35162,13 @@ func (p *PlanDetailResponseData) SetBillingLinkedResource(billingLinkedResource 
 func (p *PlanDetailResponseData) SetBillingProduct(billingProduct *BillingProductDetailResponseData) {
 	p.BillingProduct = billingProduct
 	p.require(planDetailResponseDataFieldBillingProduct)
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanDetailResponseData) SetBillingProvider(billingProvider *BillingProviderType) {
+	p.BillingProvider = billingProvider
+	p.require(planDetailResponseDataFieldBillingProvider)
 }
 
 // SetBillingStrategy sets the BillingStrategy field and marks it as non-optional;
@@ -35676,71 +36079,74 @@ var (
 	planGroupPlanDetailResponseDataFieldAvailablePeriods      = big.NewInt(1 << 2)
 	planGroupPlanDetailResponseDataFieldBillingLinkedResource = big.NewInt(1 << 3)
 	planGroupPlanDetailResponseDataFieldBillingProduct        = big.NewInt(1 << 4)
-	planGroupPlanDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 5)
-	planGroupPlanDetailResponseDataFieldCatalogs              = big.NewInt(1 << 6)
-	planGroupPlanDetailResponseDataFieldChargeType            = big.NewInt(1 << 7)
-	planGroupPlanDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 8)
-	planGroupPlanDetailResponseDataFieldCompanyID             = big.NewInt(1 << 9)
-	planGroupPlanDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 10)
-	planGroupPlanDetailResponseDataFieldCompanyName           = big.NewInt(1 << 11)
-	planGroupPlanDetailResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 12)
-	planGroupPlanDetailResponseDataFieldControlledBy          = big.NewInt(1 << 13)
-	planGroupPlanDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 14)
-	planGroupPlanDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 15)
-	planGroupPlanDetailResponseDataFieldCredits               = big.NewInt(1 << 16)
-	planGroupPlanDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 17)
-	planGroupPlanDetailResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 18)
-	planGroupPlanDetailResponseDataFieldDescription           = big.NewInt(1 << 19)
-	planGroupPlanDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 20)
-	planGroupPlanDetailResponseDataFieldEntitlements          = big.NewInt(1 << 21)
-	planGroupPlanDetailResponseDataFieldFeatures              = big.NewInt(1 << 22)
-	planGroupPlanDetailResponseDataFieldIcon                  = big.NewInt(1 << 23)
-	planGroupPlanDetailResponseDataFieldID                    = big.NewInt(1 << 24)
-	planGroupPlanDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 25)
-	planGroupPlanDetailResponseDataFieldIsCustom              = big.NewInt(1 << 26)
-	planGroupPlanDetailResponseDataFieldIsDefault             = big.NewInt(1 << 27)
-	planGroupPlanDetailResponseDataFieldIsFree                = big.NewInt(1 << 28)
-	planGroupPlanDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 29)
-	planGroupPlanDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 30)
-	planGroupPlanDetailResponseDataFieldName                  = big.NewInt(1 << 31)
-	planGroupPlanDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 32)
-	planGroupPlanDetailResponseDataFieldPlanType              = big.NewInt(1 << 33)
-	planGroupPlanDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 34)
-	planGroupPlanDetailResponseDataFieldTrialDays             = big.NewInt(1 << 35)
-	planGroupPlanDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 36)
-	planGroupPlanDetailResponseDataFieldVersions              = big.NewInt(1 << 37)
-	planGroupPlanDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 38)
+	planGroupPlanDetailResponseDataFieldBillingProvider       = big.NewInt(1 << 5)
+	planGroupPlanDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 6)
+	planGroupPlanDetailResponseDataFieldCatalogs              = big.NewInt(1 << 7)
+	planGroupPlanDetailResponseDataFieldChargeType            = big.NewInt(1 << 8)
+	planGroupPlanDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 9)
+	planGroupPlanDetailResponseDataFieldCompanyID             = big.NewInt(1 << 10)
+	planGroupPlanDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 11)
+	planGroupPlanDetailResponseDataFieldCompanyName           = big.NewInt(1 << 12)
+	planGroupPlanDetailResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 13)
+	planGroupPlanDetailResponseDataFieldControlledBy          = big.NewInt(1 << 14)
+	planGroupPlanDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 15)
+	planGroupPlanDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 16)
+	planGroupPlanDetailResponseDataFieldCredits               = big.NewInt(1 << 17)
+	planGroupPlanDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 18)
+	planGroupPlanDetailResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 19)
+	planGroupPlanDetailResponseDataFieldDescription           = big.NewInt(1 << 20)
+	planGroupPlanDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 21)
+	planGroupPlanDetailResponseDataFieldEntitlements          = big.NewInt(1 << 22)
+	planGroupPlanDetailResponseDataFieldFeatures              = big.NewInt(1 << 23)
+	planGroupPlanDetailResponseDataFieldIcon                  = big.NewInt(1 << 24)
+	planGroupPlanDetailResponseDataFieldID                    = big.NewInt(1 << 25)
+	planGroupPlanDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 26)
+	planGroupPlanDetailResponseDataFieldIsCustom              = big.NewInt(1 << 27)
+	planGroupPlanDetailResponseDataFieldIsDefault             = big.NewInt(1 << 28)
+	planGroupPlanDetailResponseDataFieldIsFree                = big.NewInt(1 << 29)
+	planGroupPlanDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 30)
+	planGroupPlanDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 31)
+	planGroupPlanDetailResponseDataFieldName                  = big.NewInt(1 << 32)
+	planGroupPlanDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 33)
+	planGroupPlanDetailResponseDataFieldPlanType              = big.NewInt(1 << 34)
+	planGroupPlanDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 35)
+	planGroupPlanDetailResponseDataFieldTrialDays             = big.NewInt(1 << 36)
+	planGroupPlanDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 37)
+	planGroupPlanDetailResponseDataFieldVersions              = big.NewInt(1 << 38)
+	planGroupPlanDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 39)
 )
 
 type PlanGroupPlanDetailResponseData struct {
-	ActiveVersion         *PlanVersionResponseData              `json:"active_version,omitempty" url:"active_version,omitempty"`
-	AudienceType          *string                               `json:"audience_type,omitempty" url:"audience_type,omitempty"`
-	AvailablePeriods      []PlanPriceCadence                    `json:"available_periods" url:"available_periods"`
-	BillingLinkedResource *BillingLinkedResourceResponseData    `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
-	BillingProduct        *BillingProductDetailResponseData     `json:"billing_product,omitempty" url:"billing_product,omitempty"`
-	BillingStrategy       BillingStrategy                       `json:"billing_strategy" url:"billing_strategy"`
-	Catalogs              []*PlanCatalogMembershipResponseData  `json:"catalogs,omitempty" url:"catalogs,omitempty"`
-	ChargeType            ChargeType                            `json:"charge_type" url:"charge_type"`
-	CompanyCount          int64                                 `json:"company_count" url:"company_count"`
-	CompanyID             *string                               `json:"company_id,omitempty" url:"company_id,omitempty"`
-	CompanyLogoURL        *string                               `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	CompanyName           *string                               `json:"company_name,omitempty" url:"company_name,omitempty"`
-	CompatiblePlanIDs     []string                              `json:"compatible_plan_ids" url:"compatible_plan_ids"`
-	ControlledBy          BillingProviderType                   `json:"controlled_by" url:"controlled_by"`
-	CopiedFromPlanID      *string                               `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
-	CreatedAt             time.Time                             `json:"created_at" url:"created_at"`
-	Credits               []*BillingCreditResponseData          `json:"credits" url:"credits"`
-	CurrencyPrices        []*PlanCurrencyPricesResponseData     `json:"currency_prices" url:"currency_prices"`
-	CustomPlanConfig      *CustomPlanViewConfigResponseData     `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
-	Description           string                                `json:"description" url:"description"`
-	DraftVersion          *PlanVersionResponseData              `json:"draft_version,omitempty" url:"draft_version,omitempty"`
-	Entitlements          []*PlanEntitlementResponseData        `json:"entitlements,omitempty" url:"entitlements,omitempty"`
-	Features              []*FeatureInPlanResponseData          `json:"features" url:"features"`
-	Icon                  PlanIcon                              `json:"icon" url:"icon"`
-	ID                    string                                `json:"id" url:"id"`
-	IncludedCreditGrants  []*BillingPlanCreditGrantResponseData `json:"included_credit_grants,omitempty" url:"included_credit_grants,omitempty"`
-	IsCustom              bool                                  `json:"is_custom" url:"is_custom"`
-	IsDefault             bool                                  `json:"is_default" url:"is_default"`
+	ActiveVersion         *PlanVersionResponseData           `json:"active_version,omitempty" url:"active_version,omitempty"`
+	AudienceType          *string                            `json:"audience_type,omitempty" url:"audience_type,omitempty"`
+	AvailablePeriods      []PlanPriceCadence                 `json:"available_periods" url:"available_periods"`
+	BillingLinkedResource *BillingLinkedResourceResponseData `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
+	BillingProduct        *BillingProductDetailResponseData  `json:"billing_product,omitempty" url:"billing_product,omitempty"`
+	// Who bills the plan in this environment: the provider chosen for it here, or else the provider of its prices. Null when the plan has neither in this environment, so its first prices go to the environment's default provider.
+	BillingProvider      *BillingProviderType                  `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	BillingStrategy      BillingStrategy                       `json:"billing_strategy" url:"billing_strategy"`
+	Catalogs             []*PlanCatalogMembershipResponseData  `json:"catalogs,omitempty" url:"catalogs,omitempty"`
+	ChargeType           ChargeType                            `json:"charge_type" url:"charge_type"`
+	CompanyCount         int64                                 `json:"company_count" url:"company_count"`
+	CompanyID            *string                               `json:"company_id,omitempty" url:"company_id,omitempty"`
+	CompanyLogoURL       *string                               `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
+	CompanyName          *string                               `json:"company_name,omitempty" url:"company_name,omitempty"`
+	CompatiblePlanIDs    []string                              `json:"compatible_plan_ids" url:"compatible_plan_ids"`
+	ControlledBy         BillingProviderType                   `json:"controlled_by" url:"controlled_by"`
+	CopiedFromPlanID     *string                               `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
+	CreatedAt            time.Time                             `json:"created_at" url:"created_at"`
+	Credits              []*BillingCreditResponseData          `json:"credits" url:"credits"`
+	CurrencyPrices       []*PlanCurrencyPricesResponseData     `json:"currency_prices" url:"currency_prices"`
+	CustomPlanConfig     *CustomPlanViewConfigResponseData     `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
+	Description          string                                `json:"description" url:"description"`
+	DraftVersion         *PlanVersionResponseData              `json:"draft_version,omitempty" url:"draft_version,omitempty"`
+	Entitlements         []*PlanEntitlementResponseData        `json:"entitlements,omitempty" url:"entitlements,omitempty"`
+	Features             []*FeatureInPlanResponseData          `json:"features" url:"features"`
+	Icon                 PlanIcon                              `json:"icon" url:"icon"`
+	ID                   string                                `json:"id" url:"id"`
+	IncludedCreditGrants []*BillingPlanCreditGrantResponseData `json:"included_credit_grants,omitempty" url:"included_credit_grants,omitempty"`
+	IsCustom             bool                                  `json:"is_custom" url:"is_custom"`
+	IsDefault            bool                                  `json:"is_default" url:"is_default"`
 	// Deprecated: reports the plan's charge type, not its price. Read the plan's prices to tell whether it costs anything, or billing_strategy to tell how it is billed.
 	IsFree         *bool                      `json:"is_free,omitempty" url:"is_free,omitempty"`
 	IsTrialable    bool                       `json:"is_trialable" url:"is_trialable"`
@@ -35794,6 +36200,13 @@ func (p *PlanGroupPlanDetailResponseData) GetBillingProduct() *BillingProductDet
 		return nil
 	}
 	return p.BillingProduct
+}
+
+func (p *PlanGroupPlanDetailResponseData) GetBillingProvider() *BillingProviderType {
+	if p == nil {
+		return nil
+	}
+	return p.BillingProvider
 }
 
 func (p *PlanGroupPlanDetailResponseData) GetBillingStrategy() BillingStrategy {
@@ -36083,6 +36496,13 @@ func (p *PlanGroupPlanDetailResponseData) SetBillingLinkedResource(billingLinked
 func (p *PlanGroupPlanDetailResponseData) SetBillingProduct(billingProduct *BillingProductDetailResponseData) {
 	p.BillingProduct = billingProduct
 	p.require(planGroupPlanDetailResponseDataFieldBillingProduct)
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanGroupPlanDetailResponseData) SetBillingProvider(billingProvider *BillingProviderType) {
+	p.BillingProvider = billingProvider
+	p.require(planGroupPlanDetailResponseDataFieldBillingProvider)
 }
 
 // SetBillingStrategy sets the BillingStrategy field and marks it as non-optional;
@@ -36920,22 +37340,26 @@ func (p PlanVersionMigrationStrategy) Ptr() *PlanVersionMigrationStrategy {
 }
 
 var (
-	planVersionResponseDataFieldCreatedAt          = big.NewInt(1 << 0)
-	planVersionResponseDataFieldDescription        = big.NewInt(1 << 1)
-	planVersionResponseDataFieldEnvironmentID      = big.NewInt(1 << 2)
-	planVersionResponseDataFieldIcon               = big.NewInt(1 << 3)
-	planVersionResponseDataFieldID                 = big.NewInt(1 << 4)
-	planVersionResponseDataFieldName               = big.NewInt(1 << 5)
-	planVersionResponseDataFieldOriginalPlanID     = big.NewInt(1 << 6)
-	planVersionResponseDataFieldPlanType           = big.NewInt(1 << 7)
-	planVersionResponseDataFieldRenewalDestination = big.NewInt(1 << 8)
-	planVersionResponseDataFieldRenewalPolicy      = big.NewInt(1 << 9)
-	planVersionResponseDataFieldStatus             = big.NewInt(1 << 10)
-	planVersionResponseDataFieldUpdatedAt          = big.NewInt(1 << 11)
-	planVersionResponseDataFieldVersion            = big.NewInt(1 << 12)
+	planVersionResponseDataFieldBaseVersionID      = big.NewInt(1 << 0)
+	planVersionResponseDataFieldCreatedAt          = big.NewInt(1 << 1)
+	planVersionResponseDataFieldDescription        = big.NewInt(1 << 2)
+	planVersionResponseDataFieldEnvironmentID      = big.NewInt(1 << 3)
+	planVersionResponseDataFieldIcon               = big.NewInt(1 << 4)
+	planVersionResponseDataFieldID                 = big.NewInt(1 << 5)
+	planVersionResponseDataFieldName               = big.NewInt(1 << 6)
+	planVersionResponseDataFieldOriginalPlanID     = big.NewInt(1 << 7)
+	planVersionResponseDataFieldPlanType           = big.NewInt(1 << 8)
+	planVersionResponseDataFieldRenewalDestination = big.NewInt(1 << 9)
+	planVersionResponseDataFieldRenewalPolicy      = big.NewInt(1 << 10)
+	planVersionResponseDataFieldStartsAt           = big.NewInt(1 << 11)
+	planVersionResponseDataFieldStatus             = big.NewInt(1 << 12)
+	planVersionResponseDataFieldUpdatedAt          = big.NewInt(1 << 13)
+	planVersionResponseDataFieldVersion            = big.NewInt(1 << 14)
 )
 
 type PlanVersionResponseData struct {
+	// The version a draft was forked from. A draft forked from a scheduled version edits a custom plan's next term.
+	BaseVersionID  *string   `json:"base_version_id,omitempty" url:"base_version_id,omitempty"`
 	CreatedAt      time.Time `json:"created_at" url:"created_at"`
 	Description    string    `json:"description" url:"description"`
 	EnvironmentID  string    `json:"environment_id" url:"environment_id"`
@@ -36947,15 +37371,24 @@ type PlanVersionResponseData struct {
 	// Where the company moves at term end when renewal_policy is migrate_to_plan. Null for any other policy.
 	RenewalDestination *RenewalDestinationResponseData `json:"renewal_destination,omitempty" url:"renewal_destination,omitempty"`
 	RenewalPolicy      RenewalPolicy                   `json:"renewal_policy" url:"renewal_policy"`
-	Status             PlanVersionStatus               `json:"status" url:"status"`
-	UpdatedAt          time.Time                       `json:"updated_at" url:"updated_at"`
-	Version            int64                           `json:"version" url:"version"`
+	// When a scheduled version is published. Null for any other status.
+	StartsAt  *time.Time        `json:"starts_at,omitempty" url:"starts_at,omitempty"`
+	Status    PlanVersionStatus `json:"status" url:"status"`
+	UpdatedAt time.Time         `json:"updated_at" url:"updated_at"`
+	Version   int64             `json:"version" url:"version"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (p *PlanVersionResponseData) GetBaseVersionID() *string {
+	if p == nil {
+		return nil
+	}
+	return p.BaseVersionID
 }
 
 func (p *PlanVersionResponseData) GetCreatedAt() time.Time {
@@ -37028,6 +37461,13 @@ func (p *PlanVersionResponseData) GetRenewalPolicy() RenewalPolicy {
 	return p.RenewalPolicy
 }
 
+func (p *PlanVersionResponseData) GetStartsAt() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.StartsAt
+}
+
 func (p *PlanVersionResponseData) GetStatus() PlanVersionStatus {
 	if p == nil {
 		return ""
@@ -37063,6 +37503,13 @@ func (p *PlanVersionResponseData) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	p.explicitFields = next
+}
+
+// SetBaseVersionID sets the BaseVersionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanVersionResponseData) SetBaseVersionID(baseVersionID *string) {
+	p.BaseVersionID = baseVersionID
+	p.require(planVersionResponseDataFieldBaseVersionID)
 }
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
@@ -37135,6 +37582,13 @@ func (p *PlanVersionResponseData) SetRenewalPolicy(renewalPolicy RenewalPolicy) 
 	p.require(planVersionResponseDataFieldRenewalPolicy)
 }
 
+// SetStartsAt sets the StartsAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanVersionResponseData) SetStartsAt(startsAt *time.Time) {
+	p.StartsAt = startsAt
+	p.require(planVersionResponseDataFieldStartsAt)
+}
+
 // SetStatus sets the Status field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PlanVersionResponseData) SetStatus(status PlanVersionStatus) {
@@ -37161,6 +37615,7 @@ func (p *PlanVersionResponseData) UnmarshalJSON(data []byte) error {
 	var unmarshaler = struct {
 		embed
 		CreatedAt *internal.DateTime `json:"created_at"`
+		StartsAt  *internal.DateTime `json:"starts_at,omitempty"`
 		UpdatedAt *internal.DateTime `json:"updated_at"`
 	}{
 		embed: embed(*p),
@@ -37170,6 +37625,7 @@ func (p *PlanVersionResponseData) UnmarshalJSON(data []byte) error {
 	}
 	*p = PlanVersionResponseData(unmarshaler.embed)
 	p.CreatedAt = unmarshaler.CreatedAt.Time()
+	p.StartsAt = unmarshaler.StartsAt.TimePtr()
 	p.UpdatedAt = unmarshaler.UpdatedAt.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *p)
 	if err != nil {
@@ -37185,10 +37641,12 @@ func (p *PlanVersionResponseData) MarshalJSON() ([]byte, error) {
 	var marshaler = struct {
 		embed
 		CreatedAt *internal.DateTime `json:"created_at"`
+		StartsAt  *internal.DateTime `json:"starts_at,omitempty"`
 		UpdatedAt *internal.DateTime `json:"updated_at"`
 	}{
 		embed:     embed(*p),
 		CreatedAt: internal.NewDateTime(p.CreatedAt),
+		StartsAt:  internal.NewOptionalDateTime(p.StartsAt),
 		UpdatedAt: internal.NewDateTime(p.UpdatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
@@ -37216,6 +37674,7 @@ const (
 	PlanVersionStatusPublished PlanVersionStatus = "published"
 	PlanVersionStatusDraft     PlanVersionStatus = "draft"
 	PlanVersionStatusArchived  PlanVersionStatus = "archived"
+	PlanVersionStatusScheduled PlanVersionStatus = "scheduled"
 )
 
 func NewPlanVersionStatusFromString(s string) (PlanVersionStatus, error) {
@@ -37226,12 +37685,36 @@ func NewPlanVersionStatusFromString(s string) (PlanVersionStatus, error) {
 		return PlanVersionStatusDraft, nil
 	case "archived":
 		return PlanVersionStatusArchived, nil
+	case "scheduled":
+		return PlanVersionStatusScheduled, nil
 	}
 	var t PlanVersionStatus
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
 func (p PlanVersionStatus) Ptr() *PlanVersionStatus {
+	return &p
+}
+
+type PlanVersionTerm string
+
+const (
+	PlanVersionTermCurrentTerm PlanVersionTerm = "current_term"
+	PlanVersionTermNextTerm    PlanVersionTerm = "next_term"
+)
+
+func NewPlanVersionTermFromString(s string) (PlanVersionTerm, error) {
+	switch s {
+	case "current_term":
+		return PlanVersionTermCurrentTerm, nil
+	case "next_term":
+		return PlanVersionTermNextTerm, nil
+	}
+	var t PlanVersionTerm
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PlanVersionTerm) Ptr() *PlanVersionTerm {
 	return &p
 }
 
@@ -39994,14 +40477,14 @@ func (r *RuleView) String() string {
 type RulesEngineSchemaVersion string
 
 const (
-	RulesEngineSchemaVersionVf4A06160                       RulesEngineSchemaVersion = "vf4a06160"
+	RulesEngineSchemaVersionV12Fe7A48                       RulesEngineSchemaVersion = "v12fe7a48"
 	RulesEngineSchemaVersionPlaceholderForFernCompatibility RulesEngineSchemaVersion = "placeholder-for-fern-compatibility"
 )
 
 func NewRulesEngineSchemaVersionFromString(s string) (RulesEngineSchemaVersion, error) {
 	switch s {
-	case "vf4a06160":
-		return RulesEngineSchemaVersionVf4A06160, nil
+	case "v12fe7a48":
+		return RulesEngineSchemaVersionV12Fe7A48, nil
 	case "placeholder-for-fern-compatibility":
 		return RulesEngineSchemaVersionPlaceholderForFernCompatibility, nil
 	}
@@ -40343,11 +40826,12 @@ var (
 	rulesengineCompanyFieldID                  = big.NewInt(1 << 8)
 	rulesengineCompanyFieldKeys                = big.NewInt(1 << 9)
 	rulesengineCompanyFieldMetrics             = big.NewInt(1 << 10)
-	rulesengineCompanyFieldPlanIDs             = big.NewInt(1 << 11)
-	rulesengineCompanyFieldPlanVersionIDs      = big.NewInt(1 << 12)
-	rulesengineCompanyFieldRules               = big.NewInt(1 << 13)
-	rulesengineCompanyFieldSubscription        = big.NewInt(1 << 14)
-	rulesengineCompanyFieldTraits              = big.NewInt(1 << 15)
+	rulesengineCompanyFieldParentID            = big.NewInt(1 << 11)
+	rulesengineCompanyFieldPlanIDs             = big.NewInt(1 << 12)
+	rulesengineCompanyFieldPlanVersionIDs      = big.NewInt(1 << 13)
+	rulesengineCompanyFieldRules               = big.NewInt(1 << 14)
+	rulesengineCompanyFieldSubscription        = big.NewInt(1 << 15)
+	rulesengineCompanyFieldTraits              = big.NewInt(1 << 16)
 )
 
 type RulesengineCompany struct {
@@ -40362,6 +40846,7 @@ type RulesengineCompany struct {
 	ID                  string                                      `json:"id" url:"id"`
 	Keys                map[string]string                           `json:"keys" url:"keys"`
 	Metrics             []*RulesengineCompanyMetric                 `json:"metrics" url:"metrics"`
+	ParentID            *string                                     `json:"parent_id,omitempty" url:"parent_id,omitempty"`
 	PlanIDs             []string                                    `json:"plan_ids" url:"plan_ids"`
 	PlanVersionIDs      []string                                    `json:"plan_version_ids" url:"plan_version_ids"`
 	Rules               []*RulesengineRule                          `json:"rules" url:"rules"`
@@ -40450,6 +40935,13 @@ func (r *RulesengineCompany) GetMetrics() []*RulesengineCompanyMetric {
 		return nil
 	}
 	return r.Metrics
+}
+
+func (r *RulesengineCompany) GetParentID() *string {
+	if r == nil {
+		return nil
+	}
+	return r.ParentID
 }
 
 func (r *RulesengineCompany) GetPlanIDs() []string {
@@ -40578,6 +41070,13 @@ func (r *RulesengineCompany) SetKeys(keys map[string]string) {
 func (r *RulesengineCompany) SetMetrics(metrics []*RulesengineCompanyMetric) {
 	r.Metrics = metrics
 	r.require(rulesengineCompanyFieldMetrics)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RulesengineCompany) SetParentID(parentID *string) {
+	r.ParentID = parentID
+	r.require(rulesengineCompanyFieldParentID)
 }
 
 // SetPlanIDs sets the PlanIDs field and marks it as non-optional;
@@ -44311,8 +44810,9 @@ var (
 	temporaryAccessTokenResponseDataFieldID            = big.NewInt(1 << 4)
 	temporaryAccessTokenResponseDataFieldIssuerType    = big.NewInt(1 << 5)
 	temporaryAccessTokenResponseDataFieldResourceType  = big.NewInt(1 << 6)
-	temporaryAccessTokenResponseDataFieldUpdatedAt     = big.NewInt(1 << 7)
-	temporaryAccessTokenResponseDataFieldUserID        = big.NewInt(1 << 8)
+	temporaryAccessTokenResponseDataFieldScopes        = big.NewInt(1 << 7)
+	temporaryAccessTokenResponseDataFieldUpdatedAt     = big.NewInt(1 << 8)
+	temporaryAccessTokenResponseDataFieldUserID        = big.NewInt(1 << 9)
 )
 
 type TemporaryAccessTokenResponseData struct {
@@ -44323,7 +44823,9 @@ type TemporaryAccessTokenResponseData struct {
 	ID            string                           `json:"id" url:"id"`
 	IssuerType    TemporaryAccessTokenIssuerType   `json:"issuer_type" url:"issuer_type"`
 	ResourceType  TemporaryAccessTokenResourceType `json:"resource_type" url:"resource_type"`
-	UpdatedAt     time.Time                        `json:"updated_at" url:"updated_at"`
+	// The scopes that limit what the token can reach, as named in the request's scopes.
+	Scopes    map[string]map[string]string `json:"scopes" url:"scopes"`
+	UpdatedAt time.Time                    `json:"updated_at" url:"updated_at"`
 	// The user the token was issued for, when the request named one in user_lookup.
 	UserID *string `json:"user_id,omitempty" url:"user_id,omitempty"`
 
@@ -44374,6 +44876,13 @@ func (t *TemporaryAccessTokenResponseData) GetIssuerType() TemporaryAccessTokenI
 		return ""
 	}
 	return t.IssuerType
+}
+
+func (t *TemporaryAccessTokenResponseData) GetScopes() map[string]map[string]string {
+	if t == nil {
+		return nil
+	}
+	return t.Scopes
 }
 
 func (t *TemporaryAccessTokenResponseData) GetUpdatedAt() time.Time {
@@ -44453,6 +44962,13 @@ func (t *TemporaryAccessTokenResponseData) SetIssuerType(issuerType TemporaryAcc
 func (t *TemporaryAccessTokenResponseData) SetResourceType(resourceType TemporaryAccessTokenResourceType) {
 	t.ResourceType = resourceType
 	t.require(temporaryAccessTokenResponseDataFieldResourceType)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemporaryAccessTokenResponseData) SetScopes(scopes map[string]map[string]string) {
+	t.Scopes = scopes
+	t.require(temporaryAccessTokenResponseDataFieldScopes)
 }
 
 // SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
@@ -44788,16 +45304,17 @@ var (
 	updateBillingPlanCreditGrantRequestBodyFieldPostpaidEnabled            = big.NewInt(1 << 24)
 	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnit        = big.NewInt(1 << 25)
 	updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 26)
-	updateBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 27)
-	updateBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 28)
-	updateBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 29)
-	updateBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 30)
-	updateBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 31)
-	updateBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 32)
-	updateBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 33)
-	updateBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 34)
-	updateBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 35)
-	updateBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 36)
+	updateBillingPlanCreditGrantRequestBodyFieldPostpaidUserControlled     = big.NewInt(1 << 27)
+	updateBillingPlanCreditGrantRequestBodyFieldPriceTiers                 = big.NewInt(1 << 28)
+	updateBillingPlanCreditGrantRequestBodyFieldResetCadence               = big.NewInt(1 << 29)
+	updateBillingPlanCreditGrantRequestBodyFieldResetStart                 = big.NewInt(1 << 30)
+	updateBillingPlanCreditGrantRequestBodyFieldResetType                  = big.NewInt(1 << 31)
+	updateBillingPlanCreditGrantRequestBodyFieldRolloverPercentage         = big.NewInt(1 << 32)
+	updateBillingPlanCreditGrantRequestBodyFieldScaling                    = big.NewInt(1 << 33)
+	updateBillingPlanCreditGrantRequestBodyFieldTierMode                   = big.NewInt(1 << 34)
+	updateBillingPlanCreditGrantRequestBodyFieldUnitPrice                  = big.NewInt(1 << 35)
+	updateBillingPlanCreditGrantRequestBodyFieldUnitPriceDecimal           = big.NewInt(1 << 36)
+	updateBillingPlanCreditGrantRequestBodyFieldWarningTiers               = big.NewInt(1 << 37)
 )
 
 type UpdateBillingPlanCreditGrantRequestBody struct {
@@ -44840,6 +45357,8 @@ type UpdateBillingPlanCreditGrantRequestBody struct {
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
 	// Decimal string form of postpaid_rate_per_unit, for rates finer than one minor unit (for example 0.0002). Takes precedence over postpaid_rate_per_unit when both are set, matching how the credit's own price_per_unit_decimal behaves. Send null to clear it.
 	PostpaidRatePerUnitDecimal *string `json:"postpaid_rate_per_unit_decimal,omitempty" url:"postpaid_rate_per_unit_decimal,omitempty"`
+	// Whether companies on this plan may turn billing in arrears off for this credit, which stops their usage at a zero balance. An admin can also turn it off or back on for one company, and the company can change it again.
+	PostpaidUserControlled *bool `json:"postpaid_user_controlled,omitempty" url:"postpaid_user_controlled,omitempty"`
 	// Tier table pricing the credits on this grant, cheapest bound first, the last tier unbounded. Sending it moves the grant off one rate per credit. Requires tier_mode.
 	PriceTiers   []*CreditGrantPriceTierRequestBody `json:"price_tiers,omitempty" url:"price_tiers,omitempty"`
 	ResetCadence BillingPlanCreditGrantResetCadence `json:"reset_cadence" url:"reset_cadence"`
@@ -45045,6 +45564,13 @@ func (u *UpdateBillingPlanCreditGrantRequestBody) GetPostpaidRatePerUnitDecimal(
 		return nil
 	}
 	return u.PostpaidRatePerUnitDecimal
+}
+
+func (u *UpdateBillingPlanCreditGrantRequestBody) GetPostpaidUserControlled() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.PostpaidUserControlled
 }
 
 func (u *UpdateBillingPlanCreditGrantRequestBody) GetPriceTiers() []*CreditGrantPriceTierRequestBody {
@@ -45320,6 +45846,13 @@ func (u *UpdateBillingPlanCreditGrantRequestBody) SetPostpaidRatePerUnit(postpai
 func (u *UpdateBillingPlanCreditGrantRequestBody) SetPostpaidRatePerUnitDecimal(postpaidRatePerUnitDecimal *string) {
 	u.PostpaidRatePerUnitDecimal = postpaidRatePerUnitDecimal
 	u.require(updateBillingPlanCreditGrantRequestBodyFieldPostpaidRatePerUnitDecimal)
+}
+
+// SetPostpaidUserControlled sets the PostpaidUserControlled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingPlanCreditGrantRequestBody) SetPostpaidUserControlled(postpaidUserControlled *bool) {
+	u.PostpaidUserControlled = postpaidUserControlled
+	u.require(updateBillingPlanCreditGrantRequestBodyFieldPostpaidUserControlled)
 }
 
 // SetPriceTiers sets the PriceTiers field and marks it as non-optional;

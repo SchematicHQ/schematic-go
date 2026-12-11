@@ -6275,6 +6275,14 @@ func TestSettersSaveCompanyCreditOverdraftRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetPostpaidEnabled", func(t *testing.T) {
+		obj := &SaveCompanyCreditOverdraftRequestBody{}
+		var fernTestValuePostpaidEnabled *bool
+		obj.SetPostpaidEnabled(fernTestValuePostpaidEnabled)
+		assert.Equal(t, fernTestValuePostpaidEnabled, obj.PostpaidEnabled)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitSaveCompanyCreditOverdraftRequestBody(t *testing.T) {
@@ -6371,6 +6379,37 @@ func TestSettersMarkExplicitSaveCompanyCreditOverdraftRequestBody(t *testing.T) 
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetPostpaidEnabled_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SaveCompanyCreditOverdraftRequestBody{}
+		var fernTestValuePostpaidEnabled *bool
+
+		// Act
+		obj.SetPostpaidEnabled(fernTestValuePostpaidEnabled)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 }
 
 func TestSettersBillingCreditGrantResponseData(t *testing.T) {
@@ -6411,6 +6450,14 @@ func TestSettersBillingCreditGrantResponseData(t *testing.T) {
 		var fernTestValueCreditBundleID *string
 		obj.SetCreditBundleID(fernTestValueCreditBundleID)
 		assert.Equal(t, fernTestValueCreditBundleID, obj.CreditBundleID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCreditBundleName", func(t *testing.T) {
+		obj := &BillingCreditGrantResponseData{}
+		var fernTestValueCreditBundleName *string
+		obj.SetCreditBundleName(fernTestValueCreditBundleName)
+		assert.Equal(t, fernTestValueCreditBundleName, obj.CreditBundleName)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -6774,6 +6821,39 @@ func TestGettersBillingCreditGrantResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCreditBundleID() // Should return zero value
+	})
+
+	t.Run("GetCreditBundleName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BillingCreditGrantResponseData{}
+		var expected *string
+		obj.CreditBundleName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCreditBundleName(), "getter should return the property value")
+	})
+
+	t.Run("GetCreditBundleName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BillingCreditGrantResponseData{}
+		obj.CreditBundleName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCreditBundleName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCreditBundleName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BillingCreditGrantResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCreditBundleName() // Should return zero value
 	})
 
 	t.Run("GetCreditIcon", func(t *testing.T) {
@@ -7735,6 +7815,37 @@ func TestSettersMarkExplicitBillingCreditGrantResponseData(t *testing.T) {
 
 		// Act
 		obj.SetCreditBundleID(fernTestValueCreditBundleID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCreditBundleName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BillingCreditGrantResponseData{}
+		var fernTestValueCreditBundleName *string
+
+		// Act
+		obj.SetCreditBundleName(fernTestValueCreditBundleName)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -9457,6 +9568,14 @@ func TestSettersCompanyCreditOverdraftResponseData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetCanDisablePostpaid", func(t *testing.T) {
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValueCanDisablePostpaid bool
+		obj.SetCanDisablePostpaid(fernTestValueCanDisablePostpaid)
+		assert.Equal(t, fernTestValueCanDisablePostpaid, obj.CanDisablePostpaid)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCompanyLimit", func(t *testing.T) {
 		obj := &CompanyCreditOverdraftResponseData{}
 		var fernTestValueCompanyLimit *float64
@@ -9513,6 +9632,14 @@ func TestSettersCompanyCreditOverdraftResponseData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetOverdraftLimitWhenOn", func(t *testing.T) {
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValueOverdraftLimitWhenOn *float64
+		obj.SetOverdraftLimitWhenOn(fernTestValueOverdraftLimitWhenOn)
+		assert.Equal(t, fernTestValueOverdraftLimitWhenOn, obj.OverdraftLimitWhenOn)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetPlanDefaultLimit", func(t *testing.T) {
 		obj := &CompanyCreditOverdraftResponseData{}
 		var fernTestValuePlanDefaultLimit *float64
@@ -9526,6 +9653,14 @@ func TestSettersCompanyCreditOverdraftResponseData(t *testing.T) {
 		var fernTestValuePlanMaxLimit *float64
 		obj.SetPlanMaxLimit(fernTestValuePlanMaxLimit)
 		assert.Equal(t, fernTestValuePlanMaxLimit, obj.PlanMaxLimit)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetPostpaidEnabled", func(t *testing.T) {
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValuePostpaidEnabled bool
+		obj.SetPostpaidEnabled(fernTestValuePostpaidEnabled)
+		assert.Equal(t, fernTestValuePostpaidEnabled, obj.PostpaidEnabled)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -9602,6 +9737,29 @@ func TestGettersCompanyCreditOverdraftResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCanChangeLimit() // Should return zero value
+	})
+
+	t.Run("GetCanDisablePostpaid", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var expected bool
+		obj.CanDisablePostpaid = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCanDisablePostpaid(), "getter should return the property value")
+	})
+
+	t.Run("GetCanDisablePostpaid_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CompanyCreditOverdraftResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCanDisablePostpaid() // Should return zero value
 	})
 
 	t.Run("GetCompanyLimit", func(t *testing.T) {
@@ -9805,6 +9963,39 @@ func TestGettersCompanyCreditOverdraftResponseData(t *testing.T) {
 		_ = obj.GetOverdraftLimit() // Should return zero value
 	})
 
+	t.Run("GetOverdraftLimitWhenOn", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var expected *float64
+		obj.OverdraftLimitWhenOn = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetOverdraftLimitWhenOn(), "getter should return the property value")
+	})
+
+	t.Run("GetOverdraftLimitWhenOn_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		obj.OverdraftLimitWhenOn = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetOverdraftLimitWhenOn(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetOverdraftLimitWhenOn_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CompanyCreditOverdraftResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetOverdraftLimitWhenOn() // Should return zero value
+	})
+
 	t.Run("GetPlanDefaultLimit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -9869,6 +10060,29 @@ func TestGettersCompanyCreditOverdraftResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetPlanMaxLimit() // Should return zero value
+	})
+
+	t.Run("GetPostpaidEnabled", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var expected bool
+		obj.PostpaidEnabled = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPostpaidEnabled(), "getter should return the property value")
+	})
+
+	t.Run("GetPostpaidEnabled_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CompanyCreditOverdraftResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPostpaidEnabled() // Should return zero value
 	})
 
 	t.Run("GetPostpaidRatePerUnit", func(t *testing.T) {
@@ -9979,6 +10193,37 @@ func TestSettersMarkExplicitCompanyCreditOverdraftResponseData(t *testing.T) {
 
 		// Act
 		obj.SetCanChangeLimit(fernTestValueCanChangeLimit)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCanDisablePostpaid_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValueCanDisablePostpaid bool
+
+		// Act
+		obj.SetCanDisablePostpaid(fernTestValueCanDisablePostpaid)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -10219,6 +10464,37 @@ func TestSettersMarkExplicitCompanyCreditOverdraftResponseData(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetOverdraftLimitWhenOn_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValueOverdraftLimitWhenOn *float64
+
+		// Act
+		obj.SetOverdraftLimitWhenOn(fernTestValueOverdraftLimitWhenOn)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetPlanDefaultLimit_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -10258,6 +10534,37 @@ func TestSettersMarkExplicitCompanyCreditOverdraftResponseData(t *testing.T) {
 
 		// Act
 		obj.SetPlanMaxLimit(fernTestValuePlanMaxLimit)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetPostpaidEnabled_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyCreditOverdraftResponseData{}
+		var fernTestValuePostpaidEnabled bool
+
+		// Act
+		obj.SetPostpaidEnabled(fernTestValuePostpaidEnabled)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -37129,6 +37436,13 @@ func TestEnumCreditOverdraftLimitSource(t *testing.T) {
 		val, err := NewCreditOverdraftLimitSourceFromString("company")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, CreditOverdraftLimitSource("company"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contract", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewCreditOverdraftLimitSourceFromString("contract")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, CreditOverdraftLimitSource("contract"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_plan", func(t *testing.T) {

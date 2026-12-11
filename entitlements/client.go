@@ -368,6 +368,84 @@ func (c *Client) ListFeatureUsage(
 
 // Example:
 //
+//	request := &schematichq.ListFeatureUsageByChildrenRequest{
+//	    FeatureIDs: []*string{
+//	        schematichq.String(
+//	            "feature_ids",
+//	        ),
+//	    },
+//	    ParentID: "parent_id",
+//	    Q: schematichq.String(
+//	        "q",
+//	    ),
+//	    Limit: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	    Offset: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	}
+//	_, err := client.Entitlements.ListFeatureUsageByChildren(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFeatureUsageByChildren(
+	ctx context.Context,
+	request *schematichq.ListFeatureUsageByChildrenRequest,
+	opts ...option.RequestOption,
+) (*schematichq.ListFeatureUsageByChildrenResponse, error) {
+	response, err := c.WithRawResponse.ListFeatureUsageByChildren(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.CountFeatureUsageByChildrenRequest{
+//	    FeatureIDs: []*string{
+//	        schematichq.String(
+//	            "feature_ids",
+//	        ),
+//	    },
+//	    ParentID: "parent_id",
+//	    Q: schematichq.String(
+//	        "q",
+//	    ),
+//	    Limit: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	    Offset: schematichq.Int64(
+//	        int64(1000000),
+//	    ),
+//	}
+//	_, err := client.Entitlements.CountFeatureUsageByChildren(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CountFeatureUsageByChildren(
+	ctx context.Context,
+	request *schematichq.CountFeatureUsageByChildrenRequest,
+	opts ...option.RequestOption,
+) (*schematichq.CountFeatureUsageByChildrenResponse, error) {
+	response, err := c.WithRawResponse.CountFeatureUsageByChildren(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.ListFeatureUsageHistoryRequest{
 //	    CompanyIDs: []*string{
 //	        schematichq.String(

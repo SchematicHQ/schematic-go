@@ -1041,85 +1041,88 @@ var (
 	companyPlanDetailResponseDataFieldAvailablePeriods      = big.NewInt(1 << 2)
 	companyPlanDetailResponseDataFieldBillingLinkedResource = big.NewInt(1 << 3)
 	companyPlanDetailResponseDataFieldBillingProduct        = big.NewInt(1 << 4)
-	companyPlanDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 5)
-	companyPlanDetailResponseDataFieldCatalogs              = big.NewInt(1 << 6)
-	companyPlanDetailResponseDataFieldChargeType            = big.NewInt(1 << 7)
-	companyPlanDetailResponseDataFieldCompanyCanTrial       = big.NewInt(1 << 8)
-	companyPlanDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 9)
-	companyPlanDetailResponseDataFieldCompanyID             = big.NewInt(1 << 10)
-	companyPlanDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 11)
-	companyPlanDetailResponseDataFieldCompanyName           = big.NewInt(1 << 12)
-	companyPlanDetailResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 13)
-	companyPlanDetailResponseDataFieldControlledBy          = big.NewInt(1 << 14)
-	companyPlanDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 15)
-	companyPlanDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 16)
-	companyPlanDetailResponseDataFieldCreditVisibility      = big.NewInt(1 << 17)
-	companyPlanDetailResponseDataFieldCredits               = big.NewInt(1 << 18)
-	companyPlanDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 19)
-	companyPlanDetailResponseDataFieldCurrent               = big.NewInt(1 << 20)
-	companyPlanDetailResponseDataFieldCustom                = big.NewInt(1 << 21)
-	companyPlanDetailResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 22)
-	companyPlanDetailResponseDataFieldDescription           = big.NewInt(1 << 23)
-	companyPlanDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 24)
-	companyPlanDetailResponseDataFieldEntitlements          = big.NewInt(1 << 25)
-	companyPlanDetailResponseDataFieldEstimatedTotals       = big.NewInt(1 << 26)
-	companyPlanDetailResponseDataFieldFeatures              = big.NewInt(1 << 27)
-	companyPlanDetailResponseDataFieldIcon                  = big.NewInt(1 << 28)
-	companyPlanDetailResponseDataFieldID                    = big.NewInt(1 << 29)
-	companyPlanDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 30)
-	companyPlanDetailResponseDataFieldInvalidReason         = big.NewInt(1 << 31)
-	companyPlanDetailResponseDataFieldIsCustom              = big.NewInt(1 << 32)
-	companyPlanDetailResponseDataFieldIsDefault             = big.NewInt(1 << 33)
-	companyPlanDetailResponseDataFieldIsFree                = big.NewInt(1 << 34)
-	companyPlanDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 35)
-	companyPlanDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 36)
-	companyPlanDetailResponseDataFieldName                  = big.NewInt(1 << 37)
-	companyPlanDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 38)
-	companyPlanDetailResponseDataFieldPlanType              = big.NewInt(1 << 39)
-	companyPlanDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 40)
-	companyPlanDetailResponseDataFieldTrialDays             = big.NewInt(1 << 41)
-	companyPlanDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 42)
-	companyPlanDetailResponseDataFieldUsageViolations       = big.NewInt(1 << 43)
-	companyPlanDetailResponseDataFieldValid                 = big.NewInt(1 << 44)
-	companyPlanDetailResponseDataFieldVersions              = big.NewInt(1 << 45)
-	companyPlanDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 46)
+	companyPlanDetailResponseDataFieldBillingProvider       = big.NewInt(1 << 5)
+	companyPlanDetailResponseDataFieldBillingStrategy       = big.NewInt(1 << 6)
+	companyPlanDetailResponseDataFieldCatalogs              = big.NewInt(1 << 7)
+	companyPlanDetailResponseDataFieldChargeType            = big.NewInt(1 << 8)
+	companyPlanDetailResponseDataFieldCompanyCanTrial       = big.NewInt(1 << 9)
+	companyPlanDetailResponseDataFieldCompanyCount          = big.NewInt(1 << 10)
+	companyPlanDetailResponseDataFieldCompanyID             = big.NewInt(1 << 11)
+	companyPlanDetailResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 12)
+	companyPlanDetailResponseDataFieldCompanyName           = big.NewInt(1 << 13)
+	companyPlanDetailResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 14)
+	companyPlanDetailResponseDataFieldControlledBy          = big.NewInt(1 << 15)
+	companyPlanDetailResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 16)
+	companyPlanDetailResponseDataFieldCreatedAt             = big.NewInt(1 << 17)
+	companyPlanDetailResponseDataFieldCreditVisibility      = big.NewInt(1 << 18)
+	companyPlanDetailResponseDataFieldCredits               = big.NewInt(1 << 19)
+	companyPlanDetailResponseDataFieldCurrencyPrices        = big.NewInt(1 << 20)
+	companyPlanDetailResponseDataFieldCurrent               = big.NewInt(1 << 21)
+	companyPlanDetailResponseDataFieldCustom                = big.NewInt(1 << 22)
+	companyPlanDetailResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 23)
+	companyPlanDetailResponseDataFieldDescription           = big.NewInt(1 << 24)
+	companyPlanDetailResponseDataFieldDraftVersion          = big.NewInt(1 << 25)
+	companyPlanDetailResponseDataFieldEntitlements          = big.NewInt(1 << 26)
+	companyPlanDetailResponseDataFieldEstimatedTotals       = big.NewInt(1 << 27)
+	companyPlanDetailResponseDataFieldFeatures              = big.NewInt(1 << 28)
+	companyPlanDetailResponseDataFieldIcon                  = big.NewInt(1 << 29)
+	companyPlanDetailResponseDataFieldID                    = big.NewInt(1 << 30)
+	companyPlanDetailResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 31)
+	companyPlanDetailResponseDataFieldInvalidReason         = big.NewInt(1 << 32)
+	companyPlanDetailResponseDataFieldIsCustom              = big.NewInt(1 << 33)
+	companyPlanDetailResponseDataFieldIsDefault             = big.NewInt(1 << 34)
+	companyPlanDetailResponseDataFieldIsFree                = big.NewInt(1 << 35)
+	companyPlanDetailResponseDataFieldIsTrialable           = big.NewInt(1 << 36)
+	companyPlanDetailResponseDataFieldMonthlyPrice          = big.NewInt(1 << 37)
+	companyPlanDetailResponseDataFieldName                  = big.NewInt(1 << 38)
+	companyPlanDetailResponseDataFieldOneTimePrice          = big.NewInt(1 << 39)
+	companyPlanDetailResponseDataFieldPlanType              = big.NewInt(1 << 40)
+	companyPlanDetailResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 41)
+	companyPlanDetailResponseDataFieldTrialDays             = big.NewInt(1 << 42)
+	companyPlanDetailResponseDataFieldUpdatedAt             = big.NewInt(1 << 43)
+	companyPlanDetailResponseDataFieldUsageViolations       = big.NewInt(1 << 44)
+	companyPlanDetailResponseDataFieldValid                 = big.NewInt(1 << 45)
+	companyPlanDetailResponseDataFieldVersions              = big.NewInt(1 << 46)
+	companyPlanDetailResponseDataFieldYearlyPrice           = big.NewInt(1 << 47)
 )
 
 type CompanyPlanDetailResponseData struct {
-	ActiveVersion         *PlanVersionResponseData             `json:"active_version,omitempty" url:"active_version,omitempty"`
-	AudienceType          *string                              `json:"audience_type,omitempty" url:"audience_type,omitempty"`
-	AvailablePeriods      []PlanPriceCadence                   `json:"available_periods" url:"available_periods"`
-	BillingLinkedResource *BillingLinkedResourceResponseData   `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
-	BillingProduct        *BillingProductDetailResponseData    `json:"billing_product,omitempty" url:"billing_product,omitempty"`
-	BillingStrategy       BillingStrategy                      `json:"billing_strategy" url:"billing_strategy"`
-	Catalogs              []*PlanCatalogMembershipResponseData `json:"catalogs,omitempty" url:"catalogs,omitempty"`
-	ChargeType            ChargeType                           `json:"charge_type" url:"charge_type"`
-	CompanyCanTrial       bool                                 `json:"company_can_trial" url:"company_can_trial"`
-	CompanyCount          int64                                `json:"company_count" url:"company_count"`
-	CompanyID             *string                              `json:"company_id,omitempty" url:"company_id,omitempty"`
-	CompanyLogoURL        *string                              `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	CompanyName           *string                              `json:"company_name,omitempty" url:"company_name,omitempty"`
-	CompatiblePlanIDs     []string                             `json:"compatible_plan_ids" url:"compatible_plan_ids"`
-	ControlledBy          BillingProviderType                  `json:"controlled_by" url:"controlled_by"`
-	CopiedFromPlanID      *string                              `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
-	CreatedAt             time.Time                            `json:"created_at" url:"created_at"`
-	CreditVisibility      []*PlanCreditVisibility              `json:"credit_visibility,omitempty" url:"credit_visibility,omitempty"`
-	Credits               []*BillingCreditResponseData         `json:"credits" url:"credits"`
-	CurrencyPrices        []*PlanCurrencyPricesResponseData    `json:"currency_prices" url:"currency_prices"`
-	Current               bool                                 `json:"current" url:"current"`
-	Custom                bool                                 `json:"custom" url:"custom"`
-	CustomPlanConfig      *CustomPlanConfig                    `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
-	Description           string                               `json:"description" url:"description"`
-	DraftVersion          *PlanVersionResponseData             `json:"draft_version,omitempty" url:"draft_version,omitempty"`
-	Entitlements          []*PlanEntitlementResponseData       `json:"entitlements,omitempty" url:"entitlements,omitempty"`
-	EstimatedTotals       []*EstimatedPlanTotal                `json:"estimated_totals,omitempty" url:"estimated_totals,omitempty"`
-	Features              []*FeatureInPlanResponseData         `json:"features" url:"features"`
-	Icon                  PlanIcon                             `json:"icon" url:"icon"`
-	ID                    string                               `json:"id" url:"id"`
-	IncludedCreditGrants  []*PlanCreditGrantView               `json:"included_credit_grants" url:"included_credit_grants"`
-	InvalidReason         *CompanyPlanInvalidReason            `json:"invalid_reason,omitempty" url:"invalid_reason,omitempty"`
-	IsCustom              bool                                 `json:"is_custom" url:"is_custom"`
-	IsDefault             bool                                 `json:"is_default" url:"is_default"`
+	ActiveVersion         *PlanVersionResponseData           `json:"active_version,omitempty" url:"active_version,omitempty"`
+	AudienceType          *string                            `json:"audience_type,omitempty" url:"audience_type,omitempty"`
+	AvailablePeriods      []PlanPriceCadence                 `json:"available_periods" url:"available_periods"`
+	BillingLinkedResource *BillingLinkedResourceResponseData `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
+	BillingProduct        *BillingProductDetailResponseData  `json:"billing_product,omitempty" url:"billing_product,omitempty"`
+	// Who bills the plan in this environment: the provider chosen for it here, or else the provider of its prices. Null when the plan has neither in this environment, so its first prices go to the environment's default provider.
+	BillingProvider      *BillingProviderType                 `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	BillingStrategy      BillingStrategy                      `json:"billing_strategy" url:"billing_strategy"`
+	Catalogs             []*PlanCatalogMembershipResponseData `json:"catalogs,omitempty" url:"catalogs,omitempty"`
+	ChargeType           ChargeType                           `json:"charge_type" url:"charge_type"`
+	CompanyCanTrial      bool                                 `json:"company_can_trial" url:"company_can_trial"`
+	CompanyCount         int64                                `json:"company_count" url:"company_count"`
+	CompanyID            *string                              `json:"company_id,omitempty" url:"company_id,omitempty"`
+	CompanyLogoURL       *string                              `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
+	CompanyName          *string                              `json:"company_name,omitempty" url:"company_name,omitempty"`
+	CompatiblePlanIDs    []string                             `json:"compatible_plan_ids" url:"compatible_plan_ids"`
+	ControlledBy         BillingProviderType                  `json:"controlled_by" url:"controlled_by"`
+	CopiedFromPlanID     *string                              `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
+	CreatedAt            time.Time                            `json:"created_at" url:"created_at"`
+	CreditVisibility     []*PlanCreditVisibility              `json:"credit_visibility,omitempty" url:"credit_visibility,omitempty"`
+	Credits              []*BillingCreditResponseData         `json:"credits" url:"credits"`
+	CurrencyPrices       []*PlanCurrencyPricesResponseData    `json:"currency_prices" url:"currency_prices"`
+	Current              bool                                 `json:"current" url:"current"`
+	Custom               bool                                 `json:"custom" url:"custom"`
+	CustomPlanConfig     *CustomPlanConfig                    `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
+	Description          string                               `json:"description" url:"description"`
+	DraftVersion         *PlanVersionResponseData             `json:"draft_version,omitempty" url:"draft_version,omitempty"`
+	Entitlements         []*PlanEntitlementResponseData       `json:"entitlements,omitempty" url:"entitlements,omitempty"`
+	EstimatedTotals      []*EstimatedPlanTotal                `json:"estimated_totals,omitempty" url:"estimated_totals,omitempty"`
+	Features             []*FeatureInPlanResponseData         `json:"features" url:"features"`
+	Icon                 PlanIcon                             `json:"icon" url:"icon"`
+	ID                   string                               `json:"id" url:"id"`
+	IncludedCreditGrants []*PlanCreditGrantView               `json:"included_credit_grants" url:"included_credit_grants"`
+	InvalidReason        *CompanyPlanInvalidReason            `json:"invalid_reason,omitempty" url:"invalid_reason,omitempty"`
+	IsCustom             bool                                 `json:"is_custom" url:"is_custom"`
+	IsDefault            bool                                 `json:"is_default" url:"is_default"`
 	// Deprecated: reports the plan's charge type, not its price. Read the plan's prices to tell whether it costs anything, or billing_strategy to tell how it is billed.
 	IsFree          *bool                       `json:"is_free,omitempty" url:"is_free,omitempty"`
 	IsTrialable     bool                        `json:"is_trialable" url:"is_trialable"`
@@ -1175,6 +1178,13 @@ func (c *CompanyPlanDetailResponseData) GetBillingProduct() *BillingProductDetai
 		return nil
 	}
 	return c.BillingProduct
+}
+
+func (c *CompanyPlanDetailResponseData) GetBillingProvider() *BillingProviderType {
+	if c == nil {
+		return nil
+	}
+	return c.BillingProvider
 }
 
 func (c *CompanyPlanDetailResponseData) GetBillingStrategy() BillingStrategy {
@@ -1520,6 +1530,13 @@ func (c *CompanyPlanDetailResponseData) SetBillingLinkedResource(billingLinkedRe
 func (c *CompanyPlanDetailResponseData) SetBillingProduct(billingProduct *BillingProductDetailResponseData) {
 	c.BillingProduct = billingProduct
 	c.require(companyPlanDetailResponseDataFieldBillingProduct)
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyPlanDetailResponseData) SetBillingProvider(billingProvider *BillingProviderType) {
+	c.BillingProvider = billingProvider
+	c.require(companyPlanDetailResponseDataFieldBillingProvider)
 }
 
 // SetBillingStrategy sets the BillingStrategy field and marks it as non-optional;
@@ -2972,43 +2989,44 @@ var (
 	creditCompanyGrantViewFieldCompanyLicenseID       = big.NewInt(1 << 4)
 	creditCompanyGrantViewFieldCompanyName            = big.NewInt(1 << 5)
 	creditCompanyGrantViewFieldCreatedAt              = big.NewInt(1 << 6)
-	creditCompanyGrantViewFieldCreditDescription      = big.NewInt(1 << 7)
-	creditCompanyGrantViewFieldCreditIcon             = big.NewInt(1 << 8)
-	creditCompanyGrantViewFieldCreditName             = big.NewInt(1 << 9)
-	creditCompanyGrantViewFieldCurrency               = big.NewInt(1 << 10)
-	creditCompanyGrantViewFieldExhaustedAt            = big.NewInt(1 << 11)
-	creditCompanyGrantViewFieldExpiresAt              = big.NewInt(1 << 12)
-	creditCompanyGrantViewFieldExpiryType             = big.NewInt(1 << 13)
-	creditCompanyGrantViewFieldExpiryUnit             = big.NewInt(1 << 14)
-	creditCompanyGrantViewFieldExpiryUnitCount        = big.NewInt(1 << 15)
-	creditCompanyGrantViewFieldGrantReason            = big.NewInt(1 << 16)
-	creditCompanyGrantViewFieldID                     = big.NewInt(1 << 17)
-	creditCompanyGrantViewFieldLicenseName            = big.NewInt(1 << 18)
-	creditCompanyGrantViewFieldPlanID                 = big.NewInt(1 << 19)
-	creditCompanyGrantViewFieldPlanName               = big.NewInt(1 << 20)
-	creditCompanyGrantViewFieldPluralName             = big.NewInt(1 << 21)
-	creditCompanyGrantViewFieldPostpaidChargeAmount   = big.NewInt(1 << 22)
-	creditCompanyGrantViewFieldPostpaidChargeCurrency = big.NewInt(1 << 23)
-	creditCompanyGrantViewFieldPostpaidChargedCredits = big.NewInt(1 << 24)
-	creditCompanyGrantViewFieldPostpaidPeriodEnd      = big.NewInt(1 << 25)
-	creditCompanyGrantViewFieldPostpaidRate           = big.NewInt(1 << 26)
-	creditCompanyGrantViewFieldPostpaidRateDecimal    = big.NewInt(1 << 27)
-	creditCompanyGrantViewFieldPrice                  = big.NewInt(1 << 28)
-	creditCompanyGrantViewFieldQuantity               = big.NewInt(1 << 29)
-	creditCompanyGrantViewFieldQuantityRemaining      = big.NewInt(1 << 30)
-	creditCompanyGrantViewFieldQuantityUsed           = big.NewInt(1 << 31)
-	creditCompanyGrantViewFieldRenewalEnabled         = big.NewInt(1 << 32)
-	creditCompanyGrantViewFieldRenewalPeriod          = big.NewInt(1 << 33)
-	creditCompanyGrantViewFieldReserved               = big.NewInt(1 << 34)
-	creditCompanyGrantViewFieldSettled                = big.NewInt(1 << 35)
-	creditCompanyGrantViewFieldSingularName           = big.NewInt(1 << 36)
-	creditCompanyGrantViewFieldSourceGrantID          = big.NewInt(1 << 37)
-	creditCompanyGrantViewFieldSourceLabel            = big.NewInt(1 << 38)
-	creditCompanyGrantViewFieldTransfers              = big.NewInt(1 << 39)
-	creditCompanyGrantViewFieldUpdatedAt              = big.NewInt(1 << 40)
-	creditCompanyGrantViewFieldValidFrom              = big.NewInt(1 << 41)
-	creditCompanyGrantViewFieldZeroedOutDate          = big.NewInt(1 << 42)
-	creditCompanyGrantViewFieldZeroedOutReason        = big.NewInt(1 << 43)
+	creditCompanyGrantViewFieldCreditBundleName       = big.NewInt(1 << 7)
+	creditCompanyGrantViewFieldCreditDescription      = big.NewInt(1 << 8)
+	creditCompanyGrantViewFieldCreditIcon             = big.NewInt(1 << 9)
+	creditCompanyGrantViewFieldCreditName             = big.NewInt(1 << 10)
+	creditCompanyGrantViewFieldCurrency               = big.NewInt(1 << 11)
+	creditCompanyGrantViewFieldExhaustedAt            = big.NewInt(1 << 12)
+	creditCompanyGrantViewFieldExpiresAt              = big.NewInt(1 << 13)
+	creditCompanyGrantViewFieldExpiryType             = big.NewInt(1 << 14)
+	creditCompanyGrantViewFieldExpiryUnit             = big.NewInt(1 << 15)
+	creditCompanyGrantViewFieldExpiryUnitCount        = big.NewInt(1 << 16)
+	creditCompanyGrantViewFieldGrantReason            = big.NewInt(1 << 17)
+	creditCompanyGrantViewFieldID                     = big.NewInt(1 << 18)
+	creditCompanyGrantViewFieldLicenseName            = big.NewInt(1 << 19)
+	creditCompanyGrantViewFieldPlanID                 = big.NewInt(1 << 20)
+	creditCompanyGrantViewFieldPlanName               = big.NewInt(1 << 21)
+	creditCompanyGrantViewFieldPluralName             = big.NewInt(1 << 22)
+	creditCompanyGrantViewFieldPostpaidChargeAmount   = big.NewInt(1 << 23)
+	creditCompanyGrantViewFieldPostpaidChargeCurrency = big.NewInt(1 << 24)
+	creditCompanyGrantViewFieldPostpaidChargedCredits = big.NewInt(1 << 25)
+	creditCompanyGrantViewFieldPostpaidPeriodEnd      = big.NewInt(1 << 26)
+	creditCompanyGrantViewFieldPostpaidRate           = big.NewInt(1 << 27)
+	creditCompanyGrantViewFieldPostpaidRateDecimal    = big.NewInt(1 << 28)
+	creditCompanyGrantViewFieldPrice                  = big.NewInt(1 << 29)
+	creditCompanyGrantViewFieldQuantity               = big.NewInt(1 << 30)
+	creditCompanyGrantViewFieldQuantityRemaining      = big.NewInt(1 << 31)
+	creditCompanyGrantViewFieldQuantityUsed           = big.NewInt(1 << 32)
+	creditCompanyGrantViewFieldRenewalEnabled         = big.NewInt(1 << 33)
+	creditCompanyGrantViewFieldRenewalPeriod          = big.NewInt(1 << 34)
+	creditCompanyGrantViewFieldReserved               = big.NewInt(1 << 35)
+	creditCompanyGrantViewFieldSettled                = big.NewInt(1 << 36)
+	creditCompanyGrantViewFieldSingularName           = big.NewInt(1 << 37)
+	creditCompanyGrantViewFieldSourceGrantID          = big.NewInt(1 << 38)
+	creditCompanyGrantViewFieldSourceLabel            = big.NewInt(1 << 39)
+	creditCompanyGrantViewFieldTransfers              = big.NewInt(1 << 40)
+	creditCompanyGrantViewFieldUpdatedAt              = big.NewInt(1 << 41)
+	creditCompanyGrantViewFieldValidFrom              = big.NewInt(1 << 42)
+	creditCompanyGrantViewFieldZeroedOutDate          = big.NewInt(1 << 43)
+	creditCompanyGrantViewFieldZeroedOutReason        = big.NewInt(1 << 44)
 )
 
 type CreditCompanyGrantView struct {
@@ -3019,6 +3037,7 @@ type CreditCompanyGrantView struct {
 	CompanyLicenseID       *string                             `json:"company_license_id,omitempty" url:"company_license_id,omitempty"`
 	CompanyName            string                              `json:"company_name" url:"company_name"`
 	CreatedAt              time.Time                           `json:"created_at" url:"created_at"`
+	CreditBundleName       *string                             `json:"credit_bundle_name,omitempty" url:"credit_bundle_name,omitempty"`
 	CreditDescription      string                              `json:"credit_description" url:"credit_description"`
 	CreditIcon             *string                             `json:"credit_icon,omitempty" url:"credit_icon,omitempty"`
 	CreditName             string                              `json:"credit_name" url:"credit_name"`
@@ -3111,6 +3130,13 @@ func (c *CreditCompanyGrantView) GetCreatedAt() time.Time {
 		return time.Time{}
 	}
 	return c.CreatedAt
+}
+
+func (c *CreditCompanyGrantView) GetCreditBundleName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CreditBundleName
 }
 
 func (c *CreditCompanyGrantView) GetCreditDescription() string {
@@ -3435,6 +3461,13 @@ func (c *CreditCompanyGrantView) SetCompanyName(companyName string) {
 func (c *CreditCompanyGrantView) SetCreatedAt(createdAt time.Time) {
 	c.CreatedAt = createdAt
 	c.require(creditCompanyGrantViewFieldCreatedAt)
+}
+
+// SetCreditBundleName sets the CreditBundleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditCompanyGrantView) SetCreditBundleName(creditBundleName *string) {
+	c.CreditBundleName = creditBundleName
+	c.require(creditCompanyGrantViewFieldCreditBundleName)
 }
 
 // SetCreditDescription sets the CreditDescription field and marks it as non-optional;

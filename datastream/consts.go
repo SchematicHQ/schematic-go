@@ -28,3 +28,10 @@ const (
 	cacheKeyPrefixFlags   = "flags"
 	cacheKeyPrefixUser    = "user"
 )
+
+// A company is subscribed to by its ID with keys {"id": "comp_..."}, the form
+// the server resolves without an entity-key lookup.
+const (
+	companyIDKey    = "id"
+	companyIDPrefix = "comp_"
+)

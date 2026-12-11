@@ -120,8 +120,9 @@ func datastreamMessage(entityType schematicdatastreamws.EntityType, payload any)
 // needs neither flags nor companies keeps the socket silent, which is also the
 // only way to test a prewarm that must not wait on one.
 type dataStreamFixture struct {
-	pushFlags    bool
-	serveCompany bool
+	pushFlags        bool
+	serveCompany     bool
+	unservedParentID string
 }
 
 // startDataStreamServer stands in for the DataStream: it pushes the credit flag
@@ -155,8 +156,15 @@ func startDataStreamServer(t *testing.T, fixture dataStreamFixture) *httptest.Se
 			if request.Data.EntityType != schematicdatastreamws.EntityTypeCompany || !fixture.serveCompany {
 				continue
 			}
+			company := creditCompany(request.Data.Keys)
+			if fixture.unservedParentID != "" {
+				if request.Data.Keys["id"] == fixture.unservedParentID {
+					continue
+				}
+				company.ParentID = new(fixture.unservedParentID)
+			}
 			_ = conn.WriteMessage(websocket.TextMessage, []byte(datastreamMessage(
-				schematicdatastreamws.EntityTypeCompany, creditCompany(request.Data.Keys),
+				schematicdatastreamws.EntityTypeCompany, company,
 			)))
 		}
 	}))
@@ -835,6 +843,25 @@ func TestClientModePrewarmResolvesAnAccountDefinedIDKeyThroughTheLookup(t *testi
 	req, ok := rec.find(leaseAcquirePath)
 	require.True(t, ok)
 	assert.Equal(t, testCompanyID, decodeBody(t, req.body)["company_id"], "the lease is keyed by the id the lookup returned")
+}
+
+func TestClientModePrewarmResolvesAChildWhoseParentNeverArrives(t *testing.T) {
+	server := startDataStreamServer(t, dataStreamFixture{serveCompany: true, unservedParentID: "comp_parent"})
+	rec := &requestRecorder{}
+	client := clientModeClient(t, rec, map[string]stub{
+		leaseAcquirePath: {body: leaseResponse("lse_1", 10000)},
+		eventBatchPath:   {body: map[string]any{"data": map[string]any{"events": []any{}}}},
+	}, server.URL, core.CreditLeaseConfig{})
+	defer client.Close()
+
+	err := client.Prewarm(t.Context(), &schematicgo.CheckFlagRequestBody{
+		Company: map[string]string{"company_key": "acme"},
+	}, []string{testCreditID})
+
+	require.NoError(t, err)
+	req, ok := rec.find(leaseAcquirePath)
+	require.True(t, ok)
+	assert.Equal(t, testCompanyID, decodeBody(t, req.body)["company_id"])
 }
 
 // Only once the keys resolve nothing is a value read as the company's own id, by

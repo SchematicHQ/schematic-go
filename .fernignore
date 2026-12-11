@@ -60,6 +60,9 @@ flags/flags.go
 flags/flags_test.go
 datastream/merge.go
 datastream/merge_test.go
+datastream/check_flags_test.go
+datastream/paginated_flags_test.go
+datastream/parent_companies_test.go
 generate.go
 generate.sh
 http/offline.go

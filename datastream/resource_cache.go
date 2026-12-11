@@ -19,6 +19,9 @@ type resourceCache[T any] struct {
 	keyPrefix    string
 	getID        func(T) string
 	getKeys      func(T) map[string]string
+	// idFromKeys, when set, reports keys that name an entity by its ID, which
+	// resolve against the primary cache with no lookup entry.
+	idFromKeys   func(map[string]string) (string, bool)
 	cacheVersion func() string
 }
 
@@ -31,16 +34,13 @@ func (rc *resourceCache[T]) lookupCacheKey(key, value string) string {
 }
 
 // cacheForKeys writes the entity to the ID-based primary key and writes lookup
-// entries for each of its keys. It also cleans up stale lookup keys by diffing
-// against the previously cached version of the entity. With keepTTL, each key
-// keeps its current expiry instead of getting ttl, on providers that support
-// it; others fall back to ttl.
+// entries for each of its keys, if it has any. It also cleans up stale lookup
+// keys by diffing against the previously cached version of the entity. With
+// keepTTL, each key keeps its current expiry instead of getting ttl, on
+// providers that support it; others fall back to ttl.
 func (rc *resourceCache[T]) cacheForKeys(ctx context.Context, entity T, ttl time.Duration, keepTTL bool) map[string]error {
 	id := rc.getID(entity)
 	keys := rc.getKeys(entity)
-	if len(keys) == 0 {
-		return nil
-	}
 
 	cacheResults := make(map[string]error)
 
@@ -109,8 +109,14 @@ func (rc *resourceCache[T]) deleteEntity(ctx context.Context, entity T, logger c
 
 // getFromCache performs a two-step lookup: for each provided key it looks up
 // the entity ID in the lookup cache, then fetches the full entity from the
-// primary cache.
+// primary cache. Keys that name the entity by ID skip the lookup.
 func (rc *resourceCache[T]) getFromCache(ctx context.Context, keys map[string]string) (T, bool) {
+	if rc.idFromKeys != nil {
+		if id, ok := rc.idFromKeys(keys); ok {
+			return rc.primaryCache.Get(ctx, rc.idCacheKey(id))
+		}
+	}
+
 	for key, value := range keys {
 		lookupKey := rc.lookupCacheKey(key, value)
 		if entityID, found := rc.lookupCache.Get(ctx, lookupKey); found && entityID != "" {

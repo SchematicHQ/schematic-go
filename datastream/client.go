@@ -84,6 +84,7 @@ func NewDataStreamClient(options DataStreamClientOptions, configurationOptions *
 		keyPrefix:    cacheKeyPrefixCompany,
 		getID:        func(c *rulesengine.Company) string { return c.ID },
 		getKeys:      func(c *rulesengine.Company) map[string]string { return c.Keys },
+		idFromKeys:   companyIDFromKeys,
 		cacheVersion: client.cacheVersion,
 	}
 	client.userCache = &resourceCache[*rulesengine.User]{
@@ -391,10 +392,18 @@ func (c *DataStreamClient) notifyPendingCompanyRequests(_ context.Context, keys 
 	c.pendingCompReqMu.Lock()
 	defer c.pendingCompReqMu.Unlock()
 
-	// For each relevant key, notify all waiting channels
+	cacheKeys := make([]string, 0, len(keys)+1)
 	for key, value := range keys {
-		cacheKey := c.resourceKeyToCacheKey(cacheKeyPrefixCompany, key, value)
+		cacheKeys = append(cacheKeys, c.resourceKeyToCacheKey(cacheKeyPrefixCompany, key, value))
+	}
+	// The payload's keys never include its ID, so a request made by ID would
+	// otherwise wait out its timeout.
+	if company != nil && company.ID != "" {
+		cacheKeys = append(cacheKeys, c.resourceKeyToCacheKey(cacheKeyPrefixCompany, companyIDKey, company.ID))
+	}
 
+	// For each relevant key, notify all waiting channels
+	for _, cacheKey := range cacheKeys {
 		// Check if there are channels waiting for this key
 		if channels, ok := c.pendingCompanyRequests[cacheKey]; ok {
 			for _, ch := range channels {
@@ -450,6 +459,7 @@ func (c *DataStreamClient) handleCompanyMessage(ctx context.Context, resp *schem
 
 	// Notify pending requests with the company data
 	c.notifyPendingCompanyRequests(ctx, company.Keys, company)
+	c.subscribeToParent(company)
 
 	return nil
 }
@@ -487,7 +497,63 @@ func (c *DataStreamClient) handlePartialCompanyMessage(ctx context.Context, resp
 		}
 	}
 	c.notifyPendingCompanyRequests(ctx, merged.Keys, merged)
+	c.subscribeToParent(merged)
 	return nil
+}
+
+// subscribeToParent must not wait for the parent: the message worker calling it
+// is the one that delivers it. getCompany's pending requests keep a burst of
+// children from requesting the same parent twice.
+func (c *DataStreamClient) subscribeToParent(company *rulesengine.Company) {
+	if c.replicatorMode || company == nil || company.ParentID == nil || *company.ParentID == "" {
+		return
+	}
+
+	parentID := *company.ParentID
+	keys := companyIDKeys(parentID)
+	if c.getCompanyFromCache(keys) != nil {
+		return
+	}
+
+	go func() {
+		ctx := context.Background()
+		if _, err := c.getCompany(ctx, keys); err != nil {
+			c.logger.Debug(ctx, fmt.Sprintf("Failed to subscribe to parent company '%s': %v", parentID, err))
+		}
+	}()
+}
+
+// withParentCredits pools a child's parent credits into a copy, so the cache
+// keeps the child's own figures. In replicator mode the replicator fills the
+// cache, so a parent it has not cached leaves the child with its own figures.
+func (c *DataStreamClient) withParentCredits(ctx context.Context, company *rulesengine.Company) (*rulesengine.Company, error) {
+	if company == nil || company.ParentID == nil || *company.ParentID == "" {
+		return company, nil
+	}
+
+	parentID := *company.ParentID
+	keys := companyIDKeys(parentID)
+	parent := c.getCompanyFromCache(keys)
+	if parent == nil {
+		if c.replicatorMode {
+			c.logger.Debug(ctx, fmt.Sprintf("Parent company '%s' is not cached; evaluating company '%s' with its own credits", parentID, company.ID))
+			return company, nil
+		}
+		if !c.IsConnected() {
+			return nil, fmt.Errorf("parent company %s is not cached and datastream is not connected", parentID)
+		}
+
+		var err error
+		parent, err = c.getCompany(ctx, keys)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get parent company %s: %w", parentID, err)
+		}
+	}
+	if parent == nil || parent.ID != parentID {
+		return nil, fmt.Errorf("parent company %s not found", parentID)
+	}
+
+	return MergeParentCredits(company, parent), nil
 }
 
 // Helper function to notify pending user requests
@@ -637,14 +703,32 @@ func preflightCheckFlagOptions(preflight *schematicgo.PreflightRequestBody) []ru
 // preflight on its multi-flag routes with a 400 for the same reason.
 var ErrPreflightMultipleFlags = errors.New("preflight is only supported when checking a single flag")
 
-// resolveEntities resolves the company and user an eval context names. This is
-// the same work whatever flags are being checked, so CheckFlags does it once
-// for a whole set rather than once per flag.
+// resolveEntities resolves the company and user an eval context names, with a
+// child company's parent credits pooled in. This is the same work whatever
+// flags are being checked, so CheckFlags does it once for a whole set rather
+// than once per flag.
 //
 // A nil company or user is a valid answer: the eval context may name neither,
 // and in replicator mode an uncached entity evaluates as absent rather than
 // being fetched, since the external replicator owns populating the cache.
 func (c *DataStreamClient) resolveEntities(
+	ctx context.Context,
+	evalCtx *schematicgo.CheckFlagRequestBody,
+) (*rulesengine.Company, *rulesengine.User, error) {
+	company, user, err := c.resolveOwnEntities(ctx, evalCtx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	company, err = c.withParentCredits(ctx, company)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return company, user, nil
+}
+
+func (c *DataStreamClient) resolveOwnEntities(
 	ctx context.Context,
 	evalCtx *schematicgo.CheckFlagRequestBody,
 ) (*rulesengine.Company, *rulesengine.User, error) {
@@ -941,8 +1025,21 @@ func (c *DataStreamClient) GetFlag(ctx context.Context, key string) (*rulesengin
 }
 
 // GetCompany resolves company keys to the cached company, falling back to a live
-// fetch that waits for the entity to stream back.
+// fetch that waits for the entity to stream back. A child company comes back
+// with its parent's spendable credits pooled in, and an error if the parent
+// cannot be fetched.
 func (c *DataStreamClient) GetCompany(ctx context.Context, keys map[string]string) (*rulesengine.Company, error) {
+	company, err := c.getCompany(ctx, keys)
+	if err != nil {
+		return nil, err
+	}
+	return c.withParentCredits(ctx, company)
+}
+
+// GetCompanyWithoutParent resolves company keys the way GetCompany does but
+// returns a child with its own credit figures, so it never waits on or fails
+// with the child's parent.
+func (c *DataStreamClient) GetCompanyWithoutParent(ctx context.Context, keys map[string]string) (*rulesengine.Company, error) {
 	return c.getCompany(ctx, keys)
 }
 
@@ -1033,9 +1130,20 @@ func (c *DataStreamClient) evaluateBulk(
 	return results, nil
 }
 
-// GetCachedCompany answers from the local cache alone, never over the wire.
+// GetCachedCompany answers from the local cache alone, never over the wire. A
+// child company comes back with its parent's credits pooled in only when the
+// parent is cached too; otherwise it comes back with its own figures.
 func (c *DataStreamClient) GetCachedCompany(keys map[string]string) *rulesengine.Company {
-	return c.getCompanyFromCache(keys)
+	company := c.getCompanyFromCache(keys)
+	if company == nil || company.ParentID == nil || *company.ParentID == "" {
+		return company
+	}
+
+	parent := c.getCompanyFromCache(companyIDKeys(*company.ParentID))
+	if parent == nil {
+		return company
+	}
+	return MergeParentCredits(company, parent)
 }
 
 // RedisClient is the Redis client this DataStream's caches share, or nil when
@@ -1067,6 +1175,23 @@ func (c *DataStreamClient) getUserFromCache(keys map[string]string) *rulesengine
 
 	user, _ := c.userCache.getFromCache(ctx, keys)
 	return user
+}
+
+// companyIDFromKeys mirrors the server, which resolves keys by company ID only
+// when they are exactly {"id": "comp_..."}.
+func companyIDFromKeys(keys map[string]string) (string, bool) {
+	if len(keys) != 1 {
+		return "", false
+	}
+	id, ok := keys[companyIDKey]
+	if !ok || !strings.HasPrefix(id, companyIDPrefix) {
+		return "", false
+	}
+	return id, true
+}
+
+func companyIDKeys(id string) map[string]string {
+	return map[string]string{companyIDKey: id}
 }
 
 func (c *DataStreamClient) cacheVersion() string {
@@ -1164,7 +1289,7 @@ func (c *DataStreamClient) cacheCompanyForKeys(ctx context.Context, company *rul
 	if company == nil {
 		return nil, errors.New("company cannot be nil")
 	}
-	if len(company.Keys) == 0 {
+	if company.ID == "" && len(company.Keys) == 0 {
 		return nil, errors.New("no keys provided for company lookup")
 	}
 	return c.companyCache.cacheForKeys(ctx, company, c.cacheTTL, keepTTL), nil

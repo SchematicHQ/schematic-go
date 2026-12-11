@@ -100,6 +100,10 @@ func PartialCompany(existing *rulesengine.Company, partialJSON json.RawMessage) 
 			}
 			merged.Metrics = upsertMetrics(merged.Metrics, incoming)
 			metricsUpdated = true
+		case "parent_id":
+			if err := json.Unmarshal(raw, &merged.ParentID); err != nil {
+				return nil, fmt.Errorf("unmarshal field %q: %w", key, err)
+			}
 		case "plan_ids":
 			var ids []string
 			if err := json.Unmarshal(raw, &ids); err != nil {
@@ -202,6 +206,98 @@ func syncEntitlementDerivedFields(
 	return result
 }
 
+// MergeParentCredits returns a copy of child with every spendable credit
+// balance its parent holds pooled in, the way the API pools them for a child.
+// Only ParentID, credit balances, the credit figures on the child's
+// entitlements and postpaid entries for credits the child has no policy for
+// change; child is not mutated. A child without a ParentID, or a
+// parent that isn't the one it names, comes back as an unchanged copy.
+func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company {
+	merged := DeepCopyCompany(child)
+	if merged == nil || merged.ParentID == nil || parent == nil || parent.ID != *merged.ParentID {
+		return merged
+	}
+
+	// Merged figures already hold the parent's share; clearing ParentID makes
+	// merging them again a no-op instead of a double count.
+	merged.ParentID = nil
+
+	for i, ent := range merged.Entitlements {
+		if ent != nil {
+			entCopy := *ent
+			merged.Entitlements[i] = &entCopy
+		}
+	}
+
+	for creditID, parentBalance := range parent.CreditBalances {
+		spendable := max(parentBalance, 0)
+		if spendable <= 0 {
+			continue
+		}
+		if merged.CreditBalances == nil {
+			merged.CreditBalances = make(map[string]float64, len(parent.CreditBalances))
+		}
+		merged.CreditBalances[creditID] += spendable
+
+		parentTotal := parentCreditTotal(parent, creditID)
+		for _, ent := range merged.Entitlements {
+			if ent == nil || ent.CreditID == nil || *ent.CreditID != creditID || ent.CreditRemaining == nil {
+				continue
+			}
+			remaining := *ent.CreditRemaining + spendable
+			reserved := 0.0
+			if ent.CreditReserved != nil {
+				reserved = *ent.CreditReserved
+			}
+			ent.CreditRemaining = new(remaining)
+			ent.CreditSettled = new(remaining + reserved)
+
+			if parentTotal == nil {
+				continue
+			}
+			childTotal := ent.CreditTotal
+			total := *parentTotal
+			if childTotal != nil {
+				total += *childTotal
+			}
+			ent.CreditTotal = new(total)
+			// A child payload that predates credit_total carries credit_used alone;
+			// recomputing it from the parent's total would drop the child's grants.
+			if childTotal != nil && ent.CreditUsed != nil {
+				ent.CreditUsed = new(max(total-remaining, 0))
+			}
+		}
+	}
+
+	// A child with no postpaid policy of its own overdrafts on its parent's,
+	// less what the parent already owes, as the API builds the pooled payload.
+	for creditID, parentPostpaid := range parent.CreditPostpaid {
+		if _, ok := merged.CreditPostpaid[creditID]; ok {
+			continue
+		}
+		if merged.CreditPostpaid == nil {
+			merged.CreditPostpaid = make(rulesengine.CreditPostpaidMap, len(parent.CreditPostpaid))
+		}
+		var postpaid rulesengine.CreditPostpaidConfig
+		if parentPostpaid.OverdraftLimit != nil {
+			parentDebt := max(-parent.CreditBalances[creditID], 0)
+			postpaid.OverdraftLimit = new(max(*parentPostpaid.OverdraftLimit-parentDebt, 0))
+		}
+		merged.CreditPostpaid[creditID] = postpaid
+	}
+
+	return merged
+}
+
+func parentCreditTotal(parent *rulesengine.Company, creditID string) *float64 {
+	for _, ent := range parent.Entitlements {
+		if ent != nil && ent.CreditID != nil && *ent.CreditID == creditID && ent.CreditTotal != nil {
+			return ent.CreditTotal
+		}
+	}
+	return nil
+}
+
 // PartialUser merges a partial JSON update into an existing User and returns
 // the result. The original is not mutated.
 func PartialUser(existing *rulesengine.User, partialJSON json.RawMessage) (*rulesengine.User, error) {
@@ -295,6 +391,11 @@ func DeepCopyCompany(c *rulesengine.Company) *rulesengine.Company {
 	}
 
 	maps.Copy(cp.Keys, c.Keys)
+
+	if c.ParentID != nil {
+		v := *c.ParentID
+		cp.ParentID = &v
+	}
 
 	if c.Subscription != nil {
 		sub := *c.Subscription

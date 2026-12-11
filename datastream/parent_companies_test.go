@@ -244,6 +244,32 @@ func TestCheckFlagPoolsAParentHoldingOnlyPacks(t *testing.T) {
 	assert.True(t, h.check(t))
 }
 
+func TestCheckFlagOverdraftsOnTheParentsPostpaidPolicy(t *testing.T) {
+	tests := []struct {
+		name          string
+		parentBalance float64
+		want          bool
+	}{
+		{name: "parent debt within its limit", parentBalance: -30, want: true},
+		{name: "parent debt at its limit", parentBalance: -100, want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newParentHarness(t, nil)
+			parent := pooledParent(tt.parentBalance)
+			parent.CreditPostpaid = rulesengine.CreditPostpaidMap{pooledCreditID: {OverdraftLimit: new(100.0)}}
+
+			h.outgoing <- fullCompanyMessage(pooledChild(2))
+			h.awaitRequest(t, pooledParentKeys)
+			h.outgoing <- fullCompanyMessage(parent)
+			h.awaitCached(t, pooledParentKeys)
+
+			assert.Equal(t, tt.want, h.check(t))
+		})
+	}
+}
+
 func TestCheckFlagFailsWhenTheParentCannotBeFetched(t *testing.T) {
 	h := newParentHarness(t, nil)
 	h.outgoing <- fullCompanyMessage(pooledChild(2))

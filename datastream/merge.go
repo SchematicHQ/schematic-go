@@ -208,8 +208,9 @@ func syncEntitlementDerivedFields(
 
 // MergeParentCredits returns a copy of child with every spendable credit
 // balance its parent holds pooled in, the way the API pools them for a child.
-// Only ParentID, credit balances and the credit figures on the child's
-// entitlements change; child is not mutated. A child without a ParentID, or a
+// Only ParentID, credit balances, the credit figures on the child's
+// entitlements and postpaid entries for credits the child has no policy for
+// change; child is not mutated. A child without a ParentID, or a
 // parent that isn't the one it names, comes back as an unchanged copy.
 func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company {
 	merged := DeepCopyCompany(child)
@@ -266,6 +267,23 @@ func MergeParentCredits(child, parent *rulesengine.Company) *rulesengine.Company
 				ent.CreditUsed = new(max(total-remaining, 0))
 			}
 		}
+	}
+
+	// A child with no postpaid policy of its own overdrafts on its parent's,
+	// less what the parent already owes, as the API builds the pooled payload.
+	for creditID, parentPostpaid := range parent.CreditPostpaid {
+		if _, ok := merged.CreditPostpaid[creditID]; ok {
+			continue
+		}
+		if merged.CreditPostpaid == nil {
+			merged.CreditPostpaid = make(rulesengine.CreditPostpaidMap, len(parent.CreditPostpaid))
+		}
+		var postpaid rulesengine.CreditPostpaidConfig
+		if parentPostpaid.OverdraftLimit != nil {
+			parentDebt := max(-parent.CreditBalances[creditID], 0)
+			postpaid.OverdraftLimit = new(max(*parentPostpaid.OverdraftLimit-parentDebt, 0))
+		}
+		merged.CreditPostpaid[creditID] = postpaid
 	}
 
 	return merged

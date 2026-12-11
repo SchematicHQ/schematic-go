@@ -893,7 +893,6 @@ func TestMergeParentCredits_PoolsTheParentBalanceIntoTheChild(t *testing.T) {
 	assert.Equal(t, 115.0, *ent.CreditSettled)
 	assert.Nil(t, ent.CreditTotal)
 	assert.Nil(t, ent.CreditUsed)
-	assert.Empty(t, merged.CreditPostpaid)
 	assert.Nil(t, merged.ParentID)
 }
 
@@ -1108,6 +1107,130 @@ func TestMergeParentCredits_LeavesTheChildUnchanged(t *testing.T) {
 	assert.Equal(t, 15.0, *child.Entitlements[0].CreditSettled)
 	assert.Equal(t, 50.0, *child.Entitlements[0].CreditTotal)
 	assert.Equal(t, 40.0, *child.Entitlements[0].CreditUsed)
+}
+
+func TestMergeParentCredits_ChildWithoutPostpaidTakesTheParents(t *testing.T) {
+	tests := []struct {
+		name           string
+		parentBalance  float64
+		parentPostpaid rulesengine.CreditPostpaidMap
+		childPostpaid  rulesengine.CreditPostpaidMap
+		want           rulesengine.CreditPostpaidMap
+	}{
+		{
+			name:           "parent limit less its debt",
+			parentBalance:  -30,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(70.0)}},
+		},
+		{
+			name:           "parent in credit keeps its whole limit",
+			parentBalance:  100,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+		},
+		{
+			name:           "parent with nothing to spend",
+			parentBalance:  0,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(50.0)}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(50.0)}},
+		},
+		{
+			name:           "parent without a limit",
+			parentBalance:  -30,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {}},
+		},
+		{
+			name:           "parent debt beyond its limit",
+			parentBalance:  -150,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(0.0)}},
+		},
+		{
+			name:           "parent without a balance for the credit",
+			parentBalance:  -30,
+			parentPostpaid: rulesengine.CreditPostpaidMap{"cred_parent_only": {OverdraftLimit: new(20.0)}},
+			want:           rulesengine.CreditPostpaidMap{"cred_parent_only": {OverdraftLimit: new(20.0)}},
+		},
+		{
+			name:           "child keeps its own entry",
+			parentBalance:  -30,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+			childPostpaid:  rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(5.0)}},
+			want:           rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(5.0)}},
+		},
+		{
+			name:           "child entry for another credit",
+			parentBalance:  -30,
+			parentPostpaid: rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}},
+			childPostpaid:  rulesengine.CreditPostpaidMap{"cred_other": {}},
+			want: rulesengine.CreditPostpaidMap{
+				"cred_other": {},
+				testCreditID: {OverdraftLimit: new(70.0)},
+			},
+		},
+		{
+			name:          "parent without postpaid",
+			parentBalance: -30,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			child := childCompany(10, creditEntitlement(10, 5, nil, nil))
+			child.CreditPostpaid = tt.childPostpaid
+			parent := parentCompany(tt.parentBalance, nil)
+			parent.CreditPostpaid = tt.parentPostpaid
+
+			merged := MergeParentCredits(child, parent)
+
+			assert.Equal(t, tt.want, merged.CreditPostpaid)
+		})
+	}
+}
+
+func TestMergeParentCredits_SecondMergeLeavesPostpaidAlone(t *testing.T) {
+	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
+	parent := parentCompany(-30, nil)
+	parent.CreditPostpaid = rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(100.0)}}
+
+	merged := MergeParentCredits(child, parent)
+	again := MergeParentCredits(merged, parent)
+
+	assert.Equal(t, rulesengine.CreditPostpaidMap{testCreditID: {OverdraftLimit: new(70.0)}}, again.CreditPostpaid)
+	assert.Equal(t, merged.CreditBalances, again.CreditBalances)
+}
+
+func TestMergeParentCredits_LeavesTheChildAndParentPostpaidUnchanged(t *testing.T) {
+	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
+	child.CreditPostpaid = rulesengine.CreditPostpaidMap{"cred_other": {OverdraftLimit: new(5.0)}}
+	parent := parentCompany(-30, nil)
+	parent.CreditPostpaid = rulesengine.CreditPostpaidMap{
+		"cred_other": {OverdraftLimit: new(50.0)},
+		testCreditID: {OverdraftLimit: new(100.0)},
+	}
+
+	merged := MergeParentCredits(child, parent)
+	*merged.CreditPostpaid["cred_other"].OverdraftLimit = 1
+	*merged.CreditPostpaid[testCreditID].OverdraftLimit = 1
+
+	assert.Equal(t, rulesengine.CreditPostpaidMap{"cred_other": {OverdraftLimit: new(5.0)}}, child.CreditPostpaid)
+	assert.Equal(t, rulesengine.CreditPostpaidMap{
+		"cred_other": {OverdraftLimit: new(50.0)},
+		testCreditID: {OverdraftLimit: new(100.0)},
+	}, parent.CreditPostpaid)
+}
+
+func TestMergeParentCredits_FillsACopyWhenTheChildHasNoPostpaidMap(t *testing.T) {
+	child := childCompany(10, creditEntitlement(10, 5, nil, nil))
+	parent := parentCompany(-30, nil)
+	parent.CreditPostpaid = rulesengine.CreditPostpaidMap{testCreditID: {}}
+
+	merged := MergeParentCredits(child, parent)
+
+	require.Contains(t, merged.CreditPostpaid, testCreditID)
+	assert.Nil(t, child.CreditPostpaid)
 }
 
 func TestPartialCompany_ParentID(t *testing.T) {

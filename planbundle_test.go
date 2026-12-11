@@ -451,6 +451,14 @@ func TestSettersMarkExplicitCreatePlanBundleRequestBody(t *testing.T) {
 }
 
 func TestSettersCreateCustomPlanBundlePlanRequestBody(t *testing.T) {
+	t.Run("SetBillingProvider", func(t *testing.T) {
+		obj := &CreateCustomPlanBundlePlanRequestBody{}
+		var fernTestValueBillingProvider *BillingProviderType
+		obj.SetBillingProvider(fernTestValueBillingProvider)
+		assert.Equal(t, fernTestValueBillingProvider, obj.BillingProvider)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCompanyID", func(t *testing.T) {
 		obj := &CreateCustomPlanBundlePlanRequestBody{}
 		var fernTestValueCompanyID string
@@ -486,6 +494,39 @@ func TestSettersCreateCustomPlanBundlePlanRequestBody(t *testing.T) {
 }
 
 func TestGettersCreateCustomPlanBundlePlanRequestBody(t *testing.T) {
+	t.Run("GetBillingProvider", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreateCustomPlanBundlePlanRequestBody{}
+		var expected *BillingProviderType
+		obj.BillingProvider = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetBillingProvider(), "getter should return the property value")
+	})
+
+	t.Run("GetBillingProvider_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreateCustomPlanBundlePlanRequestBody{}
+		obj.BillingProvider = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetBillingProvider(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetBillingProvider_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CreateCustomPlanBundlePlanRequestBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetBillingProvider() // Should return zero value
+	})
+
 	t.Run("GetCompanyID", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -601,6 +642,37 @@ func TestGettersCreateCustomPlanBundlePlanRequestBody(t *testing.T) {
 }
 
 func TestSettersMarkExplicitCreateCustomPlanBundlePlanRequestBody(t *testing.T) {
+	t.Run("SetBillingProvider_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreateCustomPlanBundlePlanRequestBody{}
+		var fernTestValueBillingProvider *BillingProviderType
+
+		// Act
+		obj.SetBillingProvider(fernTestValueBillingProvider)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetCompanyID_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -5125,6 +5197,14 @@ func TestSettersUpdatePlanBundleRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetTerm", func(t *testing.T) {
+		obj := &UpdatePlanBundleRequestBody{}
+		var fernTestValueTerm *PlanVersionTerm
+		obj.SetTerm(fernTestValueTerm)
+		assert.Equal(t, fernTestValueTerm, obj.Term)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitUpdatePlanBundleRequestBody(t *testing.T) {
@@ -5322,6 +5402,37 @@ func TestSettersMarkExplicitUpdatePlanBundleRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetRenewalPolicy(fernTestValueRenewalPolicy)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetTerm_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &UpdatePlanBundleRequestBody{}
+		var fernTestValueTerm *PlanVersionTerm
+
+		// Act
+		obj.SetTerm(fernTestValueTerm)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

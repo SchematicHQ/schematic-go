@@ -7919,17 +7919,23 @@ func (b *BillingProductPricing) String() string {
 }
 
 var (
-	billingSettingsResponseDataFieldDefaultCollector        = big.NewInt(1 << 0)
-	billingSettingsResponseDataFieldDefaultProviderType     = big.NewInt(1 << 1)
-	billingSettingsResponseDataFieldInvoiceReplyToEmail     = big.NewInt(1 << 2)
-	billingSettingsResponseDataFieldSchematicBillingEnabled = big.NewInt(1 << 3)
+	billingSettingsResponseDataFieldBusinessDetails         = big.NewInt(1 << 0)
+	billingSettingsResponseDataFieldDefaultCollector        = big.NewInt(1 << 1)
+	billingSettingsResponseDataFieldDefaultProviderType     = big.NewInt(1 << 2)
+	billingSettingsResponseDataFieldInvoiceReplyToEmail     = big.NewInt(1 << 3)
+	billingSettingsResponseDataFieldPaymentInstructions     = big.NewInt(1 << 4)
+	billingSettingsResponseDataFieldSchematicBillingEnabled = big.NewInt(1 << 5)
 )
 
 type BillingSettingsResponseData struct {
-	DefaultCollector    Collector            `json:"default_collector" url:"default_collector"`
-	DefaultProviderType *BillingProviderType `json:"default_provider_type,omitempty" url:"default_provider_type,omitempty"`
+	// Who the invoices Schematic issues come from. Null until set.
+	BusinessDetails     *BusinessDetailsResponseData `json:"business_details,omitempty" url:"business_details,omitempty"`
+	DefaultCollector    Collector                    `json:"default_collector" url:"default_collector"`
+	DefaultProviderType *BillingProviderType         `json:"default_provider_type,omitempty" url:"default_provider_type,omitempty"`
 	// Where a payer's reply to an invoice email goes. Null until set, and Schematic sends no invoice email while it is null.
 	InvoiceReplyToEmail *string `json:"invoice_reply_to_email,omitempty" url:"invoice_reply_to_email,omitempty"`
+	// Printed under the total of each invoice Schematic issues. Null until set.
+	PaymentInstructions *string `json:"payment_instructions,omitempty" url:"payment_instructions,omitempty"`
 	// Whether Schematic can bill new plans in this environment.
 	SchematicBillingEnabled bool `json:"schematic_billing_enabled" url:"schematic_billing_enabled"`
 
@@ -7938,6 +7944,13 @@ type BillingSettingsResponseData struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (b *BillingSettingsResponseData) GetBusinessDetails() *BusinessDetailsResponseData {
+	if b == nil {
+		return nil
+	}
+	return b.BusinessDetails
 }
 
 func (b *BillingSettingsResponseData) GetDefaultCollector() Collector {
@@ -7959,6 +7972,13 @@ func (b *BillingSettingsResponseData) GetInvoiceReplyToEmail() *string {
 		return nil
 	}
 	return b.InvoiceReplyToEmail
+}
+
+func (b *BillingSettingsResponseData) GetPaymentInstructions() *string {
+	if b == nil {
+		return nil
+	}
+	return b.PaymentInstructions
 }
 
 func (b *BillingSettingsResponseData) GetSchematicBillingEnabled() bool {
@@ -7984,6 +8004,13 @@ func (b *BillingSettingsResponseData) require(field *big.Int) {
 	b.explicitFields = next
 }
 
+// SetBusinessDetails sets the BusinessDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingSettingsResponseData) SetBusinessDetails(businessDetails *BusinessDetailsResponseData) {
+	b.BusinessDetails = businessDetails
+	b.require(billingSettingsResponseDataFieldBusinessDetails)
+}
+
 // SetDefaultCollector sets the DefaultCollector field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (b *BillingSettingsResponseData) SetDefaultCollector(defaultCollector Collector) {
@@ -8003,6 +8030,13 @@ func (b *BillingSettingsResponseData) SetDefaultProviderType(defaultProviderType
 func (b *BillingSettingsResponseData) SetInvoiceReplyToEmail(invoiceReplyToEmail *string) {
 	b.InvoiceReplyToEmail = invoiceReplyToEmail
 	b.require(billingSettingsResponseDataFieldInvoiceReplyToEmail)
+}
+
+// SetPaymentInstructions sets the PaymentInstructions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingSettingsResponseData) SetPaymentInstructions(paymentInstructions *string) {
+	b.PaymentInstructions = paymentInstructions
+	b.require(billingSettingsResponseDataFieldPaymentInstructions)
 }
 
 // SetSchematicBillingEnabled sets the SchematicBillingEnabled field and marks it as non-optional;
@@ -9592,6 +9626,308 @@ func (b *BillingUpcomingInvoicesResponseData) MarshalJSON() ([]byte, error) {
 }
 
 func (b *BillingUpcomingInvoicesResponseData) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	businessDetailsRequestBodyFieldAddress   = big.NewInt(1 << 0)
+	businessDetailsRequestBodyFieldEmail     = big.NewInt(1 << 1)
+	businessDetailsRequestBodyFieldLegalName = big.NewInt(1 << 2)
+	businessDetailsRequestBodyFieldPhone     = big.NewInt(1 << 3)
+	businessDetailsRequestBodyFieldTaxIDs    = big.NewInt(1 << 4)
+)
+
+type BusinessDetailsRequestBody struct {
+	Address *CustomerBillingAddress `json:"address,omitempty" url:"address,omitempty"`
+	Email   *string                 `json:"email,omitempty" url:"email,omitempty"`
+	// The seller's name on each invoice. Left blank, invoices name the seller by the Schematic account name.
+	LegalName *string       `json:"legal_name,omitempty" url:"legal_name,omitempty"`
+	Phone     *string       `json:"phone,omitempty" url:"phone,omitempty"`
+	TaxIDs    []*TaxIDInput `json:"tax_ids" url:"tax_ids"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BusinessDetailsRequestBody) GetAddress() *CustomerBillingAddress {
+	if b == nil {
+		return nil
+	}
+	return b.Address
+}
+
+func (b *BusinessDetailsRequestBody) GetEmail() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Email
+}
+
+func (b *BusinessDetailsRequestBody) GetLegalName() *string {
+	if b == nil {
+		return nil
+	}
+	return b.LegalName
+}
+
+func (b *BusinessDetailsRequestBody) GetPhone() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Phone
+}
+
+func (b *BusinessDetailsRequestBody) GetTaxIDs() []*TaxIDInput {
+	if b == nil {
+		return nil
+	}
+	return b.TaxIDs
+}
+
+func (b *BusinessDetailsRequestBody) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BusinessDetailsRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsRequestBody) SetAddress(address *CustomerBillingAddress) {
+	b.Address = address
+	b.require(businessDetailsRequestBodyFieldAddress)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsRequestBody) SetEmail(email *string) {
+	b.Email = email
+	b.require(businessDetailsRequestBodyFieldEmail)
+}
+
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsRequestBody) SetLegalName(legalName *string) {
+	b.LegalName = legalName
+	b.require(businessDetailsRequestBodyFieldLegalName)
+}
+
+// SetPhone sets the Phone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsRequestBody) SetPhone(phone *string) {
+	b.Phone = phone
+	b.require(businessDetailsRequestBodyFieldPhone)
+}
+
+// SetTaxIDs sets the TaxIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsRequestBody) SetTaxIDs(taxIDs []*TaxIDInput) {
+	b.TaxIDs = taxIDs
+	b.require(businessDetailsRequestBodyFieldTaxIDs)
+}
+
+func (b *BusinessDetailsRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler BusinessDetailsRequestBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*b = BusinessDetailsRequestBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessDetailsRequestBody) MarshalJSON() ([]byte, error) {
+	type embed BusinessDetailsRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BusinessDetailsRequestBody) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	businessDetailsResponseDataFieldAddress   = big.NewInt(1 << 0)
+	businessDetailsResponseDataFieldEmail     = big.NewInt(1 << 1)
+	businessDetailsResponseDataFieldLegalName = big.NewInt(1 << 2)
+	businessDetailsResponseDataFieldPhone     = big.NewInt(1 << 3)
+	businessDetailsResponseDataFieldTaxIDs    = big.NewInt(1 << 4)
+)
+
+type BusinessDetailsResponseData struct {
+	Address *BillingInvoiceAddressResponseData `json:"address,omitempty" url:"address,omitempty"`
+	Email   *string                            `json:"email,omitempty" url:"email,omitempty"`
+	// The seller's name on each invoice. Null to name the seller by the Schematic account name.
+	LegalName *string                            `json:"legal_name,omitempty" url:"legal_name,omitempty"`
+	Phone     *string                            `json:"phone,omitempty" url:"phone,omitempty"`
+	TaxIDs    []*BillingInvoiceTaxIDResponseData `json:"tax_ids" url:"tax_ids"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BusinessDetailsResponseData) GetAddress() *BillingInvoiceAddressResponseData {
+	if b == nil {
+		return nil
+	}
+	return b.Address
+}
+
+func (b *BusinessDetailsResponseData) GetEmail() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Email
+}
+
+func (b *BusinessDetailsResponseData) GetLegalName() *string {
+	if b == nil {
+		return nil
+	}
+	return b.LegalName
+}
+
+func (b *BusinessDetailsResponseData) GetPhone() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Phone
+}
+
+func (b *BusinessDetailsResponseData) GetTaxIDs() []*BillingInvoiceTaxIDResponseData {
+	if b == nil {
+		return nil
+	}
+	return b.TaxIDs
+}
+
+func (b *BusinessDetailsResponseData) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BusinessDetailsResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsResponseData) SetAddress(address *BillingInvoiceAddressResponseData) {
+	b.Address = address
+	b.require(businessDetailsResponseDataFieldAddress)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsResponseData) SetEmail(email *string) {
+	b.Email = email
+	b.require(businessDetailsResponseDataFieldEmail)
+}
+
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsResponseData) SetLegalName(legalName *string) {
+	b.LegalName = legalName
+	b.require(businessDetailsResponseDataFieldLegalName)
+}
+
+// SetPhone sets the Phone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsResponseData) SetPhone(phone *string) {
+	b.Phone = phone
+	b.require(businessDetailsResponseDataFieldPhone)
+}
+
+// SetTaxIDs sets the TaxIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsResponseData) SetTaxIDs(taxIDs []*BillingInvoiceTaxIDResponseData) {
+	b.TaxIDs = taxIDs
+	b.require(businessDetailsResponseDataFieldTaxIDs)
+}
+
+func (b *BusinessDetailsResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler BusinessDetailsResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*b = BusinessDetailsResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessDetailsResponseData) MarshalJSON() ([]byte, error) {
+	type embed BusinessDetailsResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BusinessDetailsResponseData) String() string {
 	if b == nil {
 		return "<nil>"
 	}
@@ -20668,18 +21004,24 @@ func (v *VoidNativeInvoiceResponse) String() string {
 }
 
 var (
-	updateBillingSettingsRequestBodyFieldDefaultCollector        = big.NewInt(1 << 0)
-	updateBillingSettingsRequestBodyFieldDefaultProviderType     = big.NewInt(1 << 1)
-	updateBillingSettingsRequestBodyFieldInvoiceReplyToEmail     = big.NewInt(1 << 2)
-	updateBillingSettingsRequestBodyFieldSchematicBillingEnabled = big.NewInt(1 << 3)
+	updateBillingSettingsRequestBodyFieldBusinessDetails         = big.NewInt(1 << 0)
+	updateBillingSettingsRequestBodyFieldDefaultCollector        = big.NewInt(1 << 1)
+	updateBillingSettingsRequestBodyFieldDefaultProviderType     = big.NewInt(1 << 2)
+	updateBillingSettingsRequestBodyFieldInvoiceReplyToEmail     = big.NewInt(1 << 3)
+	updateBillingSettingsRequestBodyFieldPaymentInstructions     = big.NewInt(1 << 4)
+	updateBillingSettingsRequestBodyFieldSchematicBillingEnabled = big.NewInt(1 << 5)
 )
 
 type UpdateBillingSettingsRequestBody struct {
-	DefaultCollector *Collector `json:"default_collector,omitempty" url:"-"`
+	// Who the invoices Schematic issues come from, printed on each one. They replace the details held, and a field left blank clears it. Left out, they stay as they are. An issued invoice keeps the details it was issued with.
+	BusinessDetails  *BusinessDetailsRequestBody `json:"business_details,omitempty" url:"-"`
+	DefaultCollector *Collector                  `json:"default_collector,omitempty" url:"-"`
 	// The provider that bills new plans and contracts when nothing else names one. Stripe needs a Stripe connection that bills, and Schematic needs Schematic Billing on. Send null to use the connected provider.
 	DefaultProviderType *BillingProviderType `json:"default_provider_type,omitempty" url:"-"`
 	// Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
 	InvoiceReplyToEmail *string `json:"invoice_reply_to_email,omitempty" url:"-"`
+	// Free text printed under the total of each invoice Schematic issues, such as bank details. Send null to clear it.
+	PaymentInstructions *string `json:"payment_instructions,omitempty" url:"-"`
 	// Whether Schematic can bill new plans in this environment. Turning it off stops new Schematic-billed plans. Companies Schematic already bills stay on Schematic.
 	SchematicBillingEnabled *bool `json:"schematic_billing_enabled,omitempty" url:"-"`
 
@@ -20694,6 +21036,13 @@ func (u *UpdateBillingSettingsRequestBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	u.explicitFields = next
+}
+
+// SetBusinessDetails sets the BusinessDetails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingSettingsRequestBody) SetBusinessDetails(businessDetails *BusinessDetailsRequestBody) {
+	u.BusinessDetails = businessDetails
+	u.require(updateBillingSettingsRequestBodyFieldBusinessDetails)
 }
 
 // SetDefaultCollector sets the DefaultCollector field and marks it as non-optional;
@@ -20715,6 +21064,13 @@ func (u *UpdateBillingSettingsRequestBody) SetDefaultProviderType(defaultProvide
 func (u *UpdateBillingSettingsRequestBody) SetInvoiceReplyToEmail(invoiceReplyToEmail *string) {
 	u.InvoiceReplyToEmail = invoiceReplyToEmail
 	u.require(updateBillingSettingsRequestBodyFieldInvoiceReplyToEmail)
+}
+
+// SetPaymentInstructions sets the PaymentInstructions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingSettingsRequestBody) SetPaymentInstructions(paymentInstructions *string) {
+	u.PaymentInstructions = paymentInstructions
+	u.require(updateBillingSettingsRequestBodyFieldPaymentInstructions)
 }
 
 // SetSchematicBillingEnabled sets the SchematicBillingEnabled field and marks it as non-optional;

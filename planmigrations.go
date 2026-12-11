@@ -1431,8 +1431,9 @@ var (
 	planVersionMigrationResponseDataFieldStartedAt            = big.NewInt(1 << 16)
 	planVersionMigrationResponseDataFieldStatus               = big.NewInt(1 << 17)
 	planVersionMigrationResponseDataFieldStrategy             = big.NewInt(1 << 18)
-	planVersionMigrationResponseDataFieldTotalCompanies       = big.NewInt(1 << 19)
-	planVersionMigrationResponseDataFieldUpdatedAt            = big.NewInt(1 << 20)
+	planVersionMigrationResponseDataFieldTerm                 = big.NewInt(1 << 19)
+	planVersionMigrationResponseDataFieldTotalCompanies       = big.NewInt(1 << 20)
+	planVersionMigrationResponseDataFieldUpdatedAt            = big.NewInt(1 << 21)
 )
 
 type PlanVersionMigrationResponseData struct {
@@ -1455,8 +1456,10 @@ type PlanVersionMigrationResponseData struct {
 	StartedAt            *time.Time                   `json:"started_at,omitempty" url:"started_at,omitempty"`
 	Status               PlanVersionMigrationStatus   `json:"status" url:"status"`
 	Strategy             PlanVersionMigrationStrategy `json:"strategy" url:"strategy"`
-	TotalCompanies       int64                        `json:"total_companies" url:"total_companies"`
-	UpdatedAt            time.Time                    `json:"updated_at" url:"updated_at"`
+	// next_term when the migration starts a custom plan's next term as a new version, current_term otherwise.
+	Term           PlanVersionTerm `json:"term" url:"term"`
+	TotalCompanies int64           `json:"total_companies" url:"total_companies"`
+	UpdatedAt      time.Time       `json:"updated_at" url:"updated_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1596,6 +1599,13 @@ func (p *PlanVersionMigrationResponseData) GetStrategy() PlanVersionMigrationStr
 		return ""
 	}
 	return p.Strategy
+}
+
+func (p *PlanVersionMigrationResponseData) GetTerm() PlanVersionTerm {
+	if p == nil {
+		return ""
+	}
+	return p.Term
 }
 
 func (p *PlanVersionMigrationResponseData) GetTotalCompanies() int64 {
@@ -1759,6 +1769,13 @@ func (p *PlanVersionMigrationResponseData) SetStatus(status PlanVersionMigration
 func (p *PlanVersionMigrationResponseData) SetStrategy(strategy PlanVersionMigrationStrategy) {
 	p.Strategy = strategy
 	p.require(planVersionMigrationResponseDataFieldStrategy)
+}
+
+// SetTerm sets the Term field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanVersionMigrationResponseData) SetTerm(term PlanVersionTerm) {
+	p.Term = term
+	p.require(planVersionMigrationResponseDataFieldTerm)
 }
 
 // SetTotalCompanies sets the TotalCompanies field and marks it as non-optional;
@@ -3448,6 +3465,109 @@ func (p *PreviewMigrationResponse) String() string {
 }
 
 var (
+	reopenNextTermResponseFieldData   = big.NewInt(1 << 0)
+	reopenNextTermResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ReopenNextTermResponse struct {
+	Data *PlanVersionMigrationResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *ReopenNextTermResponse) GetData() *PlanVersionMigrationResponseData {
+	if r == nil {
+		return nil
+	}
+	return r.Data
+}
+
+func (r *ReopenNextTermResponse) GetParams() map[string]any {
+	if r == nil {
+		return nil
+	}
+	return r.Params
+}
+
+func (r *ReopenNextTermResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *ReopenNextTermResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReopenNextTermResponse) SetData(data *PlanVersionMigrationResponseData) {
+	r.Data = data
+	r.require(reopenNextTermResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReopenNextTermResponse) SetParams(params map[string]any) {
+	r.Params = params
+	r.require(reopenNextTermResponseFieldParams)
+}
+
+func (r *ReopenNextTermResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ReopenNextTermResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = ReopenNextTermResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *ReopenNextTermResponse) MarshalJSON() ([]byte, error) {
+	type embed ReopenNextTermResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *ReopenNextTermResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
 	retryCompanyMigrationResponseFieldData   = big.NewInt(1 << 0)
 	retryCompanyMigrationResponseFieldParams = big.NewInt(1 << 1)
 )
@@ -3639,6 +3759,109 @@ func (r *RetryMigrationResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (r *RetryMigrationResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	retryNextTermResponseFieldData   = big.NewInt(1 << 0)
+	retryNextTermResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type RetryNextTermResponse struct {
+	Data *PlanVersionMigrationResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RetryNextTermResponse) GetData() *PlanVersionMigrationResponseData {
+	if r == nil {
+		return nil
+	}
+	return r.Data
+}
+
+func (r *RetryNextTermResponse) GetParams() map[string]any {
+	if r == nil {
+		return nil
+	}
+	return r.Params
+}
+
+func (r *RetryNextTermResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RetryNextTermResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RetryNextTermResponse) SetData(data *PlanVersionMigrationResponseData) {
+	r.Data = data
+	r.require(retryNextTermResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RetryNextTermResponse) SetParams(params map[string]any) {
+	r.Params = params
+	r.require(retryNextTermResponseFieldParams)
+}
+
+func (r *RetryNextTermResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler RetryNextTermResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RetryNextTermResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RetryNextTermResponse) MarshalJSON() ([]byte, error) {
+	type embed RetryNextTermResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RetryNextTermResponse) String() string {
 	if r == nil {
 		return "<nil>"
 	}

@@ -4410,6 +4410,14 @@ _, err := client.Billing.UpdateBillingSettings(
 <dl>
 <dd>
 
+**businessDetails:** `*schematichq.BusinessDetailsRequestBody` — Who the invoices Schematic issues come from, printed on each one. They replace the details held, and a field left blank clears it. Left out, they stay as they are. An issued invoice keeps the details it was issued with.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **defaultCollector:** `*schematichq.Collector` 
     
 </dd>
@@ -4427,6 +4435,14 @@ _, err := client.Billing.UpdateBillingSettings(
 <dd>
 
 **invoiceReplyToEmail:** `*string` — Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**paymentInstructions:** `*string` — Free text printed under the total of each invoice Schematic issues, such as bank details. Send null to clear it.
     
 </dd>
 </dl>
@@ -7211,7 +7227,15 @@ _, err := client.Credits.SaveCompanyCreditOverdraft(
 <dl>
 <dd>
 
-**overdraftLimit:** `*float64` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+**overdraftLimit:** `*float64` — The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them. Omit to leave the admin limit as it is.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**postpaidEnabled:** `*bool` — Whether the company is billed in arrears for this credit. False stops usage at a zero balance; charges already accrued still invoice. Turning it off needs the plan's credit grant to allow it; turning it back on is always allowed. Omit to leave it as it is.
     
 </dd>
 </dl>
@@ -9924,6 +9948,14 @@ _, err := client.Catalogs.UpdateConfiguration(
 <dl>
 <dd>
 
+**billingProvider:** `*schematichq.BillingProviderType` — Who bills this catalog's plans in the request environment: stripe or schematic. The catalog then offers only the plans, add-ons and credit bundles that provider bills, and plans that bill nothing. Send null to offer them all.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **customCreditAmounts:** `[]*schematichq.CatalogCustomCreditAmount` — Credit types buyers may purchase in any amount, one entry per credit type, replacing the request environment's rules. An empty list turns the rule off.
     
 </dd>
@@ -10764,6 +10796,14 @@ _, err := client.Checkout.UpdateCompanyBillingDetails(
 <dd>
 
 **email:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**legalName:** `*string` — The legal entity a Schematic invoice is addressed to, in place of the company name. A blank one clears it. Stripe does not receive it.
     
 </dd>
 </dl>
@@ -15823,6 +15863,190 @@ _, err := client.Entitlements.ListFeatureUsage(
 </dl>
 </details>
 
+<details><summary><code>client.Entitlements.ListFeatureUsageByChildren() -> *schematichq.ListFeatureUsageByChildrenResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.ListFeatureUsageByChildrenRequest{
+    FeatureIDs: []*string{
+        schematichq.String(
+            "feature_ids",
+        ),
+    },
+    ParentID: "parent_id",
+    Q: schematichq.String(
+        "q",
+    ),
+    Limit: schematichq.Int64(
+        int64(1000000),
+    ),
+    Offset: schematichq.Int64(
+        int64(1000000),
+    ),
+}
+_, err := client.Entitlements.ListFeatureUsageByChildren(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**featureIDs:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentID:** `string` — The parent company whose children to list usage for (starts with comp_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `*string` — Search for features by name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Entitlements.CountFeatureUsageByChildren() -> *schematichq.CountFeatureUsageByChildrenResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.CountFeatureUsageByChildrenRequest{
+    FeatureIDs: []*string{
+        schematichq.String(
+            "feature_ids",
+        ),
+    },
+    ParentID: "parent_id",
+    Q: schematichq.String(
+        "q",
+    ),
+    Limit: schematichq.Int64(
+        int64(1000000),
+    ),
+    Offset: schematichq.Int64(
+        int64(1000000),
+    ),
+}
+_, err := client.Entitlements.CountFeatureUsageByChildren(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**featureIDs:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parentID:** `string` — The parent company whose children to list usage for (starts with comp_)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `*string` — Search for features by name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — Page limit (default 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Entitlements.ListFeatureUsageHistory() -> *schematichq.ListFeatureUsageHistoryResponse</code></summary>
 <dl>
 <dd>
@@ -18550,6 +18774,61 @@ _, err := client.Plans.ListCustomPlanBillings(
 </dl>
 </details>
 
+<details><summary><code>client.Plans.CancelScheduledCustomPlanBilling(CustomPlanBillingID, request) -> *schematichq.CancelScheduledCustomPlanBillingResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := map[string]any{
+    "key": "value",
+}
+_, err := client.Plans.CancelScheduledCustomPlanBilling(
+    context.TODO(),
+    "custom_plan_billing_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**customPlanBillingID:** `string` — custom_plan_billing_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `schematichq.CancelCustomPlanBillingRequestBody` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Plans.MarkCustomPlanBillingPaid(CustomPlanBillingID, request) -> *schematichq.MarkCustomPlanBillingPaidResponse</code></summary>
 <dl>
 <dd>
@@ -18747,6 +19026,14 @@ _, err := client.Plans.CreateCustomPlan(
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**billingProvider:** `*schematichq.BillingProviderType` — Who bills the plan: stripe or schematic. Schematic needs Schematic Billing on, and Stripe needs a Stripe connection that bills. Omit it to bill through the environment's default provider.
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -20938,6 +21225,14 @@ _, err := client.Planbundle.UpdatePlanBundle(
 <dd>
 
 **renewalPolicy:** `*schematichq.RenewalPolicy` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**term:** `*schematichq.PlanVersionTerm` — Which term of a custom plan the edit changes when no plan_version_id names it: current_term, the default, or next_term, which drafts from the staged next term. Refused when the plan's open draft is for the other term.
     
 </dd>
 </dl>
@@ -26885,6 +27180,49 @@ _, err := client.Planmigrations.CompleteMigrationNow(
 </dl>
 </details>
 
+<details><summary><code>client.Planmigrations.ReopenNextTerm(PlanVersionMigrationID) -> *schematichq.ReopenNextTermResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Planmigrations.ReopenNextTerm(
+    context.TODO(),
+    "plan_version_migration_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**planVersionMigrationID:** `string` — plan_version_migration_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Planmigrations.RetryMigration(PlanVersionMigrationID, request) -> *schematichq.RetryMigrationResponse</code></summary>
 <dl>
 <dd>
@@ -26931,6 +27269,49 @@ _, err := client.Planmigrations.RetryMigration(
 <dd>
 
 **errorCodes:** `[]schematichq.MigrationErrorCode` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Planmigrations.RetryNextTerm(PlanVersionMigrationID) -> *schematichq.RetryNextTermResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Planmigrations.RetryNextTerm(
+    context.TODO(),
+    "plan_version_migration_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**planVersionMigrationID:** `string` — plan_version_migration_id
     
 </dd>
 </dl>
@@ -27459,6 +27840,14 @@ _, err := client.Accesstokens.IssueTemporaryAccessToken(
 <dd>
 
 **resourceType:** `schematichq.TemporaryAccessTokenResourceType` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scopes:** `map[string]map[string]string` — Optional scopes that limit what the token can reach, keyed by scope type. Each value identifies the resource, such as {"catalog": {"id": "catalog_abc"}}. A catalog scope limits the token to reading and checking out from that catalog. Without scopes, the token can use every catalog.
     
 </dd>
 </dl>

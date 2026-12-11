@@ -117,6 +117,35 @@ func (c *Client) ListCustomPlanBillings(
 //	request := map[string]any{
 //	    "key": "value",
 //	}
+//	_, err := client.Plans.CancelScheduledCustomPlanBilling(
+//	    context.TODO(),
+//	    "custom_plan_billing_id",
+//	    request,
+//	)
+func (c *Client) CancelScheduledCustomPlanBilling(
+	ctx context.Context,
+	// custom_plan_billing_id
+	customPlanBillingID string,
+	request schematichq.CancelCustomPlanBillingRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.CancelScheduledCustomPlanBillingResponse, error) {
+	response, err := c.WithRawResponse.CancelScheduledCustomPlanBilling(
+		ctx,
+		customPlanBillingID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := map[string]any{
+//	    "key": "value",
+//	}
 //	_, err := client.Plans.MarkCustomPlanBillingPaid(
 //	    context.TODO(),
 //	    "custom_plan_billing_id",

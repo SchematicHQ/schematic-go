@@ -376,6 +376,73 @@ func (c *CountFeatureUsageRequest) SetOffset(offset *int64) {
 }
 
 var (
+	countFeatureUsageByChildrenRequestFieldFeatureIDs = big.NewInt(1 << 0)
+	countFeatureUsageByChildrenRequestFieldParentID   = big.NewInt(1 << 1)
+	countFeatureUsageByChildrenRequestFieldQ          = big.NewInt(1 << 2)
+	countFeatureUsageByChildrenRequestFieldLimit      = big.NewInt(1 << 3)
+	countFeatureUsageByChildrenRequestFieldOffset     = big.NewInt(1 << 4)
+)
+
+type CountFeatureUsageByChildrenRequest struct {
+	FeatureIDs []*string `json:"-" url:"feature_ids,omitempty"`
+	// The parent company whose children to list usage for (starts with comp_)
+	ParentID string `json:"-" url:"parent_id"`
+	// Search for features by name
+	Q *string `json:"-" url:"q,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"-" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"-" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CountFeatureUsageByChildrenRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetFeatureIDs sets the FeatureIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenRequest) SetFeatureIDs(featureIDs []*string) {
+	c.FeatureIDs = featureIDs
+	c.require(countFeatureUsageByChildrenRequestFieldFeatureIDs)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenRequest) SetParentID(parentID string) {
+	c.ParentID = parentID
+	c.require(countFeatureUsageByChildrenRequestFieldParentID)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenRequest) SetQ(q *string) {
+	c.Q = q
+	c.require(countFeatureUsageByChildrenRequestFieldQ)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenRequest) SetLimit(limit *int64) {
+	c.Limit = limit
+	c.require(countFeatureUsageByChildrenRequestFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenRequest) SetOffset(offset *int64) {
+	c.Offset = offset
+	c.require(countFeatureUsageByChildrenRequestFieldOffset)
+}
+
+var (
 	countFeatureUsersRequestFieldFeatureID = big.NewInt(1 << 0)
 	countFeatureUsersRequestFieldQ         = big.NewInt(1 << 1)
 	countFeatureUsersRequestFieldLimit     = big.NewInt(1 << 2)
@@ -1799,6 +1866,73 @@ func (l *ListFeatureUsageRequest) SetOffset(offset *int64) {
 }
 
 var (
+	listFeatureUsageByChildrenRequestFieldFeatureIDs = big.NewInt(1 << 0)
+	listFeatureUsageByChildrenRequestFieldParentID   = big.NewInt(1 << 1)
+	listFeatureUsageByChildrenRequestFieldQ          = big.NewInt(1 << 2)
+	listFeatureUsageByChildrenRequestFieldLimit      = big.NewInt(1 << 3)
+	listFeatureUsageByChildrenRequestFieldOffset     = big.NewInt(1 << 4)
+)
+
+type ListFeatureUsageByChildrenRequest struct {
+	FeatureIDs []*string `json:"-" url:"feature_ids,omitempty"`
+	// The parent company whose children to list usage for (starts with comp_)
+	ParentID string `json:"-" url:"parent_id"`
+	// Search for features by name
+	Q *string `json:"-" url:"q,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"-" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"-" url:"offset,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListFeatureUsageByChildrenRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetFeatureIDs sets the FeatureIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenRequest) SetFeatureIDs(featureIDs []*string) {
+	l.FeatureIDs = featureIDs
+	l.require(listFeatureUsageByChildrenRequestFieldFeatureIDs)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenRequest) SetParentID(parentID string) {
+	l.ParentID = parentID
+	l.require(listFeatureUsageByChildrenRequestFieldParentID)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenRequest) SetQ(q *string) {
+	l.Q = q
+	l.require(listFeatureUsageByChildrenRequestFieldQ)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenRequest) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listFeatureUsageByChildrenRequestFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenRequest) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listFeatureUsageByChildrenRequestFieldOffset)
+}
+
+var (
 	listFeatureUsageHistoryRequestFieldCompanyIDs  = big.NewInt(1 << 0)
 	listFeatureUsageHistoryRequestFieldEndTime     = big.NewInt(1 << 1)
 	listFeatureUsageHistoryRequestFieldFeatureIDs  = big.NewInt(1 << 2)
@@ -2068,6 +2202,324 @@ func (l *ListPlanEntitlementsRequest) SetLimit(limit *int64) {
 func (l *ListPlanEntitlementsRequest) SetOffset(offset *int64) {
 	l.Offset = offset
 	l.require(listPlanEntitlementsRequestFieldOffset)
+}
+
+var (
+	childFeatureUsageResponseDataFieldCompany  = big.NewInt(1 << 0)
+	childFeatureUsageResponseDataFieldFeatures = big.NewInt(1 << 1)
+)
+
+type ChildFeatureUsageResponseData struct {
+	Company  *CompanySummaryResponseData `json:"company,omitempty" url:"company,omitempty"`
+	Features []*FeatureUsageResponseData `json:"features" url:"features"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChildFeatureUsageResponseData) GetCompany() *CompanySummaryResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Company
+}
+
+func (c *ChildFeatureUsageResponseData) GetFeatures() []*FeatureUsageResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Features
+}
+
+func (c *ChildFeatureUsageResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChildFeatureUsageResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCompany sets the Company field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChildFeatureUsageResponseData) SetCompany(company *CompanySummaryResponseData) {
+	c.Company = company
+	c.require(childFeatureUsageResponseDataFieldCompany)
+}
+
+// SetFeatures sets the Features field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChildFeatureUsageResponseData) SetFeatures(features []*FeatureUsageResponseData) {
+	c.Features = features
+	c.require(childFeatureUsageResponseDataFieldFeatures)
+}
+
+func (c *ChildFeatureUsageResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChildFeatureUsageResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChildFeatureUsageResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChildFeatureUsageResponseData) MarshalJSON() ([]byte, error) {
+	type embed ChildFeatureUsageResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChildFeatureUsageResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	companySummaryResponseDataFieldCompanyType = big.NewInt(1 << 0)
+	companySummaryResponseDataFieldCreatedAt   = big.NewInt(1 << 1)
+	companySummaryResponseDataFieldID          = big.NewInt(1 << 2)
+	companySummaryResponseDataFieldKeys        = big.NewInt(1 << 3)
+	companySummaryResponseDataFieldLastSeenAt  = big.NewInt(1 << 4)
+	companySummaryResponseDataFieldName        = big.NewInt(1 << 5)
+	companySummaryResponseDataFieldParentID    = big.NewInt(1 << 6)
+	companySummaryResponseDataFieldUpdatedAt   = big.NewInt(1 << 7)
+)
+
+type CompanySummaryResponseData struct {
+	// A label for the kind of company this is, such as account or store.
+	CompanyType *string                        `json:"company_type,omitempty" url:"company_type,omitempty"`
+	CreatedAt   time.Time                      `json:"created_at" url:"created_at"`
+	ID          string                         `json:"id" url:"id"`
+	Keys        []*EntityKeyDetailResponseData `json:"keys" url:"keys"`
+	LastSeenAt  *time.Time                     `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
+	Name        string                         `json:"name" url:"name"`
+	// The ID of the company this company belongs to. Null when it has no parent.
+	ParentID  *string   `json:"parent_id,omitempty" url:"parent_id,omitempty"`
+	UpdatedAt time.Time `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanySummaryResponseData) GetCompanyType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyType
+}
+
+func (c *CompanySummaryResponseData) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *CompanySummaryResponseData) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CompanySummaryResponseData) GetKeys() []*EntityKeyDetailResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Keys
+}
+
+func (c *CompanySummaryResponseData) GetLastSeenAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.LastSeenAt
+}
+
+func (c *CompanySummaryResponseData) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CompanySummaryResponseData) GetParentID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentID
+}
+
+func (c *CompanySummaryResponseData) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *CompanySummaryResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanySummaryResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCompanyType sets the CompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetCompanyType(companyType *string) {
+	c.CompanyType = companyType
+	c.require(companySummaryResponseDataFieldCompanyType)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(companySummaryResponseDataFieldCreatedAt)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetID(id string) {
+	c.ID = id
+	c.require(companySummaryResponseDataFieldID)
+}
+
+// SetKeys sets the Keys field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetKeys(keys []*EntityKeyDetailResponseData) {
+	c.Keys = keys
+	c.require(companySummaryResponseDataFieldKeys)
+}
+
+// SetLastSeenAt sets the LastSeenAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetLastSeenAt(lastSeenAt *time.Time) {
+	c.LastSeenAt = lastSeenAt
+	c.require(companySummaryResponseDataFieldLastSeenAt)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetName(name string) {
+	c.Name = name
+	c.require(companySummaryResponseDataFieldName)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetParentID(parentID *string) {
+	c.ParentID = parentID
+	c.require(companySummaryResponseDataFieldParentID)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanySummaryResponseData) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(companySummaryResponseDataFieldUpdatedAt)
+}
+
+func (c *CompanySummaryResponseData) UnmarshalJSON(data []byte) error {
+	type embed CompanySummaryResponseData
+	var unmarshaler = struct {
+		embed
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CompanySummaryResponseData(unmarshaler.embed)
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.LastSeenAt = unmarshaler.LastSeenAt.TimePtr()
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanySummaryResponseData) MarshalJSON() ([]byte, error) {
+	type embed CompanySummaryResponseData
+	var marshaler = struct {
+		embed
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed:      embed(*c),
+		CreatedAt:  internal.NewDateTime(c.CreatedAt),
+		LastSeenAt: internal.NewOptionalDateTime(c.LastSeenAt),
+		UpdatedAt:  internal.NewDateTime(c.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanySummaryResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
 }
 
 var (
@@ -6668,6 +7120,264 @@ func (c *CountFeatureCompaniesResponse) String() string {
 }
 
 var (
+	countFeatureUsageByChildrenParamsFieldFeatureIDs = big.NewInt(1 << 0)
+	countFeatureUsageByChildrenParamsFieldLimit      = big.NewInt(1 << 1)
+	countFeatureUsageByChildrenParamsFieldOffset     = big.NewInt(1 << 2)
+	countFeatureUsageByChildrenParamsFieldParentID   = big.NewInt(1 << 3)
+	countFeatureUsageByChildrenParamsFieldQ          = big.NewInt(1 << 4)
+)
+
+// Input parameters
+type CountFeatureUsageByChildrenParams struct {
+	FeatureIDs []string `json:"feature_ids,omitempty" url:"feature_ids,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"limit,omitempty" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// The parent company whose children to list usage for (starts with comp_)
+	ParentID *string `json:"parent_id,omitempty" url:"parent_id,omitempty"`
+	// Search for features by name
+	Q *string `json:"q,omitempty" url:"q,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetFeatureIDs() []string {
+	if c == nil {
+		return nil
+	}
+	return c.FeatureIDs
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetLimit() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.Limit
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetOffset() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.Offset
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetParentID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ParentID
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetQ() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Q
+}
+
+func (c *CountFeatureUsageByChildrenParams) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CountFeatureUsageByChildrenParams) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetFeatureIDs sets the FeatureIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenParams) SetFeatureIDs(featureIDs []string) {
+	c.FeatureIDs = featureIDs
+	c.require(countFeatureUsageByChildrenParamsFieldFeatureIDs)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenParams) SetLimit(limit *int64) {
+	c.Limit = limit
+	c.require(countFeatureUsageByChildrenParamsFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenParams) SetOffset(offset *int64) {
+	c.Offset = offset
+	c.require(countFeatureUsageByChildrenParamsFieldOffset)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenParams) SetParentID(parentID *string) {
+	c.ParentID = parentID
+	c.require(countFeatureUsageByChildrenParamsFieldParentID)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenParams) SetQ(q *string) {
+	c.Q = q
+	c.require(countFeatureUsageByChildrenParamsFieldQ)
+}
+
+func (c *CountFeatureUsageByChildrenParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler CountFeatureUsageByChildrenParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CountFeatureUsageByChildrenParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CountFeatureUsageByChildrenParams) MarshalJSON() ([]byte, error) {
+	type embed CountFeatureUsageByChildrenParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CountFeatureUsageByChildrenParams) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	countFeatureUsageByChildrenResponseFieldData   = big.NewInt(1 << 0)
+	countFeatureUsageByChildrenResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type CountFeatureUsageByChildrenResponse struct {
+	Data *CountResponse `json:"data" url:"data"`
+	// Input parameters
+	Params *CountFeatureUsageByChildrenParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CountFeatureUsageByChildrenResponse) GetData() *CountResponse {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CountFeatureUsageByChildrenResponse) GetParams() *CountFeatureUsageByChildrenParams {
+	if c == nil {
+		return nil
+	}
+	return c.Params
+}
+
+func (c *CountFeatureUsageByChildrenResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CountFeatureUsageByChildrenResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenResponse) SetData(data *CountResponse) {
+	c.Data = data
+	c.require(countFeatureUsageByChildrenResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CountFeatureUsageByChildrenResponse) SetParams(params *CountFeatureUsageByChildrenParams) {
+	c.Params = params
+	c.require(countFeatureUsageByChildrenResponseFieldParams)
+}
+
+func (c *CountFeatureUsageByChildrenResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CountFeatureUsageByChildrenResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CountFeatureUsageByChildrenResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CountFeatureUsageByChildrenResponse) MarshalJSON() ([]byte, error) {
+	type embed CountFeatureUsageByChildrenResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CountFeatureUsageByChildrenResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	countFeatureUsageParamsFieldCompanyID                   = big.NewInt(1 << 0)
 	countFeatureUsageParamsFieldCompanyKeys                 = big.NewInt(1 << 1)
 	countFeatureUsageParamsFieldFeatureIDs                  = big.NewInt(1 << 2)
@@ -10387,6 +11097,264 @@ func (l *ListFeatureCompaniesResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (l *ListFeatureCompaniesResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listFeatureUsageByChildrenParamsFieldFeatureIDs = big.NewInt(1 << 0)
+	listFeatureUsageByChildrenParamsFieldLimit      = big.NewInt(1 << 1)
+	listFeatureUsageByChildrenParamsFieldOffset     = big.NewInt(1 << 2)
+	listFeatureUsageByChildrenParamsFieldParentID   = big.NewInt(1 << 3)
+	listFeatureUsageByChildrenParamsFieldQ          = big.NewInt(1 << 4)
+)
+
+// Input parameters
+type ListFeatureUsageByChildrenParams struct {
+	FeatureIDs []string `json:"feature_ids,omitempty" url:"feature_ids,omitempty"`
+	// Page limit (default 100)
+	Limit *int64 `json:"limit,omitempty" url:"limit,omitempty"`
+	// Page offset (default 0)
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// The parent company whose children to list usage for (starts with comp_)
+	ParentID *string `json:"parent_id,omitempty" url:"parent_id,omitempty"`
+	// Search for features by name
+	Q *string `json:"q,omitempty" url:"q,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetFeatureIDs() []string {
+	if l == nil {
+		return nil
+	}
+	return l.FeatureIDs
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetOffset() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Offset
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetParentID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ParentID
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetQ() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Q
+}
+
+func (l *ListFeatureUsageByChildrenParams) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListFeatureUsageByChildrenParams) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetFeatureIDs sets the FeatureIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenParams) SetFeatureIDs(featureIDs []string) {
+	l.FeatureIDs = featureIDs
+	l.require(listFeatureUsageByChildrenParamsFieldFeatureIDs)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenParams) SetLimit(limit *int64) {
+	l.Limit = limit
+	l.require(listFeatureUsageByChildrenParamsFieldLimit)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenParams) SetOffset(offset *int64) {
+	l.Offset = offset
+	l.require(listFeatureUsageByChildrenParamsFieldOffset)
+}
+
+// SetParentID sets the ParentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenParams) SetParentID(parentID *string) {
+	l.ParentID = parentID
+	l.require(listFeatureUsageByChildrenParamsFieldParentID)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenParams) SetQ(q *string) {
+	l.Q = q
+	l.require(listFeatureUsageByChildrenParamsFieldQ)
+}
+
+func (l *ListFeatureUsageByChildrenParams) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListFeatureUsageByChildrenParams
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListFeatureUsageByChildrenParams(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListFeatureUsageByChildrenParams) MarshalJSON() ([]byte, error) {
+	type embed ListFeatureUsageByChildrenParams
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListFeatureUsageByChildrenParams) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listFeatureUsageByChildrenResponseFieldData   = big.NewInt(1 << 0)
+	listFeatureUsageByChildrenResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type ListFeatureUsageByChildrenResponse struct {
+	Data []*ChildFeatureUsageResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params *ListFeatureUsageByChildrenParams `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListFeatureUsageByChildrenResponse) GetData() []*ChildFeatureUsageResponseData {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *ListFeatureUsageByChildrenResponse) GetParams() *ListFeatureUsageByChildrenParams {
+	if l == nil {
+		return nil
+	}
+	return l.Params
+}
+
+func (l *ListFeatureUsageByChildrenResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListFeatureUsageByChildrenResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenResponse) SetData(data []*ChildFeatureUsageResponseData) {
+	l.Data = data
+	l.require(listFeatureUsageByChildrenResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFeatureUsageByChildrenResponse) SetParams(params *ListFeatureUsageByChildrenParams) {
+	l.Params = params
+	l.require(listFeatureUsageByChildrenResponseFieldParams)
+}
+
+func (l *ListFeatureUsageByChildrenResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListFeatureUsageByChildrenResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListFeatureUsageByChildrenResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListFeatureUsageByChildrenResponse) MarshalJSON() ([]byte, error) {
+	type embed ListFeatureUsageByChildrenResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListFeatureUsageByChildrenResponse) String() string {
 	if l == nil {
 		return "<nil>"
 	}

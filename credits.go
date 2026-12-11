@@ -2107,9 +2107,10 @@ func (r *ReserveCreditsRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	saveCompanyCreditOverdraftRequestBodyFieldCompanyID      = big.NewInt(1 << 0)
-	saveCompanyCreditOverdraftRequestBodyFieldCreditID       = big.NewInt(1 << 1)
-	saveCompanyCreditOverdraftRequestBodyFieldOverdraftLimit = big.NewInt(1 << 2)
+	saveCompanyCreditOverdraftRequestBodyFieldCompanyID       = big.NewInt(1 << 0)
+	saveCompanyCreditOverdraftRequestBodyFieldCreditID        = big.NewInt(1 << 1)
+	saveCompanyCreditOverdraftRequestBodyFieldOverdraftLimit  = big.NewInt(1 << 2)
+	saveCompanyCreditOverdraftRequestBodyFieldPostpaidEnabled = big.NewInt(1 << 3)
 )
 
 type SaveCompanyCreditOverdraftRequestBody struct {
@@ -2117,8 +2118,10 @@ type SaveCompanyCreditOverdraftRequestBody struct {
 	CompanyID string `json:"company_id" url:"-"`
 	// The credit the limit applies to.
 	CreditID string `json:"credit_id" url:"-"`
-	// The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them.
+	// The most the company's balance may go below zero, in credits. Caps the plan's default and any limit the company sets itself; it never raises them. Omit to leave the admin limit as it is.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"-"`
+	// Whether the company is billed in arrears for this credit. False stops usage at a zero balance; charges already accrued still invoice. Turning it off needs the plan's credit grant to allow it; turning it back on is always allowed. Omit to leave it as it is.
+	PostpaidEnabled *bool `json:"postpaid_enabled,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2154,6 +2157,13 @@ func (s *SaveCompanyCreditOverdraftRequestBody) SetOverdraftLimit(overdraftLimit
 	s.require(saveCompanyCreditOverdraftRequestBodyFieldOverdraftLimit)
 }
 
+// SetPostpaidEnabled sets the PostpaidEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SaveCompanyCreditOverdraftRequestBody) SetPostpaidEnabled(postpaidEnabled *bool) {
+	s.PostpaidEnabled = postpaidEnabled
+	s.require(saveCompanyCreditOverdraftRequestBodyFieldPostpaidEnabled)
+}
+
 func (s *SaveCompanyCreditOverdraftRequestBody) UnmarshalJSON(data []byte) error {
 	type unmarshaler SaveCompanyCreditOverdraftRequestBody
 	var body unmarshaler
@@ -2181,34 +2191,35 @@ var (
 	billingCreditGrantResponseDataFieldCompanyName            = big.NewInt(1 << 2)
 	billingCreditGrantResponseDataFieldCreatedAt              = big.NewInt(1 << 3)
 	billingCreditGrantResponseDataFieldCreditBundleID         = big.NewInt(1 << 4)
-	billingCreditGrantResponseDataFieldCreditIcon             = big.NewInt(1 << 5)
-	billingCreditGrantResponseDataFieldCreditID               = big.NewInt(1 << 6)
-	billingCreditGrantResponseDataFieldCreditName             = big.NewInt(1 << 7)
-	billingCreditGrantResponseDataFieldCurrency               = big.NewInt(1 << 8)
-	billingCreditGrantResponseDataFieldExpiresAt              = big.NewInt(1 << 9)
-	billingCreditGrantResponseDataFieldGrantReason            = big.NewInt(1 << 10)
-	billingCreditGrantResponseDataFieldID                     = big.NewInt(1 << 11)
-	billingCreditGrantResponseDataFieldLicenseName            = big.NewInt(1 << 12)
-	billingCreditGrantResponseDataFieldPlanID                 = big.NewInt(1 << 13)
-	billingCreditGrantResponseDataFieldPlanName               = big.NewInt(1 << 14)
-	billingCreditGrantResponseDataFieldPostpaidChargeAmount   = big.NewInt(1 << 15)
-	billingCreditGrantResponseDataFieldPostpaidChargeCurrency = big.NewInt(1 << 16)
-	billingCreditGrantResponseDataFieldPostpaidChargedCredits = big.NewInt(1 << 17)
-	billingCreditGrantResponseDataFieldPrice                  = big.NewInt(1 << 18)
-	billingCreditGrantResponseDataFieldQuantity               = big.NewInt(1 << 19)
-	billingCreditGrantResponseDataFieldQuantityRemaining      = big.NewInt(1 << 20)
-	billingCreditGrantResponseDataFieldQuantityUsed           = big.NewInt(1 << 21)
-	billingCreditGrantResponseDataFieldRenewalEnabled         = big.NewInt(1 << 22)
-	billingCreditGrantResponseDataFieldRenewalPeriod          = big.NewInt(1 << 23)
-	billingCreditGrantResponseDataFieldReserved               = big.NewInt(1 << 24)
-	billingCreditGrantResponseDataFieldSettled                = big.NewInt(1 << 25)
-	billingCreditGrantResponseDataFieldSourceGrantID          = big.NewInt(1 << 26)
-	billingCreditGrantResponseDataFieldSourceLabel            = big.NewInt(1 << 27)
-	billingCreditGrantResponseDataFieldTransfers              = big.NewInt(1 << 28)
-	billingCreditGrantResponseDataFieldUpdatedAt              = big.NewInt(1 << 29)
-	billingCreditGrantResponseDataFieldValidFrom              = big.NewInt(1 << 30)
-	billingCreditGrantResponseDataFieldZeroedOutDate          = big.NewInt(1 << 31)
-	billingCreditGrantResponseDataFieldZeroedOutReason        = big.NewInt(1 << 32)
+	billingCreditGrantResponseDataFieldCreditBundleName       = big.NewInt(1 << 5)
+	billingCreditGrantResponseDataFieldCreditIcon             = big.NewInt(1 << 6)
+	billingCreditGrantResponseDataFieldCreditID               = big.NewInt(1 << 7)
+	billingCreditGrantResponseDataFieldCreditName             = big.NewInt(1 << 8)
+	billingCreditGrantResponseDataFieldCurrency               = big.NewInt(1 << 9)
+	billingCreditGrantResponseDataFieldExpiresAt              = big.NewInt(1 << 10)
+	billingCreditGrantResponseDataFieldGrantReason            = big.NewInt(1 << 11)
+	billingCreditGrantResponseDataFieldID                     = big.NewInt(1 << 12)
+	billingCreditGrantResponseDataFieldLicenseName            = big.NewInt(1 << 13)
+	billingCreditGrantResponseDataFieldPlanID                 = big.NewInt(1 << 14)
+	billingCreditGrantResponseDataFieldPlanName               = big.NewInt(1 << 15)
+	billingCreditGrantResponseDataFieldPostpaidChargeAmount   = big.NewInt(1 << 16)
+	billingCreditGrantResponseDataFieldPostpaidChargeCurrency = big.NewInt(1 << 17)
+	billingCreditGrantResponseDataFieldPostpaidChargedCredits = big.NewInt(1 << 18)
+	billingCreditGrantResponseDataFieldPrice                  = big.NewInt(1 << 19)
+	billingCreditGrantResponseDataFieldQuantity               = big.NewInt(1 << 20)
+	billingCreditGrantResponseDataFieldQuantityRemaining      = big.NewInt(1 << 21)
+	billingCreditGrantResponseDataFieldQuantityUsed           = big.NewInt(1 << 22)
+	billingCreditGrantResponseDataFieldRenewalEnabled         = big.NewInt(1 << 23)
+	billingCreditGrantResponseDataFieldRenewalPeriod          = big.NewInt(1 << 24)
+	billingCreditGrantResponseDataFieldReserved               = big.NewInt(1 << 25)
+	billingCreditGrantResponseDataFieldSettled                = big.NewInt(1 << 26)
+	billingCreditGrantResponseDataFieldSourceGrantID          = big.NewInt(1 << 27)
+	billingCreditGrantResponseDataFieldSourceLabel            = big.NewInt(1 << 28)
+	billingCreditGrantResponseDataFieldTransfers              = big.NewInt(1 << 29)
+	billingCreditGrantResponseDataFieldUpdatedAt              = big.NewInt(1 << 30)
+	billingCreditGrantResponseDataFieldValidFrom              = big.NewInt(1 << 31)
+	billingCreditGrantResponseDataFieldZeroedOutDate          = big.NewInt(1 << 32)
+	billingCreditGrantResponseDataFieldZeroedOutReason        = big.NewInt(1 << 33)
 )
 
 type BillingCreditGrantResponseData struct {
@@ -2218,14 +2229,16 @@ type BillingCreditGrantResponseData struct {
 	CompanyName      string    `json:"company_name" url:"company_name"`
 	CreatedAt        time.Time `json:"created_at" url:"created_at"`
 	// The catalog bundle this grant was issued from, when the company bought one.
-	CreditBundleID *string                  `json:"credit_bundle_id,omitempty" url:"credit_bundle_id,omitempty"`
-	CreditIcon     *string                  `json:"credit_icon,omitempty" url:"credit_icon,omitempty"`
-	CreditID       string                   `json:"credit_id" url:"credit_id"`
-	CreditName     string                   `json:"credit_name" url:"credit_name"`
-	Currency       *Currency                `json:"currency,omitempty" url:"currency,omitempty"`
-	ExpiresAt      *time.Time               `json:"expires_at,omitempty" url:"expires_at,omitempty"`
-	GrantReason    BillingCreditGrantReason `json:"grant_reason" url:"grant_reason"`
-	ID             string                   `json:"id" url:"id"`
+	CreditBundleID *string `json:"credit_bundle_id,omitempty" url:"credit_bundle_id,omitempty"`
+	// Name of the catalog bundle this grant was issued from.
+	CreditBundleName *string                  `json:"credit_bundle_name,omitempty" url:"credit_bundle_name,omitempty"`
+	CreditIcon       *string                  `json:"credit_icon,omitempty" url:"credit_icon,omitempty"`
+	CreditID         string                   `json:"credit_id" url:"credit_id"`
+	CreditName       string                   `json:"credit_name" url:"credit_name"`
+	Currency         *Currency                `json:"currency,omitempty" url:"currency,omitempty"`
+	ExpiresAt        *time.Time               `json:"expires_at,omitempty" url:"expires_at,omitempty"`
+	GrantReason      BillingCreditGrantReason `json:"grant_reason" url:"grant_reason"`
+	ID               string                   `json:"id" url:"id"`
 	// Name of the license this grant was issued for, when it came from a per-license plan grant.
 	LicenseName *string `json:"license_name,omitempty" url:"license_name,omitempty"`
 	PlanID      *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
@@ -2244,7 +2257,8 @@ type BillingCreditGrantResponseData struct {
 	Reserved               *float64                            `json:"reserved,omitempty" url:"reserved,omitempty"`
 	Settled                *float64                            `json:"settled,omitempty" url:"settled,omitempty"`
 	// For rollover grants, the ID of the source grant that this grant rolled from.
-	SourceGrantID   *string                            `json:"source_grant_id,omitempty" url:"source_grant_id,omitempty"`
+	SourceGrantID *string `json:"source_grant_id,omitempty" url:"source_grant_id,omitempty"`
+	// Deprecated; compose the label from grant_reason, plan_name, license_name, credit_bundle_name and price.
 	SourceLabel     string                             `json:"source_label" url:"source_label"`
 	Transfers       []*CreditTransferResponseData      `json:"transfers,omitempty" url:"transfers,omitempty"`
 	UpdatedAt       time.Time                          `json:"updated_at" url:"updated_at"`
@@ -2292,6 +2306,13 @@ func (b *BillingCreditGrantResponseData) GetCreditBundleID() *string {
 		return nil
 	}
 	return b.CreditBundleID
+}
+
+func (b *BillingCreditGrantResponseData) GetCreditBundleName() *string {
+	if b == nil {
+		return nil
+	}
+	return b.CreditBundleName
 }
 
 func (b *BillingCreditGrantResponseData) GetCreditIcon() *string {
@@ -2539,6 +2560,13 @@ func (b *BillingCreditGrantResponseData) SetCreatedAt(createdAt time.Time) {
 func (b *BillingCreditGrantResponseData) SetCreditBundleID(creditBundleID *string) {
 	b.CreditBundleID = creditBundleID
 	b.require(billingCreditGrantResponseDataFieldCreditBundleID)
+}
+
+// SetCreditBundleName sets the CreditBundleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingCreditGrantResponseData) SetCreditBundleName(creditBundleName *string) {
+	b.CreditBundleName = creditBundleName
+	b.require(billingCreditGrantResponseDataFieldCreditBundleName)
 }
 
 // SetCreditIcon sets the CreditIcon field and marks it as non-optional;
@@ -3138,17 +3166,20 @@ func (c *CompanyCreditBalanceResponseData) String() string {
 var (
 	companyCreditOverdraftResponseDataFieldAdminLimit                 = big.NewInt(1 << 0)
 	companyCreditOverdraftResponseDataFieldCanChangeLimit             = big.NewInt(1 << 1)
-	companyCreditOverdraftResponseDataFieldCompanyLimit               = big.NewInt(1 << 2)
-	companyCreditOverdraftResponseDataFieldCreditID                   = big.NewInt(1 << 3)
-	companyCreditOverdraftResponseDataFieldCurrency                   = big.NewInt(1 << 4)
-	companyCreditOverdraftResponseDataFieldDebt                       = big.NewInt(1 << 5)
-	companyCreditOverdraftResponseDataFieldLimitSource                = big.NewInt(1 << 6)
-	companyCreditOverdraftResponseDataFieldMaxLimit                   = big.NewInt(1 << 7)
-	companyCreditOverdraftResponseDataFieldOverdraftLimit             = big.NewInt(1 << 8)
-	companyCreditOverdraftResponseDataFieldPlanDefaultLimit           = big.NewInt(1 << 9)
-	companyCreditOverdraftResponseDataFieldPlanMaxLimit               = big.NewInt(1 << 10)
-	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 11)
-	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 12)
+	companyCreditOverdraftResponseDataFieldCanDisablePostpaid         = big.NewInt(1 << 2)
+	companyCreditOverdraftResponseDataFieldCompanyLimit               = big.NewInt(1 << 3)
+	companyCreditOverdraftResponseDataFieldCreditID                   = big.NewInt(1 << 4)
+	companyCreditOverdraftResponseDataFieldCurrency                   = big.NewInt(1 << 5)
+	companyCreditOverdraftResponseDataFieldDebt                       = big.NewInt(1 << 6)
+	companyCreditOverdraftResponseDataFieldLimitSource                = big.NewInt(1 << 7)
+	companyCreditOverdraftResponseDataFieldMaxLimit                   = big.NewInt(1 << 8)
+	companyCreditOverdraftResponseDataFieldOverdraftLimit             = big.NewInt(1 << 9)
+	companyCreditOverdraftResponseDataFieldOverdraftLimitWhenOn       = big.NewInt(1 << 10)
+	companyCreditOverdraftResponseDataFieldPlanDefaultLimit           = big.NewInt(1 << 11)
+	companyCreditOverdraftResponseDataFieldPlanMaxLimit               = big.NewInt(1 << 12)
+	companyCreditOverdraftResponseDataFieldPostpaidEnabled            = big.NewInt(1 << 13)
+	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnit        = big.NewInt(1 << 14)
+	companyCreditOverdraftResponseDataFieldPostpaidRatePerUnitDecimal = big.NewInt(1 << 15)
 )
 
 type CompanyCreditOverdraftResponseData struct {
@@ -3156,6 +3187,8 @@ type CompanyCreditOverdraftResponseData struct {
 	AdminLimit *float64 `json:"admin_limit,omitempty" url:"admin_limit,omitempty"`
 	// Whether the company's plan lets it set its own overdraft limit for this credit.
 	CanChangeLimit bool `json:"can_change_limit" url:"can_change_limit"`
+	// Whether the company's plan lets it turn billing in arrears off for this credit. Turning it back on is always allowed while postpaid_enabled is false.
+	CanDisablePostpaid bool `json:"can_disable_postpaid" url:"can_disable_postpaid"`
 	// The limit the company set itself, in credits; null when it has not set one. Ignored while the plan doesn't let it choose, and capped by max_limit.
 	CompanyLimit *float64 `json:"company_limit,omitempty" url:"company_limit,omitempty"`
 	CreditID     string   `json:"credit_id" url:"credit_id"`
@@ -3163,16 +3196,20 @@ type CompanyCreditOverdraftResponseData struct {
 	Currency *Currency `json:"currency,omitempty" url:"currency,omitempty"`
 	// How far the balance is below zero, in credits.
 	Debt float64 `json:"debt" url:"debt"`
-	// Who set overdraft_limit: the plan's default, the company, or an admin's cap.
+	// Who set overdraft_limit: the plan's default, the company, an admin's cap, or the company's contract when its remaining overdraft room is tighter.
 	LimitSource CreditOverdraftLimitSource `json:"limit_source" url:"limit_source"`
 	// The highest overdraft limit the company may set, in credits: the plan's maximum, or the admin limit when lower; null when neither is set.
 	MaxLimit *float64 `json:"max_limit,omitempty" url:"max_limit,omitempty"`
-	// How far the balance may go below zero, in credits; null for no limit.
+	// How far the balance may go below zero, in credits, as draws are held to it: the lower of the credit's own limit and its debt plus the room left under the contract's overdraft limit; null for no limit. 0 while postpaid_enabled is false.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
+	// The overdraft limit that applies while postpaid_enabled is true, in credits; null for no limit. Equal to overdraft_limit while it is on, and the limit that applies again once it is turned back on.
+	OverdraftLimitWhenOn *float64 `json:"overdraft_limit_when_on,omitempty" url:"overdraft_limit_when_on,omitempty"`
 	// The plan's overdraft limit for a company that has not set its own, in credits; null for no limit.
 	PlanDefaultLimit *float64 `json:"plan_default_limit,omitempty" url:"plan_default_limit,omitempty"`
 	// The highest limit the plan lets a company choose, in credits, before any admin limit; null when the plan sets no maximum.
 	PlanMaxLimit *float64 `json:"plan_max_limit,omitempty" url:"plan_max_limit,omitempty"`
+	// Whether usage may continue past a zero balance, billed in arrears. False when the company or an admin turned it off; charges accrued before that still invoice.
+	PostpaidEnabled bool `json:"postpaid_enabled" url:"postpaid_enabled"`
 	// Amount charged per credit consumed past zero, in the currency's minor unit.
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
 	// Decimal form of postpaid_rate_per_unit, for rates finer than one minor unit.
@@ -3197,6 +3234,13 @@ func (c *CompanyCreditOverdraftResponseData) GetCanChangeLimit() bool {
 		return false
 	}
 	return c.CanChangeLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetCanDisablePostpaid() bool {
+	if c == nil {
+		return false
+	}
+	return c.CanDisablePostpaid
 }
 
 func (c *CompanyCreditOverdraftResponseData) GetCompanyLimit() *float64 {
@@ -3248,6 +3292,13 @@ func (c *CompanyCreditOverdraftResponseData) GetOverdraftLimit() *float64 {
 	return c.OverdraftLimit
 }
 
+func (c *CompanyCreditOverdraftResponseData) GetOverdraftLimitWhenOn() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.OverdraftLimitWhenOn
+}
+
 func (c *CompanyCreditOverdraftResponseData) GetPlanDefaultLimit() *float64 {
 	if c == nil {
 		return nil
@@ -3260,6 +3311,13 @@ func (c *CompanyCreditOverdraftResponseData) GetPlanMaxLimit() *float64 {
 		return nil
 	}
 	return c.PlanMaxLimit
+}
+
+func (c *CompanyCreditOverdraftResponseData) GetPostpaidEnabled() bool {
+	if c == nil {
+		return false
+	}
+	return c.PostpaidEnabled
 }
 
 func (c *CompanyCreditOverdraftResponseData) GetPostpaidRatePerUnit() *int64 {
@@ -3304,6 +3362,13 @@ func (c *CompanyCreditOverdraftResponseData) SetAdminLimit(adminLimit *float64) 
 func (c *CompanyCreditOverdraftResponseData) SetCanChangeLimit(canChangeLimit bool) {
 	c.CanChangeLimit = canChangeLimit
 	c.require(companyCreditOverdraftResponseDataFieldCanChangeLimit)
+}
+
+// SetCanDisablePostpaid sets the CanDisablePostpaid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetCanDisablePostpaid(canDisablePostpaid bool) {
+	c.CanDisablePostpaid = canDisablePostpaid
+	c.require(companyCreditOverdraftResponseDataFieldCanDisablePostpaid)
 }
 
 // SetCompanyLimit sets the CompanyLimit field and marks it as non-optional;
@@ -3355,6 +3420,13 @@ func (c *CompanyCreditOverdraftResponseData) SetOverdraftLimit(overdraftLimit *f
 	c.require(companyCreditOverdraftResponseDataFieldOverdraftLimit)
 }
 
+// SetOverdraftLimitWhenOn sets the OverdraftLimitWhenOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetOverdraftLimitWhenOn(overdraftLimitWhenOn *float64) {
+	c.OverdraftLimitWhenOn = overdraftLimitWhenOn
+	c.require(companyCreditOverdraftResponseDataFieldOverdraftLimitWhenOn)
+}
+
 // SetPlanDefaultLimit sets the PlanDefaultLimit field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CompanyCreditOverdraftResponseData) SetPlanDefaultLimit(planDefaultLimit *float64) {
@@ -3367,6 +3439,13 @@ func (c *CompanyCreditOverdraftResponseData) SetPlanDefaultLimit(planDefaultLimi
 func (c *CompanyCreditOverdraftResponseData) SetPlanMaxLimit(planMaxLimit *float64) {
 	c.PlanMaxLimit = planMaxLimit
 	c.require(companyCreditOverdraftResponseDataFieldPlanMaxLimit)
+}
+
+// SetPostpaidEnabled sets the PostpaidEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditOverdraftResponseData) SetPostpaidEnabled(postpaidEnabled bool) {
+	c.PostpaidEnabled = postpaidEnabled
+	c.require(companyCreditOverdraftResponseDataFieldPostpaidEnabled)
 }
 
 // SetPostpaidRatePerUnit sets the PostpaidRatePerUnit field and marks it as non-optional;
@@ -5661,9 +5740,10 @@ func (c CreditLedgerSourceType) Ptr() *CreditLedgerSourceType {
 type CreditOverdraftLimitSource string
 
 const (
-	CreditOverdraftLimitSourceAdmin   CreditOverdraftLimitSource = "admin"
-	CreditOverdraftLimitSourceCompany CreditOverdraftLimitSource = "company"
-	CreditOverdraftLimitSourcePlan    CreditOverdraftLimitSource = "plan"
+	CreditOverdraftLimitSourceAdmin    CreditOverdraftLimitSource = "admin"
+	CreditOverdraftLimitSourceCompany  CreditOverdraftLimitSource = "company"
+	CreditOverdraftLimitSourceContract CreditOverdraftLimitSource = "contract"
+	CreditOverdraftLimitSourcePlan     CreditOverdraftLimitSource = "plan"
 )
 
 func NewCreditOverdraftLimitSourceFromString(s string) (CreditOverdraftLimitSource, error) {
@@ -5672,6 +5752,8 @@ func NewCreditOverdraftLimitSourceFromString(s string) (CreditOverdraftLimitSour
 		return CreditOverdraftLimitSourceAdmin, nil
 	case "company":
 		return CreditOverdraftLimitSourceCompany, nil
+	case "contract":
+		return CreditOverdraftLimitSourceContract, nil
 	case "plan":
 		return CreditOverdraftLimitSourcePlan, nil
 	}

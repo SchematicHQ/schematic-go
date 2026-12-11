@@ -16,75 +16,78 @@ var (
 	planViewPublicResponseDataFieldAvailablePeriods      = big.NewInt(1 << 2)
 	planViewPublicResponseDataFieldBillingLinkedResource = big.NewInt(1 << 3)
 	planViewPublicResponseDataFieldBillingProduct        = big.NewInt(1 << 4)
-	planViewPublicResponseDataFieldBillingStrategy       = big.NewInt(1 << 5)
-	planViewPublicResponseDataFieldCatalogs              = big.NewInt(1 << 6)
-	planViewPublicResponseDataFieldChargeType            = big.NewInt(1 << 7)
-	planViewPublicResponseDataFieldCompanyCount          = big.NewInt(1 << 8)
-	planViewPublicResponseDataFieldCompanyID             = big.NewInt(1 << 9)
-	planViewPublicResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 10)
-	planViewPublicResponseDataFieldCompanyName           = big.NewInt(1 << 11)
-	planViewPublicResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 12)
-	planViewPublicResponseDataFieldControlledBy          = big.NewInt(1 << 13)
-	planViewPublicResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 14)
-	planViewPublicResponseDataFieldCreatedAt             = big.NewInt(1 << 15)
-	planViewPublicResponseDataFieldCreditVisibility      = big.NewInt(1 << 16)
-	planViewPublicResponseDataFieldCredits               = big.NewInt(1 << 17)
-	planViewPublicResponseDataFieldCurrencyPrices        = big.NewInt(1 << 18)
-	planViewPublicResponseDataFieldCustom                = big.NewInt(1 << 19)
-	planViewPublicResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 20)
-	planViewPublicResponseDataFieldDescription           = big.NewInt(1 << 21)
-	planViewPublicResponseDataFieldDraftVersion          = big.NewInt(1 << 22)
-	planViewPublicResponseDataFieldEntitlements          = big.NewInt(1 << 23)
-	planViewPublicResponseDataFieldFeatures              = big.NewInt(1 << 24)
-	planViewPublicResponseDataFieldIcon                  = big.NewInt(1 << 25)
-	planViewPublicResponseDataFieldID                    = big.NewInt(1 << 26)
-	planViewPublicResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 27)
-	planViewPublicResponseDataFieldIsCustom              = big.NewInt(1 << 28)
-	planViewPublicResponseDataFieldIsDefault             = big.NewInt(1 << 29)
-	planViewPublicResponseDataFieldIsFree                = big.NewInt(1 << 30)
-	planViewPublicResponseDataFieldIsTrialable           = big.NewInt(1 << 31)
-	planViewPublicResponseDataFieldMonthlyPrice          = big.NewInt(1 << 32)
-	planViewPublicResponseDataFieldName                  = big.NewInt(1 << 33)
-	planViewPublicResponseDataFieldOneTimePrice          = big.NewInt(1 << 34)
-	planViewPublicResponseDataFieldPlanType              = big.NewInt(1 << 35)
-	planViewPublicResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 36)
-	planViewPublicResponseDataFieldTrialDays             = big.NewInt(1 << 37)
-	planViewPublicResponseDataFieldUpdatedAt             = big.NewInt(1 << 38)
-	planViewPublicResponseDataFieldVersions              = big.NewInt(1 << 39)
-	planViewPublicResponseDataFieldYearlyPrice           = big.NewInt(1 << 40)
+	planViewPublicResponseDataFieldBillingProvider       = big.NewInt(1 << 5)
+	planViewPublicResponseDataFieldBillingStrategy       = big.NewInt(1 << 6)
+	planViewPublicResponseDataFieldCatalogs              = big.NewInt(1 << 7)
+	planViewPublicResponseDataFieldChargeType            = big.NewInt(1 << 8)
+	planViewPublicResponseDataFieldCompanyCount          = big.NewInt(1 << 9)
+	planViewPublicResponseDataFieldCompanyID             = big.NewInt(1 << 10)
+	planViewPublicResponseDataFieldCompanyLogoURL        = big.NewInt(1 << 11)
+	planViewPublicResponseDataFieldCompanyName           = big.NewInt(1 << 12)
+	planViewPublicResponseDataFieldCompatiblePlanIDs     = big.NewInt(1 << 13)
+	planViewPublicResponseDataFieldControlledBy          = big.NewInt(1 << 14)
+	planViewPublicResponseDataFieldCopiedFromPlanID      = big.NewInt(1 << 15)
+	planViewPublicResponseDataFieldCreatedAt             = big.NewInt(1 << 16)
+	planViewPublicResponseDataFieldCreditVisibility      = big.NewInt(1 << 17)
+	planViewPublicResponseDataFieldCredits               = big.NewInt(1 << 18)
+	planViewPublicResponseDataFieldCurrencyPrices        = big.NewInt(1 << 19)
+	planViewPublicResponseDataFieldCustom                = big.NewInt(1 << 20)
+	planViewPublicResponseDataFieldCustomPlanConfig      = big.NewInt(1 << 21)
+	planViewPublicResponseDataFieldDescription           = big.NewInt(1 << 22)
+	planViewPublicResponseDataFieldDraftVersion          = big.NewInt(1 << 23)
+	planViewPublicResponseDataFieldEntitlements          = big.NewInt(1 << 24)
+	planViewPublicResponseDataFieldFeatures              = big.NewInt(1 << 25)
+	planViewPublicResponseDataFieldIcon                  = big.NewInt(1 << 26)
+	planViewPublicResponseDataFieldID                    = big.NewInt(1 << 27)
+	planViewPublicResponseDataFieldIncludedCreditGrants  = big.NewInt(1 << 28)
+	planViewPublicResponseDataFieldIsCustom              = big.NewInt(1 << 29)
+	planViewPublicResponseDataFieldIsDefault             = big.NewInt(1 << 30)
+	planViewPublicResponseDataFieldIsFree                = big.NewInt(1 << 31)
+	planViewPublicResponseDataFieldIsTrialable           = big.NewInt(1 << 32)
+	planViewPublicResponseDataFieldMonthlyPrice          = big.NewInt(1 << 33)
+	planViewPublicResponseDataFieldName                  = big.NewInt(1 << 34)
+	planViewPublicResponseDataFieldOneTimePrice          = big.NewInt(1 << 35)
+	planViewPublicResponseDataFieldPlanType              = big.NewInt(1 << 36)
+	planViewPublicResponseDataFieldQuarterlyPrice        = big.NewInt(1 << 37)
+	planViewPublicResponseDataFieldTrialDays             = big.NewInt(1 << 38)
+	planViewPublicResponseDataFieldUpdatedAt             = big.NewInt(1 << 39)
+	planViewPublicResponseDataFieldVersions              = big.NewInt(1 << 40)
+	planViewPublicResponseDataFieldYearlyPrice           = big.NewInt(1 << 41)
 )
 
 type PlanViewPublicResponseData struct {
-	ActiveVersion         *PlanVersionResponseData             `json:"active_version,omitempty" url:"active_version,omitempty"`
-	AudienceType          *string                              `json:"audience_type,omitempty" url:"audience_type,omitempty"`
-	AvailablePeriods      []PlanPriceCadence                   `json:"available_periods" url:"available_periods"`
-	BillingLinkedResource *BillingLinkedResourceResponseData   `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
-	BillingProduct        *BillingProductDetailResponseData    `json:"billing_product,omitempty" url:"billing_product,omitempty"`
-	BillingStrategy       BillingStrategy                      `json:"billing_strategy" url:"billing_strategy"`
-	Catalogs              []*PlanCatalogMembershipResponseData `json:"catalogs,omitempty" url:"catalogs,omitempty"`
-	ChargeType            ChargeType                           `json:"charge_type" url:"charge_type"`
-	CompanyCount          int64                                `json:"company_count" url:"company_count"`
-	CompanyID             *string                              `json:"company_id,omitempty" url:"company_id,omitempty"`
-	CompanyLogoURL        *string                              `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	CompanyName           *string                              `json:"company_name,omitempty" url:"company_name,omitempty"`
-	CompatiblePlanIDs     []string                             `json:"compatible_plan_ids" url:"compatible_plan_ids"`
-	ControlledBy          BillingProviderType                  `json:"controlled_by" url:"controlled_by"`
-	CopiedFromPlanID      *string                              `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
-	CreatedAt             time.Time                            `json:"created_at" url:"created_at"`
-	CreditVisibility      []*PlanCreditVisibility              `json:"credit_visibility,omitempty" url:"credit_visibility,omitempty"`
-	Credits               []*BillingCreditResponseData         `json:"credits" url:"credits"`
-	CurrencyPrices        []*PlanCurrencyPricesResponseData    `json:"currency_prices" url:"currency_prices"`
-	Custom                bool                                 `json:"custom" url:"custom"`
-	CustomPlanConfig      *CustomPlanConfig                    `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
-	Description           string                               `json:"description" url:"description"`
-	DraftVersion          *PlanVersionResponseData             `json:"draft_version,omitempty" url:"draft_version,omitempty"`
-	Entitlements          []*PlanEntitlementResponseData       `json:"entitlements,omitempty" url:"entitlements,omitempty"`
-	Features              []*FeatureInPlanResponseData         `json:"features" url:"features"`
-	Icon                  PlanIcon                             `json:"icon" url:"icon"`
-	ID                    string                               `json:"id" url:"id"`
-	IncludedCreditGrants  []*PlanCreditGrantView               `json:"included_credit_grants" url:"included_credit_grants"`
-	IsCustom              bool                                 `json:"is_custom" url:"is_custom"`
-	IsDefault             bool                                 `json:"is_default" url:"is_default"`
+	ActiveVersion         *PlanVersionResponseData           `json:"active_version,omitempty" url:"active_version,omitempty"`
+	AudienceType          *string                            `json:"audience_type,omitempty" url:"audience_type,omitempty"`
+	AvailablePeriods      []PlanPriceCadence                 `json:"available_periods" url:"available_periods"`
+	BillingLinkedResource *BillingLinkedResourceResponseData `json:"billing_linked_resource,omitempty" url:"billing_linked_resource,omitempty"`
+	BillingProduct        *BillingProductDetailResponseData  `json:"billing_product,omitempty" url:"billing_product,omitempty"`
+	// Who bills the plan in this environment: the provider chosen for it here, or else the provider of its prices. Null when the plan has neither in this environment, so its first prices go to the environment's default provider.
+	BillingProvider      *BillingProviderType                 `json:"billing_provider,omitempty" url:"billing_provider,omitempty"`
+	BillingStrategy      BillingStrategy                      `json:"billing_strategy" url:"billing_strategy"`
+	Catalogs             []*PlanCatalogMembershipResponseData `json:"catalogs,omitempty" url:"catalogs,omitempty"`
+	ChargeType           ChargeType                           `json:"charge_type" url:"charge_type"`
+	CompanyCount         int64                                `json:"company_count" url:"company_count"`
+	CompanyID            *string                              `json:"company_id,omitempty" url:"company_id,omitempty"`
+	CompanyLogoURL       *string                              `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
+	CompanyName          *string                              `json:"company_name,omitempty" url:"company_name,omitempty"`
+	CompatiblePlanIDs    []string                             `json:"compatible_plan_ids" url:"compatible_plan_ids"`
+	ControlledBy         BillingProviderType                  `json:"controlled_by" url:"controlled_by"`
+	CopiedFromPlanID     *string                              `json:"copied_from_plan_id,omitempty" url:"copied_from_plan_id,omitempty"`
+	CreatedAt            time.Time                            `json:"created_at" url:"created_at"`
+	CreditVisibility     []*PlanCreditVisibility              `json:"credit_visibility,omitempty" url:"credit_visibility,omitempty"`
+	Credits              []*BillingCreditResponseData         `json:"credits" url:"credits"`
+	CurrencyPrices       []*PlanCurrencyPricesResponseData    `json:"currency_prices" url:"currency_prices"`
+	Custom               bool                                 `json:"custom" url:"custom"`
+	CustomPlanConfig     *CustomPlanConfig                    `json:"custom_plan_config,omitempty" url:"custom_plan_config,omitempty"`
+	Description          string                               `json:"description" url:"description"`
+	DraftVersion         *PlanVersionResponseData             `json:"draft_version,omitempty" url:"draft_version,omitempty"`
+	Entitlements         []*PlanEntitlementResponseData       `json:"entitlements,omitempty" url:"entitlements,omitempty"`
+	Features             []*FeatureInPlanResponseData         `json:"features" url:"features"`
+	Icon                 PlanIcon                             `json:"icon" url:"icon"`
+	ID                   string                               `json:"id" url:"id"`
+	IncludedCreditGrants []*PlanCreditGrantView               `json:"included_credit_grants" url:"included_credit_grants"`
+	IsCustom             bool                                 `json:"is_custom" url:"is_custom"`
+	IsDefault            bool                                 `json:"is_default" url:"is_default"`
 	// Deprecated: reports the plan's charge type, not its price. Read the plan's prices to tell whether it costs anything, or billing_strategy to tell how it is billed.
 	IsFree         *bool                      `json:"is_free,omitempty" url:"is_free,omitempty"`
 	IsTrialable    bool                       `json:"is_trialable" url:"is_trialable"`
@@ -138,6 +141,13 @@ func (p *PlanViewPublicResponseData) GetBillingProduct() *BillingProductDetailRe
 		return nil
 	}
 	return p.BillingProduct
+}
+
+func (p *PlanViewPublicResponseData) GetBillingProvider() *BillingProviderType {
+	if p == nil {
+		return nil
+	}
+	return p.BillingProvider
 }
 
 func (p *PlanViewPublicResponseData) GetBillingStrategy() BillingStrategy {
@@ -441,6 +451,13 @@ func (p *PlanViewPublicResponseData) SetBillingLinkedResource(billingLinkedResou
 func (p *PlanViewPublicResponseData) SetBillingProduct(billingProduct *BillingProductDetailResponseData) {
 	p.BillingProduct = billingProduct
 	p.require(planViewPublicResponseDataFieldBillingProduct)
+}
+
+// SetBillingProvider sets the BillingProvider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PlanViewPublicResponseData) SetBillingProvider(billingProvider *BillingProviderType) {
+	p.BillingProvider = billingProvider
+	p.require(planViewPublicResponseDataFieldBillingProvider)
 }
 
 // SetBillingStrategy sets the BillingStrategy field and marks it as non-optional;

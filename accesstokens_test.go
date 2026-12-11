@@ -27,6 +27,14 @@ func TestSettersIssueTemporaryAccessTokenRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetScopes", func(t *testing.T) {
+		obj := &IssueTemporaryAccessTokenRequestBody{}
+		var fernTestValueScopes map[string]map[string]string
+		obj.SetScopes(fernTestValueScopes)
+		assert.Equal(t, fernTestValueScopes, obj.Scopes)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetUserLookup", func(t *testing.T) {
 		obj := &IssueTemporaryAccessTokenRequestBody{}
 		var fernTestValueUserLookup map[string]string
@@ -77,6 +85,37 @@ func TestSettersMarkExplicitIssueTemporaryAccessTokenRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetResourceType(fernTestValueResourceType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetScopes_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &IssueTemporaryAccessTokenRequestBody{}
+		var fernTestValueScopes map[string]map[string]string
+
+		// Act
+		obj.SetScopes(fernTestValueScopes)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -179,6 +218,14 @@ func TestSettersIssueTemporaryAccessTokenResponseData(t *testing.T) {
 		var fernTestValueIssuerType TemporaryAccessTokenIssuerType
 		obj.SetIssuerType(fernTestValueIssuerType)
 		assert.Equal(t, fernTestValueIssuerType, obj.IssuerType)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetScopes", func(t *testing.T) {
+		obj := &IssueTemporaryAccessTokenResponseData{}
+		var fernTestValueScopes map[string]map[string]string
+		obj.SetScopes(fernTestValueScopes)
+		assert.Equal(t, fernTestValueScopes, obj.Scopes)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -355,6 +402,39 @@ func TestGettersIssueTemporaryAccessTokenResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetIssuerType() // Should return zero value
+	})
+
+	t.Run("GetScopes", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &IssueTemporaryAccessTokenResponseData{}
+		var expected map[string]map[string]string
+		obj.Scopes = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetScopes(), "getter should return the property value")
+	})
+
+	t.Run("GetScopes_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &IssueTemporaryAccessTokenResponseData{}
+		obj.Scopes = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetScopes(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetScopes_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *IssueTemporaryAccessTokenResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetScopes() // Should return zero value
 	})
 
 	t.Run("GetToken", func(t *testing.T) {
@@ -602,6 +682,37 @@ func TestSettersMarkExplicitIssueTemporaryAccessTokenResponseData(t *testing.T) 
 
 		// Act
 		obj.SetIssuerType(fernTestValueIssuerType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetScopes_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &IssueTemporaryAccessTokenResponseData{}
+		var fernTestValueScopes map[string]map[string]string
+
+		// Act
+		obj.SetScopes(fernTestValueScopes)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

@@ -3119,6 +3119,116 @@ func (w *WorkOsIntegrationConfig) String() string {
 }
 
 var (
+	zuoraCalloutHealthFieldLastReceivedAt = big.NewInt(1 << 0)
+	zuoraCalloutHealthFieldStale          = big.NewInt(1 << 1)
+)
+
+type ZuoraCalloutHealth struct {
+	LastReceivedAt *time.Time `json:"last_received_at,omitempty" url:"last_received_at,omitempty"`
+	Stale          bool       `json:"stale" url:"stale"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraCalloutHealth) GetLastReceivedAt() *time.Time {
+	if z == nil {
+		return nil
+	}
+	return z.LastReceivedAt
+}
+
+func (z *ZuoraCalloutHealth) GetStale() bool {
+	if z == nil {
+		return false
+	}
+	return z.Stale
+}
+
+func (z *ZuoraCalloutHealth) GetExtraProperties() map[string]interface{} {
+	if z == nil {
+		return nil
+	}
+	return z.extraProperties
+}
+
+func (z *ZuoraCalloutHealth) require(field *big.Int) {
+	next := new(big.Int)
+	if z.explicitFields != nil {
+		next.Set(z.explicitFields)
+	}
+	next.Or(next, field)
+	z.explicitFields = next
+}
+
+// SetLastReceivedAt sets the LastReceivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutHealth) SetLastReceivedAt(lastReceivedAt *time.Time) {
+	z.LastReceivedAt = lastReceivedAt
+	z.require(zuoraCalloutHealthFieldLastReceivedAt)
+}
+
+// SetStale sets the Stale field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutHealth) SetStale(stale bool) {
+	z.Stale = stale
+	z.require(zuoraCalloutHealthFieldStale)
+}
+
+func (z *ZuoraCalloutHealth) UnmarshalJSON(data []byte) error {
+	type embed ZuoraCalloutHealth
+	var unmarshaler = struct {
+		embed
+		LastReceivedAt *internal.DateTime `json:"last_received_at,omitempty"`
+	}{
+		embed: embed(*z),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*z = ZuoraCalloutHealth(unmarshaler.embed)
+	z.LastReceivedAt = unmarshaler.LastReceivedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *z)
+	if err != nil {
+		return err
+	}
+	z.extraProperties = extraProperties
+	z.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (z *ZuoraCalloutHealth) MarshalJSON() ([]byte, error) {
+	type embed ZuoraCalloutHealth
+	var marshaler = struct {
+		embed
+		LastReceivedAt *internal.DateTime `json:"last_received_at,omitempty"`
+	}{
+		embed:          embed(*z),
+		LastReceivedAt: internal.NewOptionalDateTime(z.LastReceivedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (z *ZuoraCalloutHealth) String() string {
+	if z == nil {
+		return "<nil>"
+	}
+	if len(z.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(z.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(z); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", z)
+}
+
+var (
 	zuoraCalloutSigningSecretFieldCalloutSigningSecret = big.NewInt(1 << 0)
 )
 
@@ -3205,21 +3315,30 @@ func (z *ZuoraCalloutSigningSecret) String() string {
 }
 
 var (
-	zuoraConnectionHealthFieldCheckedAt = big.NewInt(1 << 0)
-	zuoraConnectionHealthFieldHealthy   = big.NewInt(1 << 1)
-	zuoraConnectionHealthFieldMessage   = big.NewInt(1 << 2)
+	zuoraConnectionHealthFieldCallouts  = big.NewInt(1 << 0)
+	zuoraConnectionHealthFieldCheckedAt = big.NewInt(1 << 1)
+	zuoraConnectionHealthFieldHealthy   = big.NewInt(1 << 2)
+	zuoraConnectionHealthFieldMessage   = big.NewInt(1 << 3)
 )
 
 type ZuoraConnectionHealth struct {
-	CheckedAt time.Time `json:"checked_at" url:"checked_at"`
-	Healthy   bool      `json:"healthy" url:"healthy"`
-	Message   *string   `json:"message,omitempty" url:"message,omitempty"`
+	Callouts  *ZuoraCalloutHealth `json:"callouts" url:"callouts"`
+	CheckedAt time.Time           `json:"checked_at" url:"checked_at"`
+	Healthy   bool                `json:"healthy" url:"healthy"`
+	Message   *string             `json:"message,omitempty" url:"message,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraConnectionHealth) GetCallouts() *ZuoraCalloutHealth {
+	if z == nil {
+		return nil
+	}
+	return z.Callouts
 }
 
 func (z *ZuoraConnectionHealth) GetCheckedAt() time.Time {
@@ -3257,6 +3376,13 @@ func (z *ZuoraConnectionHealth) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	z.explicitFields = next
+}
+
+// SetCallouts sets the Callouts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraConnectionHealth) SetCallouts(callouts *ZuoraCalloutHealth) {
+	z.Callouts = callouts
+	z.require(zuoraConnectionHealthFieldCallouts)
 }
 
 // SetCheckedAt sets the CheckedAt field and marks it as non-optional;
@@ -3340,7 +3466,8 @@ var (
 	zuoraCreditBundleMappingFieldCreditName           = big.NewInt(1 << 6)
 	zuoraCreditBundleMappingFieldID                   = big.NewInt(1 << 7)
 	zuoraCreditBundleMappingFieldRatePlanID           = big.NewInt(1 << 8)
-	zuoraCreditBundleMappingFieldUpdatedAt            = big.NewInt(1 << 9)
+	zuoraCreditBundleMappingFieldRatePlanName         = big.NewInt(1 << 9)
+	zuoraCreditBundleMappingFieldUpdatedAt            = big.NewInt(1 << 10)
 )
 
 type ZuoraCreditBundleMapping struct {
@@ -3353,8 +3480,10 @@ type ZuoraCreditBundleMapping struct {
 	CreditName           string                    `json:"credit_name" url:"credit_name"`
 	ID                   string                    `json:"id" url:"id"`
 	// ID of the Zuora product rate plan the credit pack is sold as
-	RatePlanID string    `json:"rate_plan_id" url:"rate_plan_id"`
-	UpdatedAt  time.Time `json:"updated_at" url:"updated_at"`
+	RatePlanID string `json:"rate_plan_id" url:"rate_plan_id"`
+	// Name of the rate plan in the Zuora catalog mirrored by Refresh Data
+	RatePlanName *string   `json:"rate_plan_name,omitempty" url:"rate_plan_name,omitempty"`
+	UpdatedAt    time.Time `json:"updated_at" url:"updated_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3424,6 +3553,13 @@ func (z *ZuoraCreditBundleMapping) GetRatePlanID() string {
 		return ""
 	}
 	return z.RatePlanID
+}
+
+func (z *ZuoraCreditBundleMapping) GetRatePlanName() *string {
+	if z == nil {
+		return nil
+	}
+	return z.RatePlanName
 }
 
 func (z *ZuoraCreditBundleMapping) GetUpdatedAt() time.Time {
@@ -3512,6 +3648,13 @@ func (z *ZuoraCreditBundleMapping) SetRatePlanID(ratePlanID string) {
 	z.require(zuoraCreditBundleMappingFieldRatePlanID)
 }
 
+// SetRatePlanName sets the RatePlanName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCreditBundleMapping) SetRatePlanName(ratePlanName *string) {
+	z.RatePlanName = ratePlanName
+	z.require(zuoraCreditBundleMappingFieldRatePlanName)
+}
+
 // SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (z *ZuoraCreditBundleMapping) SetUpdatedAt(updatedAt time.Time) {
@@ -3574,30 +3717,49 @@ func (z *ZuoraCreditBundleMapping) String() string {
 }
 
 var (
-	zuoraIntegrationConfigFieldBaseURL                    = big.NewInt(1 << 0)
-	zuoraIntegrationConfigFieldCalloutSigningSecretMasked = big.NewInt(1 << 1)
-	zuoraIntegrationConfigFieldCalloutSigningSecretSetAt  = big.NewInt(1 << 2)
-	zuoraIntegrationConfigFieldClientID                   = big.NewInt(1 << 3)
-	zuoraIntegrationConfigFieldHasCalloutSigningSecret    = big.NewInt(1 << 4)
+	zuoraIntegrationConfigFieldAccountCompanyType          = big.NewInt(1 << 0)
+	zuoraIntegrationConfigFieldBaseURL                     = big.NewInt(1 << 1)
+	zuoraIntegrationConfigFieldCalloutSigningSecretMasked  = big.NewInt(1 << 2)
+	zuoraIntegrationConfigFieldCalloutSigningSecretSetAt   = big.NewInt(1 << 3)
+	zuoraIntegrationConfigFieldChildCompanyType            = big.NewInt(1 << 4)
+	zuoraIntegrationConfigFieldClientID                    = big.NewInt(1 << 5)
+	zuoraIntegrationConfigFieldHasCalloutSigningSecret     = big.NewInt(1 << 6)
+	zuoraIntegrationConfigFieldImportAccountHierarchy      = big.NewInt(1 << 7)
+	zuoraIntegrationConfigFieldSubscriptionCompanyKeyField = big.NewInt(1 << 8)
 )
 
 type ZuoraIntegrationConfig struct {
+	// The company_type label written to each Zuora account's company
+	AccountCompanyType *string `json:"account_company_type,omitempty" url:"account_company_type,omitempty"`
 	// REST endpoint of the connected Zuora tenant, such as https://rest.zuora.com
 	BaseURL *string `json:"base_url,omitempty" url:"base_url,omitempty"`
 	// The callout signing secret's first three characters followed by ten asterisks; absent when no secret is set
 	CalloutSigningSecretMasked *string `json:"callout_signing_secret_masked,omitempty" url:"callout_signing_secret_masked,omitempty"`
 	// When the callout signing secret was last set; absent when no secret is set
 	CalloutSigningSecretSetAt *time.Time `json:"callout_signing_secret_set_at,omitempty" url:"callout_signing_secret_set_at,omitempty"`
+	// The company_type label written to child companies, from keyed subscriptions or child Zuora accounts
+	ChildCompanyType *string `json:"child_company_type,omitempty" url:"child_company_type,omitempty"`
 	// OAuth client ID Schematic uses to authenticate with the Zuora tenant
 	ClientID *string `json:"client_id,omitempty" url:"client_id,omitempty"`
 	// Whether a callout signing secret is set. The secret itself is never returned.
 	HasCalloutSigningSecret bool `json:"has_callout_signing_secret" url:"has_callout_signing_secret"`
+	// Whether each Zuora child account imports as a child company of its top-level account
+	ImportAccountHierarchy *bool `json:"import_account_hierarchy,omitempty" url:"import_account_hierarchy,omitempty"`
+	// The Zuora subscription field whose value keys the child company a subscription imports as; absent when subscriptions import onto their account's company
+	SubscriptionCompanyKeyField *string `json:"subscription_company_key_field,omitempty" url:"subscription_company_key_field,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraIntegrationConfig) GetAccountCompanyType() *string {
+	if z == nil {
+		return nil
+	}
+	return z.AccountCompanyType
 }
 
 func (z *ZuoraIntegrationConfig) GetBaseURL() *string {
@@ -3621,6 +3783,13 @@ func (z *ZuoraIntegrationConfig) GetCalloutSigningSecretSetAt() *time.Time {
 	return z.CalloutSigningSecretSetAt
 }
 
+func (z *ZuoraIntegrationConfig) GetChildCompanyType() *string {
+	if z == nil {
+		return nil
+	}
+	return z.ChildCompanyType
+}
+
 func (z *ZuoraIntegrationConfig) GetClientID() *string {
 	if z == nil {
 		return nil
@@ -3633,6 +3802,20 @@ func (z *ZuoraIntegrationConfig) GetHasCalloutSigningSecret() bool {
 		return false
 	}
 	return z.HasCalloutSigningSecret
+}
+
+func (z *ZuoraIntegrationConfig) GetImportAccountHierarchy() *bool {
+	if z == nil {
+		return nil
+	}
+	return z.ImportAccountHierarchy
+}
+
+func (z *ZuoraIntegrationConfig) GetSubscriptionCompanyKeyField() *string {
+	if z == nil {
+		return nil
+	}
+	return z.SubscriptionCompanyKeyField
 }
 
 func (z *ZuoraIntegrationConfig) GetExtraProperties() map[string]interface{} {
@@ -3649,6 +3832,13 @@ func (z *ZuoraIntegrationConfig) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	z.explicitFields = next
+}
+
+// SetAccountCompanyType sets the AccountCompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfig) SetAccountCompanyType(accountCompanyType *string) {
+	z.AccountCompanyType = accountCompanyType
+	z.require(zuoraIntegrationConfigFieldAccountCompanyType)
 }
 
 // SetBaseURL sets the BaseURL field and marks it as non-optional;
@@ -3672,6 +3862,13 @@ func (z *ZuoraIntegrationConfig) SetCalloutSigningSecretSetAt(calloutSigningSecr
 	z.require(zuoraIntegrationConfigFieldCalloutSigningSecretSetAt)
 }
 
+// SetChildCompanyType sets the ChildCompanyType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfig) SetChildCompanyType(childCompanyType *string) {
+	z.ChildCompanyType = childCompanyType
+	z.require(zuoraIntegrationConfigFieldChildCompanyType)
+}
+
 // SetClientID sets the ClientID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (z *ZuoraIntegrationConfig) SetClientID(clientID *string) {
@@ -3684,6 +3881,20 @@ func (z *ZuoraIntegrationConfig) SetClientID(clientID *string) {
 func (z *ZuoraIntegrationConfig) SetHasCalloutSigningSecret(hasCalloutSigningSecret bool) {
 	z.HasCalloutSigningSecret = hasCalloutSigningSecret
 	z.require(zuoraIntegrationConfigFieldHasCalloutSigningSecret)
+}
+
+// SetImportAccountHierarchy sets the ImportAccountHierarchy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfig) SetImportAccountHierarchy(importAccountHierarchy *bool) {
+	z.ImportAccountHierarchy = importAccountHierarchy
+	z.require(zuoraIntegrationConfigFieldImportAccountHierarchy)
+}
+
+// SetSubscriptionCompanyKeyField sets the SubscriptionCompanyKeyField field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfig) SetSubscriptionCompanyKeyField(subscriptionCompanyKeyField *string) {
+	z.SubscriptionCompanyKeyField = subscriptionCompanyKeyField
+	z.require(zuoraIntegrationConfigFieldSubscriptionCompanyKeyField)
 }
 
 func (z *ZuoraIntegrationConfig) UnmarshalJSON(data []byte) error {

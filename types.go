@@ -26960,21 +26960,22 @@ var (
 	featureEntitlementFieldCreditID        = big.NewInt(1 << 2)
 	featureEntitlementFieldCreditRemaining = big.NewInt(1 << 3)
 	featureEntitlementFieldCreditReserved  = big.NewInt(1 << 4)
-	featureEntitlementFieldCreditSettled   = big.NewInt(1 << 5)
-	featureEntitlementFieldCreditTotal     = big.NewInt(1 << 6)
-	featureEntitlementFieldCreditUsed      = big.NewInt(1 << 7)
-	featureEntitlementFieldEventName       = big.NewInt(1 << 8)
-	featureEntitlementFieldEventSubtype    = big.NewInt(1 << 9)
-	featureEntitlementFieldFeatureID       = big.NewInt(1 << 10)
-	featureEntitlementFieldFeatureKey      = big.NewInt(1 << 11)
-	featureEntitlementFieldMetricPeriod    = big.NewInt(1 << 12)
-	featureEntitlementFieldMetricResetAt   = big.NewInt(1 << 13)
-	featureEntitlementFieldMonthReset      = big.NewInt(1 << 14)
-	featureEntitlementFieldQuantityRates   = big.NewInt(1 << 15)
-	featureEntitlementFieldSoftLimit       = big.NewInt(1 << 16)
-	featureEntitlementFieldUsage           = big.NewInt(1 << 17)
-	featureEntitlementFieldValueType       = big.NewInt(1 << 18)
-	featureEntitlementFieldWarningTiers    = big.NewInt(1 << 19)
+	featureEntitlementFieldCreditResetAt   = big.NewInt(1 << 5)
+	featureEntitlementFieldCreditSettled   = big.NewInt(1 << 6)
+	featureEntitlementFieldCreditTotal     = big.NewInt(1 << 7)
+	featureEntitlementFieldCreditUsed      = big.NewInt(1 << 8)
+	featureEntitlementFieldEventName       = big.NewInt(1 << 9)
+	featureEntitlementFieldEventSubtype    = big.NewInt(1 << 10)
+	featureEntitlementFieldFeatureID       = big.NewInt(1 << 11)
+	featureEntitlementFieldFeatureKey      = big.NewInt(1 << 12)
+	featureEntitlementFieldMetricPeriod    = big.NewInt(1 << 13)
+	featureEntitlementFieldMetricResetAt   = big.NewInt(1 << 14)
+	featureEntitlementFieldMonthReset      = big.NewInt(1 << 15)
+	featureEntitlementFieldQuantityRates   = big.NewInt(1 << 16)
+	featureEntitlementFieldSoftLimit       = big.NewInt(1 << 17)
+	featureEntitlementFieldUsage           = big.NewInt(1 << 18)
+	featureEntitlementFieldValueType       = big.NewInt(1 << 19)
+	featureEntitlementFieldWarningTiers    = big.NewInt(1 << 20)
 )
 
 type FeatureEntitlement struct {
@@ -26988,6 +26989,8 @@ type FeatureEntitlement struct {
 	CreditRemaining *float64 `json:"credit_remaining,omitempty" url:"credit_remaining,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the unspent amount held by an open credit lease. Returns to credit_remaining when the lease is released
 	CreditReserved *float64 `json:"credit_reserved,omitempty" url:"credit_reserved,omitempty"`
+	// If the company has a credit-based entitlement for this feature, when a plan or add-on grant next replenishes the credit. Null when no plan or add-on grant for the credit renews
+	CreditResetAt *time.Time `json:"credit_reset_at,omitempty" url:"credit_reset_at,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the balance net of actual consumption, unaffected by open lease holds (credit_remaining plus credit_reserved). The number to display to end users
 	CreditSettled *float64 `json:"credit_settled,omitempty" url:"credit_settled,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the total credit amount
@@ -27002,17 +27005,17 @@ type FeatureEntitlement struct {
 	FeatureID string `json:"feature_id" url:"feature_id"`
 	// The key of the flag associated with the feature
 	FeatureKey string `json:"feature_key" url:"feature_key"`
-	// For event-based feature entitlements, the period over which usage is tracked
+	// For event-based feature entitlements, the period over which usage is tracked. Deprecated for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MetricPeriod *MetricPeriod `json:"metric_period,omitempty" url:"metric_period,omitempty"`
-	// For event-based feature entitlements, when the usage period will reset
+	// For event-based feature entitlements, when the usage period will reset. Not meaningful for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MetricResetAt *time.Time `json:"metric_reset_at,omitempty" url:"metric_reset_at,omitempty"`
-	// For event-based feature entitlements that have a monthly period, whether that monthly reset is based on the calendar month or a billing cycle
+	// For event-based feature entitlements that have a monthly period, whether that monthly reset is based on the calendar month or a billing cycle. Deprecated for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MonthReset *MetricPeriodMonthReset `json:"month_reset,omitempty" url:"month_reset,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the credit cost per unit of each quantity an event carries, keyed by quantity key (per token for inference features). Absent when the entitlement prices requests only
 	QuantityRates map[string]float64 `json:"quantity_rates,omitempty" url:"quantity_rates,omitempty"`
 	// For usage-based pricing, the soft limit for overage charges or the next tier boundary
 	SoftLimit *int64 `json:"soft_limit,omitempty" url:"soft_limit,omitempty"`
-	// If the company has a numeric entitlement for this feature, the current usage amount
+	// If the company has a numeric entitlement for this feature, the current usage amount. Deprecated for credit-based entitlements, where it counts events over metric_period rather than credits; use credit_used instead
 	Usage *int64 `json:"usage,omitempty" url:"usage,omitempty"`
 	// The type of the entitlement value
 	ValueType EntitlementValueType `json:"value_type" url:"value_type"`
@@ -27059,6 +27062,13 @@ func (f *FeatureEntitlement) GetCreditReserved() *float64 {
 		return nil
 	}
 	return f.CreditReserved
+}
+
+func (f *FeatureEntitlement) GetCreditResetAt() *time.Time {
+	if f == nil {
+		return nil
+	}
+	return f.CreditResetAt
 }
 
 func (f *FeatureEntitlement) GetCreditSettled() *float64 {
@@ -27217,6 +27227,13 @@ func (f *FeatureEntitlement) SetCreditReserved(creditReserved *float64) {
 	f.require(featureEntitlementFieldCreditReserved)
 }
 
+// SetCreditResetAt sets the CreditResetAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FeatureEntitlement) SetCreditResetAt(creditResetAt *time.Time) {
+	f.CreditResetAt = creditResetAt
+	f.require(featureEntitlementFieldCreditResetAt)
+}
+
 // SetCreditSettled sets the CreditSettled field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FeatureEntitlement) SetCreditSettled(creditSettled *float64) {
@@ -27326,6 +27343,7 @@ func (f *FeatureEntitlement) UnmarshalJSON(data []byte) error {
 	type embed FeatureEntitlement
 	var unmarshaler = struct {
 		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
 		MetricResetAt *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed: embed(*f),
@@ -27334,6 +27352,7 @@ func (f *FeatureEntitlement) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*f = FeatureEntitlement(unmarshaler.embed)
+	f.CreditResetAt = unmarshaler.CreditResetAt.TimePtr()
 	f.MetricResetAt = unmarshaler.MetricResetAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *f)
 	if err != nil {
@@ -27348,9 +27367,11 @@ func (f *FeatureEntitlement) MarshalJSON() ([]byte, error) {
 	type embed FeatureEntitlement
 	var marshaler = struct {
 		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
 		MetricResetAt *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed:         embed(*f),
+		CreditResetAt: internal.NewOptionalDateTime(f.CreditResetAt),
 		MetricResetAt: internal.NewOptionalDateTime(f.MetricResetAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
@@ -28497,33 +28518,34 @@ var (
 	featureUsageResponseDataFieldCreditGrantDetails        = big.NewInt(1 << 6)
 	featureUsageResponseDataFieldCreditGrantReason         = big.NewInt(1 << 7)
 	featureUsageResponseDataFieldCreditRemaining           = big.NewInt(1 << 8)
-	featureUsageResponseDataFieldCreditTotal               = big.NewInt(1 << 9)
-	featureUsageResponseDataFieldCreditTypeIcon            = big.NewInt(1 << 10)
-	featureUsageResponseDataFieldCreditUsageAggregation    = big.NewInt(1 << 11)
-	featureUsageResponseDataFieldCreditUsed                = big.NewInt(1 << 12)
-	featureUsageResponseDataFieldEffectiveLimit            = big.NewInt(1 << 13)
-	featureUsageResponseDataFieldEffectivePrice            = big.NewInt(1 << 14)
-	featureUsageResponseDataFieldEntitlementExpirationDate = big.NewInt(1 << 15)
-	featureUsageResponseDataFieldEntitlementID             = big.NewInt(1 << 16)
-	featureUsageResponseDataFieldEntitlementSource         = big.NewInt(1 << 17)
-	featureUsageResponseDataFieldEntitlementType           = big.NewInt(1 << 18)
-	featureUsageResponseDataFieldFeature                   = big.NewInt(1 << 19)
-	featureUsageResponseDataFieldHasValidAllocation        = big.NewInt(1 << 20)
-	featureUsageResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 21)
-	featureUsageResponseDataFieldIsUnlimited               = big.NewInt(1 << 22)
-	featureUsageResponseDataFieldMetricResetAt             = big.NewInt(1 << 23)
-	featureUsageResponseDataFieldMonthReset                = big.NewInt(1 << 24)
-	featureUsageResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 25)
-	featureUsageResponseDataFieldOveruse                   = big.NewInt(1 << 26)
-	featureUsageResponseDataFieldPercentUsed               = big.NewInt(1 << 27)
-	featureUsageResponseDataFieldPeriod                    = big.NewInt(1 << 28)
-	featureUsageResponseDataFieldPlan                      = big.NewInt(1 << 29)
-	featureUsageResponseDataFieldPlanEntitlement           = big.NewInt(1 << 30)
-	featureUsageResponseDataFieldPriceBehavior             = big.NewInt(1 << 31)
-	featureUsageResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 32)
-	featureUsageResponseDataFieldSoftLimit                 = big.NewInt(1 << 33)
-	featureUsageResponseDataFieldUsage                     = big.NewInt(1 << 34)
-	featureUsageResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 35)
+	featureUsageResponseDataFieldCreditResetAt             = big.NewInt(1 << 9)
+	featureUsageResponseDataFieldCreditTotal               = big.NewInt(1 << 10)
+	featureUsageResponseDataFieldCreditTypeIcon            = big.NewInt(1 << 11)
+	featureUsageResponseDataFieldCreditUsageAggregation    = big.NewInt(1 << 12)
+	featureUsageResponseDataFieldCreditUsed                = big.NewInt(1 << 13)
+	featureUsageResponseDataFieldEffectiveLimit            = big.NewInt(1 << 14)
+	featureUsageResponseDataFieldEffectivePrice            = big.NewInt(1 << 15)
+	featureUsageResponseDataFieldEntitlementExpirationDate = big.NewInt(1 << 16)
+	featureUsageResponseDataFieldEntitlementID             = big.NewInt(1 << 17)
+	featureUsageResponseDataFieldEntitlementSource         = big.NewInt(1 << 18)
+	featureUsageResponseDataFieldEntitlementType           = big.NewInt(1 << 19)
+	featureUsageResponseDataFieldFeature                   = big.NewInt(1 << 20)
+	featureUsageResponseDataFieldHasValidAllocation        = big.NewInt(1 << 21)
+	featureUsageResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 22)
+	featureUsageResponseDataFieldIsUnlimited               = big.NewInt(1 << 23)
+	featureUsageResponseDataFieldMetricResetAt             = big.NewInt(1 << 24)
+	featureUsageResponseDataFieldMonthReset                = big.NewInt(1 << 25)
+	featureUsageResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 26)
+	featureUsageResponseDataFieldOveruse                   = big.NewInt(1 << 27)
+	featureUsageResponseDataFieldPercentUsed               = big.NewInt(1 << 28)
+	featureUsageResponseDataFieldPeriod                    = big.NewInt(1 << 29)
+	featureUsageResponseDataFieldPlan                      = big.NewInt(1 << 30)
+	featureUsageResponseDataFieldPlanEntitlement           = big.NewInt(1 << 31)
+	featureUsageResponseDataFieldPriceBehavior             = big.NewInt(1 << 32)
+	featureUsageResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 33)
+	featureUsageResponseDataFieldSoftLimit                 = big.NewInt(1 << 34)
+	featureUsageResponseDataFieldUsage                     = big.NewInt(1 << 35)
+	featureUsageResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 36)
 )
 
 type FeatureUsageResponseData struct {
@@ -28541,6 +28563,8 @@ type FeatureUsageResponseData struct {
 	// Reason for the credit grant
 	CreditGrantReason *BillingCreditGrantReason `json:"credit_grant_reason,omitempty" url:"credit_grant_reason,omitempty"`
 	CreditRemaining   *float64                  `json:"credit_remaining,omitempty" url:"credit_remaining,omitempty"`
+	// For credit-based entitlements, when a plan or add-on grant next replenishes the credit. Null when no plan or add-on grant for the credit renews.
+	CreditResetAt *time.Time `json:"credit_reset_at,omitempty" url:"credit_reset_at,omitempty"`
 	// Deprecated: Use credit_remaining instead.
 	CreditTotal *float64 `json:"credit_total,omitempty" url:"credit_total,omitempty"`
 	// Icon identifier for the credit type
@@ -28564,16 +28588,16 @@ type FeatureUsageResponseData struct {
 	InheritedFromCompanyID *string `json:"inherited_from_company_id,omitempty" url:"inherited_from_company_id,omitempty"`
 	// Whether this is an unlimited allocation
 	IsUnlimited *bool `json:"is_unlimited,omitempty" url:"is_unlimited,omitempty"`
-	// The time at which the metric will reset.
+	// The time at which the metric will reset. Not meaningful for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	MetricResetAt *time.Time `json:"metric_reset_at,omitempty" url:"metric_reset_at,omitempty"`
-	// If the period is current_month, when the month resets.
+	// If the period is current_month, when the month resets. Deprecated for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	MonthReset             *MetricPeriodMonthReset `json:"month_reset,omitempty" url:"month_reset,omitempty"`
 	MonthlyUsageBasedPrice *BillingPriceView       `json:"monthly_usage_based_price,omitempty" url:"monthly_usage_based_price,omitempty"`
 	// Amount of usage exceeding soft limit (overage pricing only)
 	Overuse *int64 `json:"overuse,omitempty" url:"overuse,omitempty"`
 	// Percentage of allocation consumed (0-100+)
 	PercentUsed *float64 `json:"percent_used,omitempty" url:"percent_used,omitempty"`
-	// The period over which usage is measured.
+	// The period over which usage is measured. Deprecated for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	Period                   *MetricPeriod                `json:"period,omitempty" url:"period,omitempty"`
 	Plan                     *PlanResponseData            `json:"plan,omitempty" url:"plan,omitempty"`
 	PlanEntitlement          *PlanEntitlementResponseData `json:"plan_entitlement,omitempty" url:"plan_entitlement,omitempty"`
@@ -28653,6 +28677,13 @@ func (f *FeatureUsageResponseData) GetCreditRemaining() *float64 {
 		return nil
 	}
 	return f.CreditRemaining
+}
+
+func (f *FeatureUsageResponseData) GetCreditResetAt() *time.Time {
+	if f == nil {
+		return nil
+	}
+	return f.CreditResetAt
 }
 
 func (f *FeatureUsageResponseData) GetCreditTotal() *float64 {
@@ -28923,6 +28954,13 @@ func (f *FeatureUsageResponseData) SetCreditRemaining(creditRemaining *float64) 
 	f.require(featureUsageResponseDataFieldCreditRemaining)
 }
 
+// SetCreditResetAt sets the CreditResetAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FeatureUsageResponseData) SetCreditResetAt(creditResetAt *time.Time) {
+	f.CreditResetAt = creditResetAt
+	f.require(featureUsageResponseDataFieldCreditResetAt)
+}
+
 // SetCreditTotal sets the CreditTotal field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FeatureUsageResponseData) SetCreditTotal(creditTotal *float64) {
@@ -29116,6 +29154,7 @@ func (f *FeatureUsageResponseData) UnmarshalJSON(data []byte) error {
 	type embed FeatureUsageResponseData
 	var unmarshaler = struct {
 		embed
+		CreditResetAt             *internal.DateTime `json:"credit_reset_at,omitempty"`
 		EntitlementExpirationDate *internal.DateTime `json:"entitlement_expiration_date,omitempty"`
 		MetricResetAt             *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
@@ -29125,6 +29164,7 @@ func (f *FeatureUsageResponseData) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*f = FeatureUsageResponseData(unmarshaler.embed)
+	f.CreditResetAt = unmarshaler.CreditResetAt.TimePtr()
 	f.EntitlementExpirationDate = unmarshaler.EntitlementExpirationDate.TimePtr()
 	f.MetricResetAt = unmarshaler.MetricResetAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *f)
@@ -29140,10 +29180,12 @@ func (f *FeatureUsageResponseData) MarshalJSON() ([]byte, error) {
 	type embed FeatureUsageResponseData
 	var marshaler = struct {
 		embed
+		CreditResetAt             *internal.DateTime `json:"credit_reset_at,omitempty"`
 		EntitlementExpirationDate *internal.DateTime `json:"entitlement_expiration_date,omitempty"`
 		MetricResetAt             *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed:                     embed(*f),
+		CreditResetAt:             internal.NewOptionalDateTime(f.CreditResetAt),
 		EntitlementExpirationDate: internal.NewOptionalDateTime(f.EntitlementExpirationDate),
 		MetricResetAt:             internal.NewOptionalDateTime(f.MetricResetAt),
 	}
@@ -42402,21 +42444,22 @@ var (
 	rulesengineFeatureEntitlementFieldCreditID        = big.NewInt(1 << 2)
 	rulesengineFeatureEntitlementFieldCreditRemaining = big.NewInt(1 << 3)
 	rulesengineFeatureEntitlementFieldCreditReserved  = big.NewInt(1 << 4)
-	rulesengineFeatureEntitlementFieldCreditSettled   = big.NewInt(1 << 5)
-	rulesengineFeatureEntitlementFieldCreditTotal     = big.NewInt(1 << 6)
-	rulesengineFeatureEntitlementFieldCreditUsed      = big.NewInt(1 << 7)
-	rulesengineFeatureEntitlementFieldEventName       = big.NewInt(1 << 8)
-	rulesengineFeatureEntitlementFieldEventSubtype    = big.NewInt(1 << 9)
-	rulesengineFeatureEntitlementFieldFeatureID       = big.NewInt(1 << 10)
-	rulesengineFeatureEntitlementFieldFeatureKey      = big.NewInt(1 << 11)
-	rulesengineFeatureEntitlementFieldMetricPeriod    = big.NewInt(1 << 12)
-	rulesengineFeatureEntitlementFieldMetricResetAt   = big.NewInt(1 << 13)
-	rulesengineFeatureEntitlementFieldMonthReset      = big.NewInt(1 << 14)
-	rulesengineFeatureEntitlementFieldQuantityRates   = big.NewInt(1 << 15)
-	rulesengineFeatureEntitlementFieldSoftLimit       = big.NewInt(1 << 16)
-	rulesengineFeatureEntitlementFieldUsage           = big.NewInt(1 << 17)
-	rulesengineFeatureEntitlementFieldValueType       = big.NewInt(1 << 18)
-	rulesengineFeatureEntitlementFieldWarningTiers    = big.NewInt(1 << 19)
+	rulesengineFeatureEntitlementFieldCreditResetAt   = big.NewInt(1 << 5)
+	rulesengineFeatureEntitlementFieldCreditSettled   = big.NewInt(1 << 6)
+	rulesengineFeatureEntitlementFieldCreditTotal     = big.NewInt(1 << 7)
+	rulesengineFeatureEntitlementFieldCreditUsed      = big.NewInt(1 << 8)
+	rulesengineFeatureEntitlementFieldEventName       = big.NewInt(1 << 9)
+	rulesengineFeatureEntitlementFieldEventSubtype    = big.NewInt(1 << 10)
+	rulesengineFeatureEntitlementFieldFeatureID       = big.NewInt(1 << 11)
+	rulesengineFeatureEntitlementFieldFeatureKey      = big.NewInt(1 << 12)
+	rulesengineFeatureEntitlementFieldMetricPeriod    = big.NewInt(1 << 13)
+	rulesengineFeatureEntitlementFieldMetricResetAt   = big.NewInt(1 << 14)
+	rulesengineFeatureEntitlementFieldMonthReset      = big.NewInt(1 << 15)
+	rulesengineFeatureEntitlementFieldQuantityRates   = big.NewInt(1 << 16)
+	rulesengineFeatureEntitlementFieldSoftLimit       = big.NewInt(1 << 17)
+	rulesengineFeatureEntitlementFieldUsage           = big.NewInt(1 << 18)
+	rulesengineFeatureEntitlementFieldValueType       = big.NewInt(1 << 19)
+	rulesengineFeatureEntitlementFieldWarningTiers    = big.NewInt(1 << 20)
 )
 
 type RulesengineFeatureEntitlement struct {
@@ -42430,6 +42473,8 @@ type RulesengineFeatureEntitlement struct {
 	CreditRemaining *float64 `json:"credit_remaining,omitempty" url:"credit_remaining,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the unspent amount held by an open credit lease. Returns to credit_remaining when the lease is released
 	CreditReserved *float64 `json:"credit_reserved,omitempty" url:"credit_reserved,omitempty"`
+	// If the company has a credit-based entitlement for this feature, when a plan or add-on grant next replenishes the credit. Null when no plan or add-on grant for the credit renews
+	CreditResetAt *time.Time `json:"credit_reset_at,omitempty" url:"credit_reset_at,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the balance net of actual consumption, unaffected by open lease holds (credit_remaining plus credit_reserved). The number to display to end users
 	CreditSettled *float64 `json:"credit_settled,omitempty" url:"credit_settled,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the total credit amount
@@ -42444,17 +42489,17 @@ type RulesengineFeatureEntitlement struct {
 	FeatureID string `json:"feature_id" url:"feature_id"`
 	// The key of the flag associated with the feature
 	FeatureKey string `json:"feature_key" url:"feature_key"`
-	// For event-based feature entitlements, the period over which usage is tracked
+	// For event-based feature entitlements, the period over which usage is tracked. Deprecated for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MetricPeriod *RulesengineMetricPeriod `json:"metric_period,omitempty" url:"metric_period,omitempty"`
-	// For event-based feature entitlements, when the usage period will reset
+	// For event-based feature entitlements, when the usage period will reset. Not meaningful for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MetricResetAt *time.Time `json:"metric_reset_at,omitempty" url:"metric_reset_at,omitempty"`
-	// For event-based feature entitlements that have a monthly period, whether that monthly reset is based on the calendar month or a billing cycle
+	// For event-based feature entitlements that have a monthly period, whether that monthly reset is based on the calendar month or a billing cycle. Deprecated for credit-based entitlements, whose period is not tied to the credit grant; use credit_reset_at instead
 	MonthReset *RulesengineMetricPeriodMonthReset `json:"month_reset,omitempty" url:"month_reset,omitempty"`
 	// If the company has a credit-based entitlement for this feature, the credit cost per unit of each quantity an event carries, keyed by quantity key (per token for inference features). Absent when the entitlement prices requests only
 	QuantityRates map[string]float64 `json:"quantity_rates,omitempty" url:"quantity_rates,omitempty"`
 	// For usage-based pricing, the soft limit for overage charges or the next tier boundary
 	SoftLimit *int64 `json:"soft_limit,omitempty" url:"soft_limit,omitempty"`
-	// If the company has a numeric entitlement for this feature, the current usage amount
+	// If the company has a numeric entitlement for this feature, the current usage amount. Deprecated for credit-based entitlements, where it counts events over metric_period rather than credits; use credit_used instead
 	Usage *int64 `json:"usage,omitempty" url:"usage,omitempty"`
 	// The type of the entitlement value
 	ValueType RulesengineEntitlementValueType `json:"value_type" url:"value_type"`
@@ -42501,6 +42546,13 @@ func (r *RulesengineFeatureEntitlement) GetCreditReserved() *float64 {
 		return nil
 	}
 	return r.CreditReserved
+}
+
+func (r *RulesengineFeatureEntitlement) GetCreditResetAt() *time.Time {
+	if r == nil {
+		return nil
+	}
+	return r.CreditResetAt
 }
 
 func (r *RulesengineFeatureEntitlement) GetCreditSettled() *float64 {
@@ -42659,6 +42711,13 @@ func (r *RulesengineFeatureEntitlement) SetCreditReserved(creditReserved *float6
 	r.require(rulesengineFeatureEntitlementFieldCreditReserved)
 }
 
+// SetCreditResetAt sets the CreditResetAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RulesengineFeatureEntitlement) SetCreditResetAt(creditResetAt *time.Time) {
+	r.CreditResetAt = creditResetAt
+	r.require(rulesengineFeatureEntitlementFieldCreditResetAt)
+}
+
 // SetCreditSettled sets the CreditSettled field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (r *RulesengineFeatureEntitlement) SetCreditSettled(creditSettled *float64) {
@@ -42768,6 +42827,7 @@ func (r *RulesengineFeatureEntitlement) UnmarshalJSON(data []byte) error {
 	type embed RulesengineFeatureEntitlement
 	var unmarshaler = struct {
 		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
 		MetricResetAt *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed: embed(*r),
@@ -42776,6 +42836,7 @@ func (r *RulesengineFeatureEntitlement) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*r = RulesengineFeatureEntitlement(unmarshaler.embed)
+	r.CreditResetAt = unmarshaler.CreditResetAt.TimePtr()
 	r.MetricResetAt = unmarshaler.MetricResetAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *r)
 	if err != nil {
@@ -42790,9 +42851,11 @@ func (r *RulesengineFeatureEntitlement) MarshalJSON() ([]byte, error) {
 	type embed RulesengineFeatureEntitlement
 	var marshaler = struct {
 		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
 		MetricResetAt *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed:         embed(*r),
+		CreditResetAt: internal.NewOptionalDateTime(r.CreditResetAt),
 		MetricResetAt: internal.NewOptionalDateTime(r.MetricResetAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)

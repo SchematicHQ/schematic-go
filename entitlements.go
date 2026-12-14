@@ -3058,11 +3058,12 @@ var (
 	creditUsageFieldCreditGrantCounts     = big.NewInt(1 << 1)
 	creditUsageFieldCreditGrantDetails    = big.NewInt(1 << 2)
 	creditUsageFieldCreditRemaining       = big.NewInt(1 << 3)
-	creditUsageFieldCreditTotal           = big.NewInt(1 << 4)
-	creditUsageFieldCreditTypeIcon        = big.NewInt(1 << 5)
-	creditUsageFieldCreditTypeName        = big.NewInt(1 << 6)
-	creditUsageFieldCreditUsed            = big.NewInt(1 << 7)
-	creditUsageFieldUsageAggregation      = big.NewInt(1 << 8)
+	creditUsageFieldCreditResetAt         = big.NewInt(1 << 4)
+	creditUsageFieldCreditTotal           = big.NewInt(1 << 5)
+	creditUsageFieldCreditTypeIcon        = big.NewInt(1 << 6)
+	creditUsageFieldCreditTypeName        = big.NewInt(1 << 7)
+	creditUsageFieldCreditUsed            = big.NewInt(1 << 8)
+	creditUsageFieldUsageAggregation      = big.NewInt(1 << 9)
 )
 
 type CreditUsage struct {
@@ -3070,6 +3071,7 @@ type CreditUsage struct {
 	CreditGrantCounts     map[string]float64      `json:"credit_grant_counts,omitempty" url:"credit_grant_counts,omitempty"`
 	CreditGrantDetails    []*CreditGrantDetail    `json:"credit_grant_details,omitempty" url:"credit_grant_details,omitempty"`
 	CreditRemaining       *float64                `json:"credit_remaining,omitempty" url:"credit_remaining,omitempty"`
+	CreditResetAt         *time.Time              `json:"credit_reset_at,omitempty" url:"credit_reset_at,omitempty"`
 	CreditTotal           *float64                `json:"credit_total,omitempty" url:"credit_total,omitempty"`
 	CreditTypeIcon        *string                 `json:"credit_type_icon,omitempty" url:"credit_type_icon,omitempty"`
 	CreditTypeName        *string                 `json:"credit_type_name,omitempty" url:"credit_type_name,omitempty"`
@@ -3109,6 +3111,13 @@ func (c *CreditUsage) GetCreditRemaining() *float64 {
 		return nil
 	}
 	return c.CreditRemaining
+}
+
+func (c *CreditUsage) GetCreditResetAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.CreditResetAt
 }
 
 func (c *CreditUsage) GetCreditTotal() *float64 {
@@ -3190,6 +3199,13 @@ func (c *CreditUsage) SetCreditRemaining(creditRemaining *float64) {
 	c.require(creditUsageFieldCreditRemaining)
 }
 
+// SetCreditResetAt sets the CreditResetAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditUsage) SetCreditResetAt(creditResetAt *time.Time) {
+	c.CreditResetAt = creditResetAt
+	c.require(creditUsageFieldCreditResetAt)
+}
+
 // SetCreditTotal sets the CreditTotal field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CreditUsage) SetCreditTotal(creditTotal *float64) {
@@ -3226,12 +3242,18 @@ func (c *CreditUsage) SetUsageAggregation(usageAggregation *CreditUsageAggregati
 }
 
 func (c *CreditUsage) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreditUsage
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed CreditUsage
+	var unmarshaler = struct {
+		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = CreditUsage(value)
+	*c = CreditUsage(unmarshaler.embed)
+	c.CreditResetAt = unmarshaler.CreditResetAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -3245,8 +3267,10 @@ func (c *CreditUsage) MarshalJSON() ([]byte, error) {
 	type embed CreditUsage
 	var marshaler = struct {
 		embed
+		CreditResetAt *internal.DateTime `json:"credit_reset_at,omitempty"`
 	}{
-		embed: embed(*c),
+		embed:         embed(*c),
+		CreditResetAt: internal.NewOptionalDateTime(c.CreditResetAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -3396,34 +3420,35 @@ var (
 	featureCompanyResponseDataFieldCreditGrantDetails        = big.NewInt(1 << 7)
 	featureCompanyResponseDataFieldCreditGrantReason         = big.NewInt(1 << 8)
 	featureCompanyResponseDataFieldCreditRemaining           = big.NewInt(1 << 9)
-	featureCompanyResponseDataFieldCreditTotal               = big.NewInt(1 << 10)
-	featureCompanyResponseDataFieldCreditTypeIcon            = big.NewInt(1 << 11)
-	featureCompanyResponseDataFieldCreditUsage               = big.NewInt(1 << 12)
-	featureCompanyResponseDataFieldCreditUsageAggregation    = big.NewInt(1 << 13)
-	featureCompanyResponseDataFieldCreditUsed                = big.NewInt(1 << 14)
-	featureCompanyResponseDataFieldEffectiveLimit            = big.NewInt(1 << 15)
-	featureCompanyResponseDataFieldEffectivePrice            = big.NewInt(1 << 16)
-	featureCompanyResponseDataFieldEntitlementExpirationDate = big.NewInt(1 << 17)
-	featureCompanyResponseDataFieldEntitlementID             = big.NewInt(1 << 18)
-	featureCompanyResponseDataFieldEntitlementSource         = big.NewInt(1 << 19)
-	featureCompanyResponseDataFieldEntitlementType           = big.NewInt(1 << 20)
-	featureCompanyResponseDataFieldFeature                   = big.NewInt(1 << 21)
-	featureCompanyResponseDataFieldHasValidAllocation        = big.NewInt(1 << 22)
-	featureCompanyResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 23)
-	featureCompanyResponseDataFieldIsUnlimited               = big.NewInt(1 << 24)
-	featureCompanyResponseDataFieldMetricResetAt             = big.NewInt(1 << 25)
-	featureCompanyResponseDataFieldMonthReset                = big.NewInt(1 << 26)
-	featureCompanyResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 27)
-	featureCompanyResponseDataFieldOveruse                   = big.NewInt(1 << 28)
-	featureCompanyResponseDataFieldPercentUsed               = big.NewInt(1 << 29)
-	featureCompanyResponseDataFieldPeriod                    = big.NewInt(1 << 30)
-	featureCompanyResponseDataFieldPlan                      = big.NewInt(1 << 31)
-	featureCompanyResponseDataFieldPlanEntitlement           = big.NewInt(1 << 32)
-	featureCompanyResponseDataFieldPriceBehavior             = big.NewInt(1 << 33)
-	featureCompanyResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 34)
-	featureCompanyResponseDataFieldSoftLimit                 = big.NewInt(1 << 35)
-	featureCompanyResponseDataFieldUsage                     = big.NewInt(1 << 36)
-	featureCompanyResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 37)
+	featureCompanyResponseDataFieldCreditResetAt             = big.NewInt(1 << 10)
+	featureCompanyResponseDataFieldCreditTotal               = big.NewInt(1 << 11)
+	featureCompanyResponseDataFieldCreditTypeIcon            = big.NewInt(1 << 12)
+	featureCompanyResponseDataFieldCreditUsage               = big.NewInt(1 << 13)
+	featureCompanyResponseDataFieldCreditUsageAggregation    = big.NewInt(1 << 14)
+	featureCompanyResponseDataFieldCreditUsed                = big.NewInt(1 << 15)
+	featureCompanyResponseDataFieldEffectiveLimit            = big.NewInt(1 << 16)
+	featureCompanyResponseDataFieldEffectivePrice            = big.NewInt(1 << 17)
+	featureCompanyResponseDataFieldEntitlementExpirationDate = big.NewInt(1 << 18)
+	featureCompanyResponseDataFieldEntitlementID             = big.NewInt(1 << 19)
+	featureCompanyResponseDataFieldEntitlementSource         = big.NewInt(1 << 20)
+	featureCompanyResponseDataFieldEntitlementType           = big.NewInt(1 << 21)
+	featureCompanyResponseDataFieldFeature                   = big.NewInt(1 << 22)
+	featureCompanyResponseDataFieldHasValidAllocation        = big.NewInt(1 << 23)
+	featureCompanyResponseDataFieldInheritedFromCompanyID    = big.NewInt(1 << 24)
+	featureCompanyResponseDataFieldIsUnlimited               = big.NewInt(1 << 25)
+	featureCompanyResponseDataFieldMetricResetAt             = big.NewInt(1 << 26)
+	featureCompanyResponseDataFieldMonthReset                = big.NewInt(1 << 27)
+	featureCompanyResponseDataFieldMonthlyUsageBasedPrice    = big.NewInt(1 << 28)
+	featureCompanyResponseDataFieldOveruse                   = big.NewInt(1 << 29)
+	featureCompanyResponseDataFieldPercentUsed               = big.NewInt(1 << 30)
+	featureCompanyResponseDataFieldPeriod                    = big.NewInt(1 << 31)
+	featureCompanyResponseDataFieldPlan                      = big.NewInt(1 << 32)
+	featureCompanyResponseDataFieldPlanEntitlement           = big.NewInt(1 << 33)
+	featureCompanyResponseDataFieldPriceBehavior             = big.NewInt(1 << 34)
+	featureCompanyResponseDataFieldQuarterlyUsageBasedPrice  = big.NewInt(1 << 35)
+	featureCompanyResponseDataFieldSoftLimit                 = big.NewInt(1 << 36)
+	featureCompanyResponseDataFieldUsage                     = big.NewInt(1 << 37)
+	featureCompanyResponseDataFieldYearlyUsageBasedPrice     = big.NewInt(1 << 38)
 )
 
 type FeatureCompanyResponseData struct {
@@ -3442,6 +3467,8 @@ type FeatureCompanyResponseData struct {
 	// Reason for the credit grant
 	CreditGrantReason *BillingCreditGrantReason `json:"credit_grant_reason,omitempty" url:"credit_grant_reason,omitempty"`
 	CreditRemaining   *float64                  `json:"credit_remaining,omitempty" url:"credit_remaining,omitempty"`
+	// For credit-based entitlements, when a plan or add-on grant next replenishes the credit. Null when no plan or add-on grant for the credit renews.
+	CreditResetAt *time.Time `json:"credit_reset_at,omitempty" url:"credit_reset_at,omitempty"`
 	// Deprecated: Use credit_remaining instead.
 	CreditTotal *float64 `json:"credit_total,omitempty" url:"credit_total,omitempty"`
 	// Icon identifier for the credit type
@@ -3466,16 +3493,16 @@ type FeatureCompanyResponseData struct {
 	InheritedFromCompanyID *string `json:"inherited_from_company_id,omitempty" url:"inherited_from_company_id,omitempty"`
 	// Whether this is an unlimited allocation
 	IsUnlimited *bool `json:"is_unlimited,omitempty" url:"is_unlimited,omitempty"`
-	// The time at which the metric will reset.
+	// The time at which the metric will reset. Not meaningful for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	MetricResetAt *time.Time `json:"metric_reset_at,omitempty" url:"metric_reset_at,omitempty"`
-	// If the period is current_month, when the month resets.
+	// If the period is current_month, when the month resets. Deprecated for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	MonthReset             *MetricPeriodMonthReset `json:"month_reset,omitempty" url:"month_reset,omitempty"`
 	MonthlyUsageBasedPrice *BillingPriceView       `json:"monthly_usage_based_price,omitempty" url:"monthly_usage_based_price,omitempty"`
 	// Amount of usage exceeding soft limit (overage pricing only)
 	Overuse *int64 `json:"overuse,omitempty" url:"overuse,omitempty"`
 	// Percentage of allocation consumed (0-100+)
 	PercentUsed *float64 `json:"percent_used,omitempty" url:"percent_used,omitempty"`
-	// The period over which usage is measured.
+	// The period over which usage is measured. Deprecated for credit-based entitlements, whose metric period is not tied to the credit grant; use credit_reset_at instead.
 	Period                   *MetricPeriod                `json:"period,omitempty" url:"period,omitempty"`
 	Plan                     *PlanResponseData            `json:"plan,omitempty" url:"plan,omitempty"`
 	PlanEntitlement          *PlanEntitlementResponseData `json:"plan_entitlement,omitempty" url:"plan_entitlement,omitempty"`
@@ -3562,6 +3589,13 @@ func (f *FeatureCompanyResponseData) GetCreditRemaining() *float64 {
 		return nil
 	}
 	return f.CreditRemaining
+}
+
+func (f *FeatureCompanyResponseData) GetCreditResetAt() *time.Time {
+	if f == nil {
+		return nil
+	}
+	return f.CreditResetAt
 }
 
 func (f *FeatureCompanyResponseData) GetCreditTotal() *float64 {
@@ -3846,6 +3880,13 @@ func (f *FeatureCompanyResponseData) SetCreditRemaining(creditRemaining *float64
 	f.require(featureCompanyResponseDataFieldCreditRemaining)
 }
 
+// SetCreditResetAt sets the CreditResetAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FeatureCompanyResponseData) SetCreditResetAt(creditResetAt *time.Time) {
+	f.CreditResetAt = creditResetAt
+	f.require(featureCompanyResponseDataFieldCreditResetAt)
+}
+
 // SetCreditTotal sets the CreditTotal field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FeatureCompanyResponseData) SetCreditTotal(creditTotal *float64) {
@@ -4046,6 +4087,7 @@ func (f *FeatureCompanyResponseData) UnmarshalJSON(data []byte) error {
 	type embed FeatureCompanyResponseData
 	var unmarshaler = struct {
 		embed
+		CreditResetAt             *internal.DateTime `json:"credit_reset_at,omitempty"`
 		EntitlementExpirationDate *internal.DateTime `json:"entitlement_expiration_date,omitempty"`
 		MetricResetAt             *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
@@ -4055,6 +4097,7 @@ func (f *FeatureCompanyResponseData) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*f = FeatureCompanyResponseData(unmarshaler.embed)
+	f.CreditResetAt = unmarshaler.CreditResetAt.TimePtr()
 	f.EntitlementExpirationDate = unmarshaler.EntitlementExpirationDate.TimePtr()
 	f.MetricResetAt = unmarshaler.MetricResetAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *f)
@@ -4070,10 +4113,12 @@ func (f *FeatureCompanyResponseData) MarshalJSON() ([]byte, error) {
 	type embed FeatureCompanyResponseData
 	var marshaler = struct {
 		embed
+		CreditResetAt             *internal.DateTime `json:"credit_reset_at,omitempty"`
 		EntitlementExpirationDate *internal.DateTime `json:"entitlement_expiration_date,omitempty"`
 		MetricResetAt             *internal.DateTime `json:"metric_reset_at,omitempty"`
 	}{
 		embed:                     embed(*f),
+		CreditResetAt:             internal.NewOptionalDateTime(f.CreditResetAt),
 		EntitlementExpirationDate: internal.NewOptionalDateTime(f.EntitlementExpirationDate),
 		MetricResetAt:             internal.NewOptionalDateTime(f.MetricResetAt),
 	}

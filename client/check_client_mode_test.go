@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -123,6 +124,7 @@ type dataStreamFixture struct {
 	pushFlags        bool
 	serveCompany     bool
 	unservedParentID string
+	connections      *atomic.Int32
 }
 
 // startDataStreamServer stands in for the DataStream: it pushes the credit flag
@@ -136,6 +138,9 @@ func startDataStreamServer(t *testing.T, fixture dataStreamFixture) *httptest.Se
 			return
 		}
 		defer func() { _ = conn.Close() }()
+		if fixture.connections != nil {
+			fixture.connections.Add(1)
+		}
 
 		if fixture.pushFlags {
 			if err := conn.WriteMessage(websocket.TextMessage, []byte(datastreamMessage(

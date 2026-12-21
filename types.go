@@ -2254,7 +2254,8 @@ var (
 	billingCreditResponseDataFieldPrice                  = big.NewInt(1 << 13)
 	billingCreditResponseDataFieldProduct                = big.NewInt(1 << 14)
 	billingCreditResponseDataFieldSingularName           = big.NewInt(1 << 15)
-	billingCreditResponseDataFieldUpdatedAt              = big.NewInt(1 << 16)
+	billingCreditResponseDataFieldUnpriced               = big.NewInt(1 << 16)
+	billingCreditResponseDataFieldUpdatedAt              = big.NewInt(1 << 17)
 )
 
 type BillingCreditResponseData struct {
@@ -2274,6 +2275,7 @@ type BillingCreditResponseData struct {
 	Price                  *BillingPriceResponseData          `json:"price,omitempty" url:"price,omitempty"`
 	Product                *BillingProductResponseData        `json:"product,omitempty" url:"product,omitempty"`
 	SingularName           *string                            `json:"singular_name,omitempty" url:"singular_name,omitempty"`
+	Unpriced               bool                               `json:"unpriced" url:"unpriced"`
 	UpdatedAt              time.Time                          `json:"updated_at" url:"updated_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2393,6 +2395,13 @@ func (b *BillingCreditResponseData) GetSingularName() *string {
 		return nil
 	}
 	return b.SingularName
+}
+
+func (b *BillingCreditResponseData) GetUnpriced() bool {
+	if b == nil {
+		return false
+	}
+	return b.Unpriced
 }
 
 func (b *BillingCreditResponseData) GetUpdatedAt() time.Time {
@@ -2530,6 +2539,13 @@ func (b *BillingCreditResponseData) SetSingularName(singularName *string) {
 	b.require(billingCreditResponseDataFieldSingularName)
 }
 
+// SetUnpriced sets the Unpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingCreditResponseData) SetUnpriced(unpriced bool) {
+	b.Unpriced = unpriced
+	b.require(billingCreditResponseDataFieldUnpriced)
+}
+
 // SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (b *BillingCreditResponseData) SetUpdatedAt(updatedAt time.Time) {
@@ -2637,7 +2653,8 @@ var (
 	billingCreditViewFieldPricePerUnitDecimal    = big.NewInt(1 << 17)
 	billingCreditViewFieldProduct                = big.NewInt(1 << 18)
 	billingCreditViewFieldSingularName           = big.NewInt(1 << 19)
-	billingCreditViewFieldUpdatedAt              = big.NewInt(1 << 20)
+	billingCreditViewFieldUnpriced               = big.NewInt(1 << 20)
+	billingCreditViewFieldUpdatedAt              = big.NewInt(1 << 21)
 )
 
 type BillingCreditView struct {
@@ -2661,6 +2678,7 @@ type BillingCreditView struct {
 	PricePerUnitDecimal    *string                           `json:"price_per_unit_decimal,omitempty" url:"price_per_unit_decimal,omitempty"`
 	Product                *BillingProductRecordResponseData `json:"product,omitempty" url:"product,omitempty"`
 	SingularName           *string                           `json:"singular_name,omitempty" url:"singular_name,omitempty"`
+	Unpriced               bool                              `json:"unpriced" url:"unpriced"`
 	UpdatedAt              time.Time                         `json:"updated_at" url:"updated_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2808,6 +2826,13 @@ func (b *BillingCreditView) GetSingularName() *string {
 		return nil
 	}
 	return b.SingularName
+}
+
+func (b *BillingCreditView) GetUnpriced() bool {
+	if b == nil {
+		return false
+	}
+	return b.Unpriced
 }
 
 func (b *BillingCreditView) GetUpdatedAt() time.Time {
@@ -2971,6 +2996,13 @@ func (b *BillingCreditView) SetProduct(product *BillingProductRecordResponseData
 func (b *BillingCreditView) SetSingularName(singularName *string) {
 	b.SingularName = singularName
 	b.require(billingCreditViewFieldSingularName)
+}
+
+// SetUnpriced sets the Unpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingCreditView) SetUnpriced(unpriced bool) {
+	b.Unpriced = unpriced
+	b.require(billingCreditViewFieldUnpriced)
 }
 
 // SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
@@ -19040,7 +19072,7 @@ type CreateBillingPlanCreditGrantRequestBody struct {
 	ExpiryUnitCount     *int64                   `json:"expiry_unit_count,omitempty" url:"expiry_unit_count,omitempty"`
 	// The license whose quantity scales this grant. Required when scaling is per_license.
 	LicenseID *string `json:"license_id,omitempty" url:"license_id,omitempty"`
-	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it the flag check denies the same way an exhausted balance does with postpaid off. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Omit for no limit.
+	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it, usage is blocked just as it would be at zero without postpaid. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Omit for no limit.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
 	// Optional highest overdraft limit a company may set for itself, in credits. When overdraft_user_controlled is true, requires an overdraft_limit no higher than it. Omit to let a company pick any limit.
 	OverdraftMaxLimit *float64 `json:"overdraft_max_limit,omitempty" url:"overdraft_max_limit,omitempty"`
@@ -19048,7 +19080,7 @@ type CreateBillingPlanCreditGrantRequestBody struct {
 	OverdraftUserControlled *bool   `json:"overdraft_user_controlled,omitempty" url:"overdraft_user_controlled,omitempty"`
 	PlanID                  string  `json:"plan_id" url:"plan_id"`
 	PlanVersionID           *string `json:"plan_version_id,omitempty" url:"plan_version_id,omitempty"`
-	// Whether consumption may continue past a zero balance. When false (the default) the flag check denies once the balance is exhausted, which is the existing behavior. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
+	// Whether consumption may continue past a zero balance. When false (the default), usage is blocked once the balance runs out. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
 	PostpaidEnabled *bool `json:"postpaid_enabled,omitempty" url:"postpaid_enabled,omitempty"`
 	// Amount charged per credit consumed past a zero balance, in the currency's minor unit. Optional: defaults to the credit's own cost basis (price_per_unit) when postpaid_enabled is true.
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
@@ -45408,13 +45440,13 @@ type UpdateBillingPlanCreditGrantRequestBody struct {
 	ExpiryUnitCount     *int64                   `json:"expiry_unit_count,omitempty" url:"expiry_unit_count,omitempty"`
 	// The license whose quantity scales this grant. Cleared when the grant moves off per-license scaling.
 	LicenseID *string `json:"license_id,omitempty" url:"license_id,omitempty"`
-	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it the flag check denies the same way an exhausted balance does with postpaid off. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Send null to remove the limit.
+	// Optional limit on how far the balance may go below zero, in credits. It is a floor on the balance rather than an allowance per invoice window: the balance may run down to minus this figure, and beyond it, usage is blocked just as it would be at zero without postpaid. Nothing resets when an invoice window rolls, so a company that reaches the limit stays denied until a new grant lands or the negative balance is settled. Send null to remove the limit.
 	OverdraftLimit *float64 `json:"overdraft_limit,omitempty" url:"overdraft_limit,omitempty"`
 	// Optional highest overdraft limit a company may set for itself, in credits. When overdraft_user_controlled is true, requires an overdraft_limit no higher than it. Send null to let a company pick any limit.
 	OverdraftMaxLimit *float64 `json:"overdraft_max_limit,omitempty" url:"overdraft_max_limit,omitempty"`
 	// Whether companies on this plan may set their own overdraft limit for this credit. When true, overdraft_limit is the default for a company that has not set one.
 	OverdraftUserControlled *bool `json:"overdraft_user_controlled,omitempty" url:"overdraft_user_controlled,omitempty"`
-	// Whether consumption may continue past a zero balance. When false (the default) the flag check denies once the balance is exhausted, which is the existing behavior. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
+	// Whether consumption may continue past a zero balance. When false (the default), usage is blocked once the balance runs out. When true, consumption continues and accrues at postpaid_rate_per_unit, settled on arrears_cadence. Intended for invoice-billed customers on net terms, who have no card for auto top-up to charge.
 	PostpaidEnabled *bool `json:"postpaid_enabled,omitempty" url:"postpaid_enabled,omitempty"`
 	// Amount charged per credit consumed past a zero balance, in the currency's minor unit. Send null to clear it, in which case an enabled grant falls back to the credit's own cost basis (price_per_unit).
 	PostpaidRatePerUnit *int64 `json:"postpaid_rate_per_unit,omitempty" url:"postpaid_rate_per_unit,omitempty"`
@@ -47341,7 +47373,7 @@ type UsageBasedEntitlementRequestBody struct {
 	MonthlyPriceTiers       []*CreatePriceTierRequestBody `json:"monthly_price_tiers,omitempty" url:"monthly_price_tiers,omitempty"`
 	MonthlyUnitPrice        *int64                        `json:"monthly_unit_price,omitempty" url:"monthly_unit_price,omitempty"`
 	MonthlyUnitPriceDecimal *string                       `json:"monthly_unit_price_decimal,omitempty" url:"monthly_unit_price_decimal,omitempty"`
-	// How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, which is the point of the setting on annual plans. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
+	// How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, so an annual plan bills overage before renewal. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
 	OverageBillingCadence   *BillingArrearsCadence `json:"overage_billing_cadence,omitempty" url:"overage_billing_cadence,omitempty"`
 	OverageBillingProductID *string                `json:"overage_billing_product_id,omitempty" url:"overage_billing_product_id,omitempty"`
 	// Which boundary closes a monthly or quarterly overage window: the subscription's own recurrence (billing_period_start) or the calendar month (month_end). Quarterly windows run in three-month blocks from the billing period start, held to the subscription's own period, or in calendar quarters at month_end. Only applies when overage_billing_cadence is monthly or quarterly, and must match metric_period_month_reset so each window closes when the allowance resets: billing_period_start for billing_cycle, month_end for first_of_month. Defaults to the anchor that matches the reset.

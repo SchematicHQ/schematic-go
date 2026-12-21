@@ -255,6 +255,121 @@ func (l *ListZuoraCreditBundleMappingsRequest) SetOffset(offset *int64) {
 }
 
 var (
+	retryZuoraCalloutSetupRequestBodyFieldEvent = big.NewInt(1 << 0)
+)
+
+type RetryZuoraCalloutSetupRequestBody struct {
+	Event *string `json:"event,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (r *RetryZuoraCalloutSetupRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RetryZuoraCalloutSetupRequestBody) SetEvent(event *string) {
+	r.Event = event
+	r.require(retryZuoraCalloutSetupRequestBodyFieldEvent)
+}
+
+func (r *RetryZuoraCalloutSetupRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler RetryZuoraCalloutSetupRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*r = RetryZuoraCalloutSetupRequestBody(body)
+	return nil
+}
+
+func (r *RetryZuoraCalloutSetupRequestBody) MarshalJSON() ([]byte, error) {
+	type embed RetryZuoraCalloutSetupRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	runIntegrationPartialRequestBodyFieldResourceTypes = big.NewInt(1 << 0)
+	runIntegrationPartialRequestBodyFieldSince         = big.NewInt(1 << 1)
+)
+
+type RunIntegrationPartialRequestBody struct {
+	// The resource types to import, such as products, customers or subscriptions.
+	ResourceTypes []string `json:"resource_types" url:"-"`
+	// Import only records updated on or after this time. Zuora applies it to accounts and subscriptions; other integrations and catalogs ignore it. When omitted, everything is imported.
+	Since *time.Time `json:"since,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (r *RunIntegrationPartialRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetResourceTypes sets the ResourceTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RunIntegrationPartialRequestBody) SetResourceTypes(resourceTypes []string) {
+	r.ResourceTypes = resourceTypes
+	r.require(runIntegrationPartialRequestBodyFieldResourceTypes)
+}
+
+// SetSince sets the Since field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RunIntegrationPartialRequestBody) SetSince(since *time.Time) {
+	r.Since = since
+	r.require(runIntegrationPartialRequestBodyFieldSince)
+}
+
+func (r *RunIntegrationPartialRequestBody) UnmarshalJSON(data []byte) error {
+	type embed RunIntegrationPartialRequestBody
+	var body = struct {
+		embed
+		Since *internal.DateTime `json:"since,omitempty"`
+	}{
+		embed: embed(*r),
+	}
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*r = RunIntegrationPartialRequestBody(body.embed)
+	r.Since = body.Since.TimePtr()
+	return nil
+}
+
+func (r *RunIntegrationPartialRequestBody) MarshalJSON() ([]byte, error) {
+	type embed RunIntegrationPartialRequestBody
+	var marshaler = struct {
+		embed
+		Since *internal.DateTime `json:"since,omitempty"`
+	}{
+		embed: embed(*r),
+		Since: internal.NewOptionalDateTime(r.Since),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	setStripePaymentsOnlyRequestBodyFieldPaymentsOnly = big.NewInt(1 << 0)
 )
 
@@ -3120,12 +3235,14 @@ func (w *WorkOsIntegrationConfig) String() string {
 
 var (
 	zuoraCalloutHealthFieldLastReceivedAt = big.NewInt(1 << 0)
-	zuoraCalloutHealthFieldStale          = big.NewInt(1 << 1)
+	zuoraCalloutHealthFieldSetupError     = big.NewInt(1 << 1)
+	zuoraCalloutHealthFieldStale          = big.NewInt(1 << 2)
 )
 
 type ZuoraCalloutHealth struct {
-	LastReceivedAt *time.Time `json:"last_received_at,omitempty" url:"last_received_at,omitempty"`
-	Stale          bool       `json:"stale" url:"stale"`
+	LastReceivedAt *time.Time              `json:"last_received_at,omitempty" url:"last_received_at,omitempty"`
+	SetupError     *ZuoraCalloutSetupError `json:"setup_error,omitempty" url:"setup_error,omitempty"`
+	Stale          bool                    `json:"stale" url:"stale"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3139,6 +3256,13 @@ func (z *ZuoraCalloutHealth) GetLastReceivedAt() *time.Time {
 		return nil
 	}
 	return z.LastReceivedAt
+}
+
+func (z *ZuoraCalloutHealth) GetSetupError() *ZuoraCalloutSetupError {
+	if z == nil {
+		return nil
+	}
+	return z.SetupError
 }
 
 func (z *ZuoraCalloutHealth) GetStale() bool {
@@ -3169,6 +3293,13 @@ func (z *ZuoraCalloutHealth) require(field *big.Int) {
 func (z *ZuoraCalloutHealth) SetLastReceivedAt(lastReceivedAt *time.Time) {
 	z.LastReceivedAt = lastReceivedAt
 	z.require(zuoraCalloutHealthFieldLastReceivedAt)
+}
+
+// SetSetupError sets the SetupError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutHealth) SetSetupError(setupError *ZuoraCalloutSetupError) {
+	z.SetupError = setupError
+	z.require(zuoraCalloutHealthFieldSetupError)
 }
 
 // SetStale sets the Stale field and marks it as non-optional;
@@ -3214,6 +3345,266 @@ func (z *ZuoraCalloutHealth) MarshalJSON() ([]byte, error) {
 }
 
 func (z *ZuoraCalloutHealth) String() string {
+	if z == nil {
+		return "<nil>"
+	}
+	if len(z.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(z.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(z); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", z)
+}
+
+var (
+	zuoraCalloutSetupFieldNotifications = big.NewInt(1 << 0)
+	zuoraCalloutSetupFieldSetupError    = big.NewInt(1 << 1)
+)
+
+type ZuoraCalloutSetup struct {
+	Notifications []*ZuoraNotification    `json:"notifications" url:"notifications"`
+	SetupError    *ZuoraCalloutSetupError `json:"setup_error,omitempty" url:"setup_error,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraCalloutSetup) GetNotifications() []*ZuoraNotification {
+	if z == nil {
+		return nil
+	}
+	return z.Notifications
+}
+
+func (z *ZuoraCalloutSetup) GetSetupError() *ZuoraCalloutSetupError {
+	if z == nil {
+		return nil
+	}
+	return z.SetupError
+}
+
+func (z *ZuoraCalloutSetup) GetExtraProperties() map[string]interface{} {
+	if z == nil {
+		return nil
+	}
+	return z.extraProperties
+}
+
+func (z *ZuoraCalloutSetup) require(field *big.Int) {
+	next := new(big.Int)
+	if z.explicitFields != nil {
+		next.Set(z.explicitFields)
+	}
+	next.Or(next, field)
+	z.explicitFields = next
+}
+
+// SetNotifications sets the Notifications field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetup) SetNotifications(notifications []*ZuoraNotification) {
+	z.Notifications = notifications
+	z.require(zuoraCalloutSetupFieldNotifications)
+}
+
+// SetSetupError sets the SetupError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetup) SetSetupError(setupError *ZuoraCalloutSetupError) {
+	z.SetupError = setupError
+	z.require(zuoraCalloutSetupFieldSetupError)
+}
+
+func (z *ZuoraCalloutSetup) UnmarshalJSON(data []byte) error {
+	type unmarshaler ZuoraCalloutSetup
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*z = ZuoraCalloutSetup(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *z)
+	if err != nil {
+		return err
+	}
+	z.extraProperties = extraProperties
+	z.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (z *ZuoraCalloutSetup) MarshalJSON() ([]byte, error) {
+	type embed ZuoraCalloutSetup
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*z),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (z *ZuoraCalloutSetup) String() string {
+	if z == nil {
+		return "<nil>"
+	}
+	if len(z.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(z.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(z); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", z)
+}
+
+var (
+	zuoraCalloutSetupErrorFieldEvents     = big.NewInt(1 << 0)
+	zuoraCalloutSetupErrorFieldFailedAt   = big.NewInt(1 << 1)
+	zuoraCalloutSetupErrorFieldMessage    = big.NewInt(1 << 2)
+	zuoraCalloutSetupErrorFieldReasons    = big.NewInt(1 << 3)
+	zuoraCalloutSetupErrorFieldStatusCode = big.NewInt(1 << 4)
+)
+
+type ZuoraCalloutSetupError struct {
+	Events     []string  `json:"events" url:"events"`
+	FailedAt   time.Time `json:"failed_at" url:"failed_at"`
+	Message    string    `json:"message" url:"message"`
+	Reasons    []string  `json:"reasons" url:"reasons"`
+	StatusCode *int64    `json:"status_code,omitempty" url:"status_code,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraCalloutSetupError) GetEvents() []string {
+	if z == nil {
+		return nil
+	}
+	return z.Events
+}
+
+func (z *ZuoraCalloutSetupError) GetFailedAt() time.Time {
+	if z == nil {
+		return time.Time{}
+	}
+	return z.FailedAt
+}
+
+func (z *ZuoraCalloutSetupError) GetMessage() string {
+	if z == nil {
+		return ""
+	}
+	return z.Message
+}
+
+func (z *ZuoraCalloutSetupError) GetReasons() []string {
+	if z == nil {
+		return nil
+	}
+	return z.Reasons
+}
+
+func (z *ZuoraCalloutSetupError) GetStatusCode() *int64 {
+	if z == nil {
+		return nil
+	}
+	return z.StatusCode
+}
+
+func (z *ZuoraCalloutSetupError) GetExtraProperties() map[string]interface{} {
+	if z == nil {
+		return nil
+	}
+	return z.extraProperties
+}
+
+func (z *ZuoraCalloutSetupError) require(field *big.Int) {
+	next := new(big.Int)
+	if z.explicitFields != nil {
+		next.Set(z.explicitFields)
+	}
+	next.Or(next, field)
+	z.explicitFields = next
+}
+
+// SetEvents sets the Events field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetupError) SetEvents(events []string) {
+	z.Events = events
+	z.require(zuoraCalloutSetupErrorFieldEvents)
+}
+
+// SetFailedAt sets the FailedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetupError) SetFailedAt(failedAt time.Time) {
+	z.FailedAt = failedAt
+	z.require(zuoraCalloutSetupErrorFieldFailedAt)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetupError) SetMessage(message string) {
+	z.Message = message
+	z.require(zuoraCalloutSetupErrorFieldMessage)
+}
+
+// SetReasons sets the Reasons field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetupError) SetReasons(reasons []string) {
+	z.Reasons = reasons
+	z.require(zuoraCalloutSetupErrorFieldReasons)
+}
+
+// SetStatusCode sets the StatusCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraCalloutSetupError) SetStatusCode(statusCode *int64) {
+	z.StatusCode = statusCode
+	z.require(zuoraCalloutSetupErrorFieldStatusCode)
+}
+
+func (z *ZuoraCalloutSetupError) UnmarshalJSON(data []byte) error {
+	type embed ZuoraCalloutSetupError
+	var unmarshaler = struct {
+		embed
+		FailedAt *internal.DateTime `json:"failed_at"`
+	}{
+		embed: embed(*z),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*z = ZuoraCalloutSetupError(unmarshaler.embed)
+	z.FailedAt = unmarshaler.FailedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *z)
+	if err != nil {
+		return err
+	}
+	z.extraProperties = extraProperties
+	z.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (z *ZuoraCalloutSetupError) MarshalJSON() ([]byte, error) {
+	type embed ZuoraCalloutSetupError
+	var marshaler = struct {
+		embed
+		FailedAt *internal.DateTime `json:"failed_at"`
+	}{
+		embed:    embed(*z),
+		FailedAt: internal.NewDateTime(z.FailedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (z *ZuoraCalloutSetupError) String() string {
 	if z == nil {
 		return "<nil>"
 	}
@@ -3479,7 +3870,7 @@ type ZuoraCreditBundleMapping struct {
 	CreditID             string                    `json:"credit_id" url:"credit_id"`
 	CreditName           string                    `json:"credit_name" url:"credit_name"`
 	ID                   string                    `json:"id" url:"id"`
-	// ID of the Zuora product rate plan the credit pack is sold as
+	// ID of the Zuora product rate plan the credit bundle is sold as
 	RatePlanID string `json:"rate_plan_id" url:"rate_plan_id"`
 	// Name of the rate plan in the Zuora catalog mirrored by Refresh Data
 	RatePlanName *string   `json:"rate_plan_name,omitempty" url:"rate_plan_name,omitempty"`
@@ -3719,13 +4110,14 @@ func (z *ZuoraCreditBundleMapping) String() string {
 var (
 	zuoraIntegrationConfigFieldAccountCompanyType          = big.NewInt(1 << 0)
 	zuoraIntegrationConfigFieldBaseURL                     = big.NewInt(1 << 1)
-	zuoraIntegrationConfigFieldCalloutSigningSecretMasked  = big.NewInt(1 << 2)
-	zuoraIntegrationConfigFieldCalloutSigningSecretSetAt   = big.NewInt(1 << 3)
-	zuoraIntegrationConfigFieldChildCompanyType            = big.NewInt(1 << 4)
-	zuoraIntegrationConfigFieldClientID                    = big.NewInt(1 << 5)
-	zuoraIntegrationConfigFieldHasCalloutSigningSecret     = big.NewInt(1 << 6)
-	zuoraIntegrationConfigFieldImportAccountHierarchy      = big.NewInt(1 << 7)
-	zuoraIntegrationConfigFieldSubscriptionCompanyKeyField = big.NewInt(1 << 8)
+	zuoraIntegrationConfigFieldCalloutSetupError           = big.NewInt(1 << 2)
+	zuoraIntegrationConfigFieldCalloutSigningSecretMasked  = big.NewInt(1 << 3)
+	zuoraIntegrationConfigFieldCalloutSigningSecretSetAt   = big.NewInt(1 << 4)
+	zuoraIntegrationConfigFieldChildCompanyType            = big.NewInt(1 << 5)
+	zuoraIntegrationConfigFieldClientID                    = big.NewInt(1 << 6)
+	zuoraIntegrationConfigFieldHasCalloutSigningSecret     = big.NewInt(1 << 7)
+	zuoraIntegrationConfigFieldImportAccountHierarchy      = big.NewInt(1 << 8)
+	zuoraIntegrationConfigFieldSubscriptionCompanyKeyField = big.NewInt(1 << 9)
 )
 
 type ZuoraIntegrationConfig struct {
@@ -3733,6 +4125,8 @@ type ZuoraIntegrationConfig struct {
 	AccountCompanyType *string `json:"account_company_type,omitempty" url:"account_company_type,omitempty"`
 	// REST endpoint of the connected Zuora tenant, such as https://rest.zuora.com
 	BaseURL *string `json:"base_url,omitempty" url:"base_url,omitempty"`
+	// Why the last attempt to create the payment and order callouts in Zuora failed; absent once one succeeds
+	CalloutSetupError *ZuoraIntegrationConfigCalloutSetupError `json:"callout_setup_error,omitempty" url:"callout_setup_error,omitempty"`
 	// The callout signing secret's first three characters followed by ten asterisks; absent when no secret is set
 	CalloutSigningSecretMasked *string `json:"callout_signing_secret_masked,omitempty" url:"callout_signing_secret_masked,omitempty"`
 	// When the callout signing secret was last set; absent when no secret is set
@@ -3767,6 +4161,13 @@ func (z *ZuoraIntegrationConfig) GetBaseURL() *string {
 		return nil
 	}
 	return z.BaseURL
+}
+
+func (z *ZuoraIntegrationConfig) GetCalloutSetupError() *ZuoraIntegrationConfigCalloutSetupError {
+	if z == nil {
+		return nil
+	}
+	return z.CalloutSetupError
 }
 
 func (z *ZuoraIntegrationConfig) GetCalloutSigningSecretMasked() *string {
@@ -3846,6 +4247,13 @@ func (z *ZuoraIntegrationConfig) SetAccountCompanyType(accountCompanyType *strin
 func (z *ZuoraIntegrationConfig) SetBaseURL(baseURL *string) {
 	z.BaseURL = baseURL
 	z.require(zuoraIntegrationConfigFieldBaseURL)
+}
+
+// SetCalloutSetupError sets the CalloutSetupError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfig) SetCalloutSetupError(calloutSetupError *ZuoraIntegrationConfigCalloutSetupError) {
+	z.CalloutSetupError = calloutSetupError
+	z.require(zuoraIntegrationConfigFieldCalloutSetupError)
 }
 
 // SetCalloutSigningSecretMasked sets the CalloutSigningSecretMasked field and marks it as non-optional;
@@ -3948,15 +4356,24 @@ func (z *ZuoraIntegrationConfig) String() string {
 }
 
 var (
-	zuoraNotificationFieldCreatedAt = big.NewInt(1 << 0)
-	zuoraNotificationFieldName      = big.NewInt(1 << 1)
-	zuoraNotificationFieldZuoraID   = big.NewInt(1 << 2)
+	zuoraIntegrationConfigCalloutSetupErrorFieldEvents     = big.NewInt(1 << 0)
+	zuoraIntegrationConfigCalloutSetupErrorFieldFailedAt   = big.NewInt(1 << 1)
+	zuoraIntegrationConfigCalloutSetupErrorFieldMessage    = big.NewInt(1 << 2)
+	zuoraIntegrationConfigCalloutSetupErrorFieldReasons    = big.NewInt(1 << 3)
+	zuoraIntegrationConfigCalloutSetupErrorFieldStatusCode = big.NewInt(1 << 4)
 )
 
-type ZuoraNotification struct {
-	CreatedAt time.Time `json:"created_at" url:"created_at"`
-	Name      string    `json:"name" url:"name"`
-	ZuoraID   string    `json:"zuora_id" url:"zuora_id"`
+// Why the last attempt to create the payment and order callouts in Zuora failed; absent once one succeeds
+type ZuoraIntegrationConfigCalloutSetupError struct {
+	// The callout events Zuora refused, such as payment-changed and order-processed
+	Events   []string  `json:"events" url:"events"`
+	FailedAt time.Time `json:"failed_at" url:"failed_at"`
+	// What failed, in words fit to show the customer
+	Message string `json:"message" url:"message"`
+	// The reasons Zuora gave, as it worded them
+	Reasons []string `json:"reasons" url:"reasons"`
+	// The HTTP status the failure stands for, such as 403 when the Zuora API user lacks permission
+	StatusCode *int `json:"status_code,omitempty" url:"status_code,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3965,11 +4382,178 @@ type ZuoraNotification struct {
 	rawJSON         json.RawMessage
 }
 
-func (z *ZuoraNotification) GetCreatedAt() time.Time {
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetEvents() []string {
+	if z == nil {
+		return nil
+	}
+	return z.Events
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetFailedAt() time.Time {
 	if z == nil {
 		return time.Time{}
 	}
+	return z.FailedAt
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetMessage() string {
+	if z == nil {
+		return ""
+	}
+	return z.Message
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetReasons() []string {
+	if z == nil {
+		return nil
+	}
+	return z.Reasons
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetStatusCode() *int {
+	if z == nil {
+		return nil
+	}
+	return z.StatusCode
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) GetExtraProperties() map[string]interface{} {
+	if z == nil {
+		return nil
+	}
+	return z.extraProperties
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) require(field *big.Int) {
+	next := new(big.Int)
+	if z.explicitFields != nil {
+		next.Set(z.explicitFields)
+	}
+	next.Or(next, field)
+	z.explicitFields = next
+}
+
+// SetEvents sets the Events field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfigCalloutSetupError) SetEvents(events []string) {
+	z.Events = events
+	z.require(zuoraIntegrationConfigCalloutSetupErrorFieldEvents)
+}
+
+// SetFailedAt sets the FailedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfigCalloutSetupError) SetFailedAt(failedAt time.Time) {
+	z.FailedAt = failedAt
+	z.require(zuoraIntegrationConfigCalloutSetupErrorFieldFailedAt)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfigCalloutSetupError) SetMessage(message string) {
+	z.Message = message
+	z.require(zuoraIntegrationConfigCalloutSetupErrorFieldMessage)
+}
+
+// SetReasons sets the Reasons field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfigCalloutSetupError) SetReasons(reasons []string) {
+	z.Reasons = reasons
+	z.require(zuoraIntegrationConfigCalloutSetupErrorFieldReasons)
+}
+
+// SetStatusCode sets the StatusCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraIntegrationConfigCalloutSetupError) SetStatusCode(statusCode *int) {
+	z.StatusCode = statusCode
+	z.require(zuoraIntegrationConfigCalloutSetupErrorFieldStatusCode)
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) UnmarshalJSON(data []byte) error {
+	type embed ZuoraIntegrationConfigCalloutSetupError
+	var unmarshaler = struct {
+		embed
+		FailedAt *internal.DateTime `json:"failed_at"`
+	}{
+		embed: embed(*z),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*z = ZuoraIntegrationConfigCalloutSetupError(unmarshaler.embed)
+	z.FailedAt = unmarshaler.FailedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *z)
+	if err != nil {
+		return err
+	}
+	z.extraProperties = extraProperties
+	z.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) MarshalJSON() ([]byte, error) {
+	type embed ZuoraIntegrationConfigCalloutSetupError
+	var marshaler = struct {
+		embed
+		FailedAt *internal.DateTime `json:"failed_at"`
+	}{
+		embed:    embed(*z),
+		FailedAt: internal.NewDateTime(z.FailedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (z *ZuoraIntegrationConfigCalloutSetupError) String() string {
+	if z == nil {
+		return "<nil>"
+	}
+	if len(z.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(z.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(z); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", z)
+}
+
+var (
+	zuoraNotificationFieldCreatedAt = big.NewInt(1 << 0)
+	zuoraNotificationFieldEvent     = big.NewInt(1 << 1)
+	zuoraNotificationFieldName      = big.NewInt(1 << 2)
+	zuoraNotificationFieldRecorded  = big.NewInt(1 << 3)
+	zuoraNotificationFieldRetired   = big.NewInt(1 << 4)
+	zuoraNotificationFieldZuoraID   = big.NewInt(1 << 5)
+)
+
+type ZuoraNotification struct {
+	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
+	Event     string     `json:"event" url:"event"`
+	Name      string     `json:"name" url:"name"`
+	Recorded  bool       `json:"recorded" url:"recorded"`
+	Retired   bool       `json:"retired" url:"retired"`
+	ZuoraID   *string    `json:"zuora_id,omitempty" url:"zuora_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (z *ZuoraNotification) GetCreatedAt() *time.Time {
+	if z == nil {
+		return nil
+	}
 	return z.CreatedAt
+}
+
+func (z *ZuoraNotification) GetEvent() string {
+	if z == nil {
+		return ""
+	}
+	return z.Event
 }
 
 func (z *ZuoraNotification) GetName() string {
@@ -3979,9 +4563,23 @@ func (z *ZuoraNotification) GetName() string {
 	return z.Name
 }
 
-func (z *ZuoraNotification) GetZuoraID() string {
+func (z *ZuoraNotification) GetRecorded() bool {
 	if z == nil {
-		return ""
+		return false
+	}
+	return z.Recorded
+}
+
+func (z *ZuoraNotification) GetRetired() bool {
+	if z == nil {
+		return false
+	}
+	return z.Retired
+}
+
+func (z *ZuoraNotification) GetZuoraID() *string {
+	if z == nil {
+		return nil
 	}
 	return z.ZuoraID
 }
@@ -4004,9 +4602,16 @@ func (z *ZuoraNotification) require(field *big.Int) {
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (z *ZuoraNotification) SetCreatedAt(createdAt time.Time) {
+func (z *ZuoraNotification) SetCreatedAt(createdAt *time.Time) {
 	z.CreatedAt = createdAt
 	z.require(zuoraNotificationFieldCreatedAt)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraNotification) SetEvent(event string) {
+	z.Event = event
+	z.require(zuoraNotificationFieldEvent)
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -4016,9 +4621,23 @@ func (z *ZuoraNotification) SetName(name string) {
 	z.require(zuoraNotificationFieldName)
 }
 
+// SetRecorded sets the Recorded field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraNotification) SetRecorded(recorded bool) {
+	z.Recorded = recorded
+	z.require(zuoraNotificationFieldRecorded)
+}
+
+// SetRetired sets the Retired field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (z *ZuoraNotification) SetRetired(retired bool) {
+	z.Retired = retired
+	z.require(zuoraNotificationFieldRetired)
+}
+
 // SetZuoraID sets the ZuoraID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (z *ZuoraNotification) SetZuoraID(zuoraID string) {
+func (z *ZuoraNotification) SetZuoraID(zuoraID *string) {
 	z.ZuoraID = zuoraID
 	z.require(zuoraNotificationFieldZuoraID)
 }
@@ -4027,7 +4646,7 @@ func (z *ZuoraNotification) UnmarshalJSON(data []byte) error {
 	type embed ZuoraNotification
 	var unmarshaler = struct {
 		embed
-		CreatedAt *internal.DateTime `json:"created_at"`
+		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
 	}{
 		embed: embed(*z),
 	}
@@ -4035,7 +4654,7 @@ func (z *ZuoraNotification) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*z = ZuoraNotification(unmarshaler.embed)
-	z.CreatedAt = unmarshaler.CreatedAt.Time()
+	z.CreatedAt = unmarshaler.CreatedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *z)
 	if err != nil {
 		return err
@@ -4049,10 +4668,10 @@ func (z *ZuoraNotification) MarshalJSON() ([]byte, error) {
 	type embed ZuoraNotification
 	var marshaler = struct {
 		embed
-		CreatedAt *internal.DateTime `json:"created_at"`
+		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
 	}{
 		embed:     embed(*z),
-		CreatedAt: internal.NewDateTime(z.CreatedAt),
+		CreatedAt: internal.NewOptionalDateTime(z.CreatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, z.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -4363,6 +4982,109 @@ func (c *ClaimStripeSandboxKeysResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	deleteZuoraCalloutResponseFieldData   = big.NewInt(1 << 0)
+	deleteZuoraCalloutResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type DeleteZuoraCalloutResponse struct {
+	Data *DeleteResponse `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DeleteZuoraCalloutResponse) GetData() *DeleteResponse {
+	if d == nil {
+		return nil
+	}
+	return d.Data
+}
+
+func (d *DeleteZuoraCalloutResponse) GetParams() map[string]any {
+	if d == nil {
+		return nil
+	}
+	return d.Params
+}
+
+func (d *DeleteZuoraCalloutResponse) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DeleteZuoraCalloutResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteZuoraCalloutResponse) SetData(data *DeleteResponse) {
+	d.Data = data
+	d.require(deleteZuoraCalloutResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteZuoraCalloutResponse) SetParams(params map[string]any) {
+	d.Params = params
+	d.require(deleteZuoraCalloutResponseFieldParams)
+}
+
+func (d *DeleteZuoraCalloutResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler DeleteZuoraCalloutResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DeleteZuoraCalloutResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DeleteZuoraCalloutResponse) MarshalJSON() ([]byte, error) {
+	type embed DeleteZuoraCalloutResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DeleteZuoraCalloutResponse) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
 }
 
 var (
@@ -6098,6 +6820,212 @@ func (l *LoadSampleDataSetResponse) String() string {
 }
 
 var (
+	retryZuoraCalloutSetupResponseFieldData   = big.NewInt(1 << 0)
+	retryZuoraCalloutSetupResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type RetryZuoraCalloutSetupResponse struct {
+	Data *ZuoraCalloutSetup `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RetryZuoraCalloutSetupResponse) GetData() *ZuoraCalloutSetup {
+	if r == nil {
+		return nil
+	}
+	return r.Data
+}
+
+func (r *RetryZuoraCalloutSetupResponse) GetParams() map[string]any {
+	if r == nil {
+		return nil
+	}
+	return r.Params
+}
+
+func (r *RetryZuoraCalloutSetupResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RetryZuoraCalloutSetupResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RetryZuoraCalloutSetupResponse) SetData(data *ZuoraCalloutSetup) {
+	r.Data = data
+	r.require(retryZuoraCalloutSetupResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RetryZuoraCalloutSetupResponse) SetParams(params map[string]any) {
+	r.Params = params
+	r.require(retryZuoraCalloutSetupResponseFieldParams)
+}
+
+func (r *RetryZuoraCalloutSetupResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler RetryZuoraCalloutSetupResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RetryZuoraCalloutSetupResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RetryZuoraCalloutSetupResponse) MarshalJSON() ([]byte, error) {
+	type embed RetryZuoraCalloutSetupResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RetryZuoraCalloutSetupResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	runIntegrationPartialResponseFieldData   = big.NewInt(1 << 0)
+	runIntegrationPartialResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type RunIntegrationPartialResponse struct {
+	Data *IntegrationsResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RunIntegrationPartialResponse) GetData() *IntegrationsResponseData {
+	if r == nil {
+		return nil
+	}
+	return r.Data
+}
+
+func (r *RunIntegrationPartialResponse) GetParams() map[string]any {
+	if r == nil {
+		return nil
+	}
+	return r.Params
+}
+
+func (r *RunIntegrationPartialResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RunIntegrationPartialResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RunIntegrationPartialResponse) SetData(data *IntegrationsResponseData) {
+	r.Data = data
+	r.require(runIntegrationPartialResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RunIntegrationPartialResponse) SetParams(params map[string]any) {
+	r.Params = params
+	r.require(runIntegrationPartialResponseFieldParams)
+}
+
+func (r *RunIntegrationPartialResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler RunIntegrationPartialResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RunIntegrationPartialResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RunIntegrationPartialResponse) MarshalJSON() ([]byte, error) {
+	type embed RunIntegrationPartialResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RunIntegrationPartialResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
 	runIntegrationResponseFieldData   = big.NewInt(1 << 0)
 	runIntegrationResponseFieldParams = big.NewInt(1 << 1)
 )
@@ -6620,7 +7548,7 @@ var (
 type UpsertZuoraCreditBundleMappingRequestBody struct {
 	// The credit bundle a payment for the rate plan grants
 	CreditBundleID string `json:"credit_bundle_id" url:"-"`
-	// ID of the Zuora product rate plan the credit pack is sold as
+	// ID of the Zuora product rate plan the credit bundle is sold as
 	RatePlanID string `json:"rate_plan_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

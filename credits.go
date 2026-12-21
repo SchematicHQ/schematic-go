@@ -1053,6 +1053,81 @@ func (c *CreateCreditSpendPolicyRequestBody) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	deductCompanyCreditsRequestBodyFieldCompanyID      = big.NewInt(1 << 0)
+	deductCompanyCreditsRequestBodyFieldCreditID       = big.NewInt(1 << 1)
+	deductCompanyCreditsRequestBodyFieldIdempotencyKey = big.NewInt(1 << 2)
+	deductCompanyCreditsRequestBodyFieldQuantity       = big.NewInt(1 << 3)
+)
+
+type DeductCompanyCreditsRequestBody struct {
+	CompanyID      string  `json:"company_id" url:"-"`
+	CreditID       string  `json:"credit_id" url:"-"`
+	IdempotencyKey *string `json:"idempotency_key,omitempty" url:"-"`
+	Quantity       float64 `json:"quantity" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (d *DeductCompanyCreditsRequestBody) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsRequestBody) SetCompanyID(companyID string) {
+	d.CompanyID = companyID
+	d.require(deductCompanyCreditsRequestBodyFieldCompanyID)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsRequestBody) SetCreditID(creditID string) {
+	d.CreditID = creditID
+	d.require(deductCompanyCreditsRequestBodyFieldCreditID)
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsRequestBody) SetIdempotencyKey(idempotencyKey *string) {
+	d.IdempotencyKey = idempotencyKey
+	d.require(deductCompanyCreditsRequestBodyFieldIdempotencyKey)
+}
+
+// SetQuantity sets the Quantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsRequestBody) SetQuantity(quantity float64) {
+	d.Quantity = quantity
+	d.require(deductCompanyCreditsRequestBodyFieldQuantity)
+}
+
+func (d *DeductCompanyCreditsRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler DeductCompanyCreditsRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*d = DeductCompanyCreditsRequestBody(body)
+	return nil
+}
+
+func (d *DeductCompanyCreditsRequestBody) MarshalJSON() ([]byte, error) {
+	type embed DeductCompanyCreditsRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	deleteBillingPlanCreditGrantRequestFieldApplyToExisting = big.NewInt(1 << 0)
 )
 
@@ -2243,7 +2318,7 @@ type BillingCreditGrantResponseData struct {
 	LicenseName *string `json:"license_name,omitempty" url:"license_name,omitempty"`
 	PlanID      *string `json:"plan_id,omitempty" url:"plan_id,omitempty"`
 	PlanName    *string `json:"plan_name,omitempty" url:"plan_name,omitempty"`
-	// What the postpaid charges costs, in the currency's minor unit.
+	// What the postpaid charge costs, in the currency's minor unit.
 	PostpaidChargeAmount   *int64    `json:"postpaid_charge_amount,omitempty" url:"postpaid_charge_amount,omitempty"`
 	PostpaidChargeCurrency *Currency `json:"postpaid_charge_currency,omitempty" url:"postpaid_charge_currency,omitempty"`
 	// Credits consumed past a zero balance in the window still open.
@@ -3149,6 +3224,124 @@ func (c *CompanyCreditBalanceResponseData) MarshalJSON() ([]byte, error) {
 }
 
 func (c *CompanyCreditBalanceResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	companyCreditDeductionResponseDataFieldCompanyID = big.NewInt(1 << 0)
+	companyCreditDeductionResponseDataFieldCreditID  = big.NewInt(1 << 1)
+	companyCreditDeductionResponseDataFieldQuantity  = big.NewInt(1 << 2)
+)
+
+type CompanyCreditDeductionResponseData struct {
+	CompanyID string  `json:"company_id" url:"company_id"`
+	CreditID  string  `json:"credit_id" url:"credit_id"`
+	Quantity  float64 `json:"quantity" url:"quantity"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanyCreditDeductionResponseData) GetCompanyID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CompanyID
+}
+
+func (c *CompanyCreditDeductionResponseData) GetCreditID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CreditID
+}
+
+func (c *CompanyCreditDeductionResponseData) GetQuantity() float64 {
+	if c == nil {
+		return 0
+	}
+	return c.Quantity
+}
+
+func (c *CompanyCreditDeductionResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanyCreditDeductionResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCompanyID sets the CompanyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditDeductionResponseData) SetCompanyID(companyID string) {
+	c.CompanyID = companyID
+	c.require(companyCreditDeductionResponseDataFieldCompanyID)
+}
+
+// SetCreditID sets the CreditID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditDeductionResponseData) SetCreditID(creditID string) {
+	c.CreditID = creditID
+	c.require(companyCreditDeductionResponseDataFieldCreditID)
+}
+
+// SetQuantity sets the Quantity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyCreditDeductionResponseData) SetQuantity(quantity float64) {
+	c.Quantity = quantity
+	c.require(companyCreditDeductionResponseDataFieldQuantity)
+}
+
+func (c *CompanyCreditDeductionResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CompanyCreditDeductionResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CompanyCreditDeductionResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanyCreditDeductionResponseData) MarshalJSON() ([]byte, error) {
+	type embed CompanyCreditDeductionResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanyCreditDeductionResponseData) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -9168,6 +9361,109 @@ func (c *CreateCreditSpendPolicyResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	deductCompanyCreditsResponseFieldData   = big.NewInt(1 << 0)
+	deductCompanyCreditsResponseFieldParams = big.NewInt(1 << 1)
+)
+
+type DeductCompanyCreditsResponse struct {
+	Data *CompanyCreditDeductionResponseData `json:"data" url:"data"`
+	// Input parameters
+	Params map[string]any `json:"params" url:"params"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DeductCompanyCreditsResponse) GetData() *CompanyCreditDeductionResponseData {
+	if d == nil {
+		return nil
+	}
+	return d.Data
+}
+
+func (d *DeductCompanyCreditsResponse) GetParams() map[string]any {
+	if d == nil {
+		return nil
+	}
+	return d.Params
+}
+
+func (d *DeductCompanyCreditsResponse) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DeductCompanyCreditsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsResponse) SetData(data *CompanyCreditDeductionResponseData) {
+	d.Data = data
+	d.require(deductCompanyCreditsResponseFieldData)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeductCompanyCreditsResponse) SetParams(params map[string]any) {
+	d.Params = params
+	d.require(deductCompanyCreditsResponseFieldParams)
+}
+
+func (d *DeductCompanyCreditsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler DeductCompanyCreditsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DeductCompanyCreditsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DeductCompanyCreditsResponse) MarshalJSON() ([]byte, error) {
+	type embed DeductCompanyCreditsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DeductCompanyCreditsResponse) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
 }
 
 var (

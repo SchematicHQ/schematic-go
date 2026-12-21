@@ -5768,6 +5768,61 @@ _, err := client.Billing.MarkBillingInvoicePaid(
 </dl>
 </details>
 
+<details><summary><code>client.Billing.UpdateInvoicePaymentOptions(InvoiceID, request) -> *schematichq.UpdateInvoicePaymentOptionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.UpdateInvoicePaymentOptionsRequestBody{
+    Collector: schematichq.CollectorExternal,
+}
+_, err := client.Billing.UpdateInvoicePaymentOptions(
+    context.TODO(),
+    "invoice_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**invoiceID:** `string` — invoice_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**collector:** `schematichq.Collector` — Who collects the invoice: external, when you collect it yourself, or stripe_payments, which lets the customer pay by card from the invoice page and charges the card on the billing profile when there is one.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Billing.DownloadNativeInvoicePdf(InvoiceID) -> string</code></summary>
 <dl>
 <dd>
@@ -5843,6 +5898,59 @@ _, err := client.Billing.VoidNativeInvoice(
 <dd>
 
 **invoiceID:** `string` — invoice_id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Billing.VoidAndReissueInvoice(InvoiceID, request) -> *schematichq.VoidAndReissueInvoiceResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.VoidAndReissueInvoiceRequestBody{}
+_, err := client.Billing.VoidAndReissueInvoice(
+    context.TODO(),
+    "invoice_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**invoiceID:** `string` — invoice_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sendEmail:** `*bool` — Whether to email the new invoice to the billing email. Defaults to true.
     
 </dd>
 </dl>
@@ -7371,6 +7479,78 @@ _, err := client.Credits.CountBillingCredits(
 <dd>
 
 **offset:** `*int64` — Page offset (default 0)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Credits.DeductCompanyCredits(request) -> *schematichq.DeductCompanyCreditsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.DeductCompanyCreditsRequestBody{
+    CompanyID: "company_id",
+    CreditID: "credit_id",
+    Quantity: 1.1,
+}
+_, err := client.Credits.DeductCompanyCredits(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**companyID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**creditID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quantity:** `float64` 
     
 </dd>
 </dl>
@@ -16846,7 +17026,7 @@ _, err := client.Entitlements.CreatePlanEntitlement(
 <dl>
 <dd>
 
-**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, which is the point of the setting on annual plans. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
+**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, so an annual plan bills overage before renewal. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
     
 </dd>
 </dl>
@@ -17232,7 +17412,7 @@ _, err := client.Entitlements.UpdatePlanEntitlement(
 <dl>
 <dd>
 
-**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, which is the point of the setting on annual plans. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
+**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, so an annual plan bills overage before renewal. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
     
 </dd>
 </dl>
@@ -17621,7 +17801,7 @@ _, err := client.Entitlements.UpsertPlanEntitlementForBillingProduct(
 <dl>
 <dd>
 
-**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, which is the point of the setting on annual plans. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
+**overageBillingCadence:** `*schematichq.BillingArrearsCadence` — How often overage charges are assessed and invoiced. Defaults to end_of_billing_period, where the billing provider aggregates usage over the subscription's own period and bills it at period end. A monthly allowance on a plan with a quarterly or yearly price is billed monthly instead, because the provider would apply one allowance to the whole period; an allowance that resets daily or weekly is refused when Stripe bills the overage. Set to monthly or quarterly to have overage assessed each month or quarter and billed on its own invoice, so an annual plan bills overage before renewal. A quarter charges each month's usage against that month's allowance. Only applies to overage price behavior.
     
 </dd>
 </dl>
@@ -24609,6 +24789,71 @@ _, err := client.Integrationsapi.RunIntegration(
 </dl>
 </details>
 
+<details><summary><code>client.Integrationsapi.RunIntegrationPartial(IntegrationID, request) -> *schematichq.RunIntegrationPartialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.RunIntegrationPartialRequestBody{
+    ResourceTypes: []string{
+        "resource_types",
+    },
+}
+_, err := client.Integrationsapi.RunIntegrationPartial(
+    context.TODO(),
+    "integration_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**integrationID:** `string` — integration_id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resourceTypes:** `[]string` — The resource types to import, such as products, customers or subscriptions.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**since:** `*time.Time` — Import only records updated on or after this time. Zuora applies it to accounts and subscriptions; other integrations and catalogs ignore it. When omitted, everything is imported.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Integrationsapi.ListIntegrations() -> *schematichq.ListIntegrationsResponse</code></summary>
 <dl>
 <dd>
@@ -25302,6 +25547,93 @@ _, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
 </dl>
 </details>
 
+<details><summary><code>client.Integrationsapi.DeleteZuoraCallout(Event) -> *schematichq.DeleteZuoraCalloutResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.Integrationsapi.DeleteZuoraCallout(
+    context.TODO(),
+    "event",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**event:** `string` — event
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrationsapi.RetryZuoraCalloutSetup(request) -> *schematichq.RetryZuoraCalloutSetupResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &schematichq.RetryZuoraCalloutSetupRequestBody{}
+_, err := client.Integrationsapi.RetryZuoraCalloutSetup(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**event:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Integrationsapi.ListZuoraCreditBundleMappings() -> *schematichq.ListZuoraCreditBundleMappingsResponse</code></summary>
 <dl>
 <dd>
@@ -25404,7 +25736,7 @@ _, err := client.Integrationsapi.UpsertZuoraCreditBundleMapping(
 <dl>
 <dd>
 
-**ratePlanID:** `string` — ID of the Zuora product rate plan the credit pack is sold as
+**ratePlanID:** `string` — ID of the Zuora product rate plan the credit bundle is sold as
     
 </dd>
 </dl>

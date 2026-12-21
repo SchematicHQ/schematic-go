@@ -1,7 +1,7 @@
 {
   "cliVersion": "5.215.1",
   "generatorName": "fernapi/fern-go-sdk",
-  "generatorVersion": "1.74.0",
+  "generatorVersion": "1.74.1",
   "generatorConfig": {
     "enableWireTests": false,
     "module": {
@@ -10,10 +10,10 @@
     },
     "packageName": "schematichq"
   },
-  "originGitCommit": "f598fba154713c346f72d16e2bbc32e2b4e8b8f1",
+  "originGitCommit": "5d9e22eb8ea4ef9ca60de9000c833771615b8cf7",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "1.6.18",
+  "requestedVersion": "1.6.19",
   "ciProvider": "github",
-  "sdkVersion": "v1.6.18"
+  "sdkVersion": "v1.6.19"
 }

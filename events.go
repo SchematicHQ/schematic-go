@@ -948,7 +948,7 @@ func (e *EventBody) UnmarshalJSON(data []byte) error {
 			return nil
 		}
 	}
-	if internal.MatchesObjectKeys(data, []string{"company", "event", "lease_id", "quantity", "reservation_id", "traits", "user"}, []string{"event"}) {
+	if internal.MatchesObjectKeys(data, []string{"company", "cost", "event", "lease_id", "quantity", "reservation_id", "traits", "user"}, []string{"event"}) {
 		valueEventBodyTrack := new(EventBodyTrack)
 		if err := json.Unmarshal(data, &valueEventBodyTrack); err == nil {
 			e.typ = "EventBodyTrack"
@@ -1940,17 +1940,20 @@ func (e *EventBodyInference) String() string {
 
 var (
 	eventBodyTrackFieldCompany       = big.NewInt(1 << 0)
-	eventBodyTrackFieldEvent         = big.NewInt(1 << 1)
-	eventBodyTrackFieldLeaseID       = big.NewInt(1 << 2)
-	eventBodyTrackFieldQuantity      = big.NewInt(1 << 3)
-	eventBodyTrackFieldReservationID = big.NewInt(1 << 4)
-	eventBodyTrackFieldTraits        = big.NewInt(1 << 5)
-	eventBodyTrackFieldUser          = big.NewInt(1 << 6)
+	eventBodyTrackFieldCost          = big.NewInt(1 << 1)
+	eventBodyTrackFieldEvent         = big.NewInt(1 << 2)
+	eventBodyTrackFieldLeaseID       = big.NewInt(1 << 3)
+	eventBodyTrackFieldQuantity      = big.NewInt(1 << 4)
+	eventBodyTrackFieldReservationID = big.NewInt(1 << 5)
+	eventBodyTrackFieldTraits        = big.NewInt(1 << 6)
+	eventBodyTrackFieldUser          = big.NewInt(1 << 7)
 )
 
 type EventBodyTrack struct {
 	// Key-value pairs to identify company associated with track event
 	Company map[string]string `json:"company,omitempty" url:"company,omitempty"`
+	// What the work behind this event cost you. Requires a secret API key
+	Cost *EventBodyTrackCost `json:"cost,omitempty" url:"cost,omitempty"`
 	// The name of the type of track event
 	Event string `json:"event" url:"event"`
 	// Credit lease ID this track event is redeeming against
@@ -1976,6 +1979,13 @@ func (e *EventBodyTrack) GetCompany() map[string]string {
 		return nil
 	}
 	return e.Company
+}
+
+func (e *EventBodyTrack) GetCost() *EventBodyTrackCost {
+	if e == nil {
+		return nil
+	}
+	return e.Cost
 }
 
 func (e *EventBodyTrack) GetEvent() string {
@@ -2041,6 +2051,13 @@ func (e *EventBodyTrack) require(field *big.Int) {
 func (e *EventBodyTrack) SetCompany(company map[string]string) {
 	e.Company = company
 	e.require(eventBodyTrackFieldCompany)
+}
+
+// SetCost sets the Cost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventBodyTrack) SetCost(cost *EventBodyTrackCost) {
+	e.Cost = cost
+	e.require(eventBodyTrackFieldCost)
 }
 
 // SetEvent sets the Event field and marks it as non-optional;
@@ -2128,6 +2145,111 @@ func (e *EventBodyTrack) String() string {
 }
 
 var (
+	eventBodyTrackCostFieldAmount   = big.NewInt(1 << 0)
+	eventBodyTrackCostFieldCurrency = big.NewInt(1 << 1)
+)
+
+// What the work behind this event cost you. Requires a secret API key
+type EventBodyTrackCost struct {
+	// Cost as a decimal string in major currency units (dollars, not cents, for usd), with at most 8 decimal places
+	Amount string `json:"amount" url:"amount"`
+	// ISO 4217 currency code for amount
+	Currency string `json:"currency" url:"currency"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventBodyTrackCost) GetAmount() string {
+	if e == nil {
+		return ""
+	}
+	return e.Amount
+}
+
+func (e *EventBodyTrackCost) GetCurrency() string {
+	if e == nil {
+		return ""
+	}
+	return e.Currency
+}
+
+func (e *EventBodyTrackCost) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventBodyTrackCost) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetAmount sets the Amount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventBodyTrackCost) SetAmount(amount string) {
+	e.Amount = amount
+	e.require(eventBodyTrackCostFieldAmount)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventBodyTrackCost) SetCurrency(currency string) {
+	e.Currency = currency
+	e.require(eventBodyTrackCostFieldCurrency)
+}
+
+func (e *EventBodyTrackCost) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventBodyTrackCost
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventBodyTrackCost(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventBodyTrackCost) MarshalJSON() ([]byte, error) {
+	type embed EventBodyTrackCost
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventBodyTrackCost) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
 	eventDetailResponseDataFieldAPIKey         = big.NewInt(1 << 0)
 	eventDetailResponseDataFieldAPIKeyView     = big.NewInt(1 << 1)
 	eventDetailResponseDataFieldBody           = big.NewInt(1 << 2)
@@ -2167,11 +2289,11 @@ type EventDetailResponseData struct {
 	CapturedAt  time.Time           `json:"captured_at" url:"captured_at"`
 	Company     *PreviewObject      `json:"company,omitempty" url:"company,omitempty"`
 	CompanyID   *string             `json:"company_id,omitempty" url:"company_id,omitempty"`
-	// What the inference call cost, as a decimal amount in currency (dollars, not cents, for usd). Absent when the call has no price, for other event types, and when listing events.
+	// What the event cost, as a decimal amount in currency (dollars, not cents, for usd). Set on inference events that have a price and on track events sent with a cost. Absent when listing events.
 	Cost *string `json:"cost,omitempty" url:"cost,omitempty"`
-	// Where the inference call's cost came from: provided when the request reported it, list_price when Schematic priced it from the model's list price, unpriced when neither applied. Absent for other event types and when listing events.
+	// Where the cost came from: provided when the request reported it, list_price when Schematic priced an inference call from the model's list price, unpriced when an inference call has no price. Absent on track events sent without a cost, for other event types, and when listing events.
 	CostSource *InferenceCostSource `json:"cost_source,omitempty" url:"cost_source,omitempty"`
-	// Lowercase ISO currency code for cost. Absent for other event types and when listing events.
+	// Lowercase ISO currency code for cost. Absent on track events sent without a cost, for other event types, and when listing events.
 	Currency       *string          `json:"currency,omitempty" url:"currency,omitempty"`
 	EnrichedAt     *time.Time       `json:"enriched_at,omitempty" url:"enriched_at,omitempty"`
 	EnvironmentID  *string          `json:"environment_id,omitempty" url:"environment_id,omitempty"`

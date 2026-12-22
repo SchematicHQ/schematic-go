@@ -538,6 +538,33 @@ func (c *Client) CountBillingCredits(
 
 // Example:
 //
+//	request := &schematichq.DeductCompanyCreditsRequestBody{
+//	    CompanyID: "company_id",
+//	    CreditID: "credit_id",
+//	    Quantity: 1.1,
+//	}
+//	_, err := client.Credits.DeductCompanyCredits(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) DeductCompanyCredits(
+	ctx context.Context,
+	request *schematichq.DeductCompanyCreditsRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.DeductCompanyCreditsResponse, error) {
+	response, err := c.WithRawResponse.DeductCompanyCredits(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.ZeroOutGrantRequestBody{}
 //	_, err := client.Credits.ZeroOutGrant(
 //	    context.TODO(),

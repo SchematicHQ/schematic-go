@@ -1827,6 +1827,35 @@ func (c *Client) MarkBillingInvoicePaid(
 
 // Example:
 //
+//	request := &schematichq.UpdateInvoicePaymentOptionsRequestBody{
+//	    Collector: schematichq.CollectorExternal,
+//	}
+//	_, err := client.Billing.UpdateInvoicePaymentOptions(
+//	    context.TODO(),
+//	    "invoice_id",
+//	    request,
+//	)
+func (c *Client) UpdateInvoicePaymentOptions(
+	ctx context.Context,
+	// invoice_id
+	invoiceID string,
+	request *schematichq.UpdateInvoicePaymentOptionsRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.UpdateInvoicePaymentOptionsResponse, error) {
+	response, err := c.WithRawResponse.UpdateInvoicePaymentOptions(
+		ctx,
+		invoiceID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	_, err := client.Billing.DownloadNativeInvoicePdf(
 //	    context.TODO(),
 //	    "invoice_id",
@@ -1863,6 +1892,33 @@ func (c *Client) VoidNativeInvoice(
 	response, err := c.WithRawResponse.VoidNativeInvoice(
 		ctx,
 		invoiceID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.VoidAndReissueInvoiceRequestBody{}
+//	_, err := client.Billing.VoidAndReissueInvoice(
+//	    context.TODO(),
+//	    "invoice_id",
+//	    request,
+//	)
+func (c *Client) VoidAndReissueInvoice(
+	ctx context.Context,
+	// invoice_id
+	invoiceID string,
+	request *schematichq.VoidAndReissueInvoiceRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.VoidAndReissueInvoiceResponse, error) {
+	response, err := c.WithRawResponse.VoidAndReissueInvoice(
+		ctx,
+		invoiceID,
+		request,
 		opts...,
 	)
 	if err != nil {

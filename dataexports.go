@@ -807,6 +807,74 @@ func (c CompanyFeatureUsageExportMetadataVisibleColumnsItem) Ptr() *CompanyFeatu
 	return &c
 }
 
+// Exports the environment's plans and add-ons with their entitlements, features, flags, credit types and credit bundles as one CSV. A Record Type column names each row's kind, and only the columns that apply to it are filled. Each plan exports its published version, or its draft if it was never published, followed by that version's entitlements. Company-scoped custom plans are left out. Prices are in the currency's minor unit.
+type ConfigurationExportMetadata struct {
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConfigurationExportMetadata) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConfigurationExportMetadata) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+func (c *ConfigurationExportMetadata) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConfigurationExportMetadata
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConfigurationExportMetadata(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConfigurationExportMetadata) MarshalJSON() ([]byte, error) {
+	type embed ConfigurationExportMetadata
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConfigurationExportMetadata) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 var (
 	creditBalanceExportMetadataFieldBillingCreditID = big.NewInt(1 << 0)
 	creditBalanceExportMetadataFieldCompanyID       = big.NewInt(1 << 1)
@@ -1155,6 +1223,7 @@ type DataExportMetadata struct {
 	ExportType          string
 	AuditLog            *AuditLogExportMetadata
 	CompanyFeatureUsage *CompanyFeatureUsageExportMetadata
+	Configuration       *ConfigurationExportMetadata
 	CreditBalance       *CreditBalanceExportMetadata
 	CreditLedger        *CreditLedgerExportMetadata
 	Event               *EventExportMetadata
@@ -1182,6 +1251,13 @@ func (d *DataExportMetadata) GetCompanyFeatureUsage() *CompanyFeatureUsageExport
 		return nil
 	}
 	return d.CompanyFeatureUsage
+}
+
+func (d *DataExportMetadata) GetConfiguration() *ConfigurationExportMetadata {
+	if d == nil {
+		return nil
+	}
+	return d.Configuration
 }
 
 func (d *DataExportMetadata) GetCreditBalance() *CreditBalanceExportMetadata {
@@ -1236,6 +1312,12 @@ func (d *DataExportMetadata) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		d.CompanyFeatureUsage = value
+	case "configuration":
+		value := new(ConfigurationExportMetadata)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		d.Configuration = value
 	case "credit-balance":
 		value := new(CreditBalanceExportMetadata)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -1275,6 +1357,9 @@ func (d DataExportMetadata) MarshalJSON() ([]byte, error) {
 	if d.CompanyFeatureUsage != nil {
 		return internal.MarshalJSONWithExtraProperty(d.CompanyFeatureUsage, "export_type", "company-feature-usage")
 	}
+	if d.Configuration != nil {
+		return internal.MarshalJSONWithExtraProperty(d.Configuration, "export_type", "configuration")
+	}
 	if d.CreditBalance != nil {
 		return internal.MarshalJSONWithExtraProperty(d.CreditBalance, "export_type", "credit-balance")
 	}
@@ -1296,6 +1381,7 @@ func (d DataExportMetadata) MarshalJSON() ([]byte, error) {
 type DataExportMetadataVisitor interface {
 	VisitAuditLog(*AuditLogExportMetadata) error
 	VisitCompanyFeatureUsage(*CompanyFeatureUsageExportMetadata) error
+	VisitConfiguration(*ConfigurationExportMetadata) error
 	VisitCreditBalance(*CreditBalanceExportMetadata) error
 	VisitCreditLedger(*CreditLedgerExportMetadata) error
 	VisitEvent(*EventExportMetadata) error
@@ -1308,6 +1394,9 @@ func (d *DataExportMetadata) Accept(visitor DataExportMetadataVisitor) error {
 	}
 	if d.CompanyFeatureUsage != nil {
 		return visitor.VisitCompanyFeatureUsage(d.CompanyFeatureUsage)
+	}
+	if d.Configuration != nil {
+		return visitor.VisitConfiguration(d.Configuration)
 	}
 	if d.CreditBalance != nil {
 		return visitor.VisitCreditBalance(d.CreditBalance)
@@ -1334,6 +1423,9 @@ func (d *DataExportMetadata) validate() error {
 	}
 	if d.CompanyFeatureUsage != nil {
 		fields = append(fields, "company-feature-usage")
+	}
+	if d.Configuration != nil {
+		fields = append(fields, "configuration")
 	}
 	if d.CreditBalance != nil {
 		fields = append(fields, "credit-balance")
@@ -1651,6 +1743,7 @@ type DataExportType string
 const (
 	DataExportTypeAuditLog            DataExportType = "audit-log"
 	DataExportTypeCompanyFeatureUsage DataExportType = "company-feature-usage"
+	DataExportTypeConfiguration       DataExportType = "configuration"
 	DataExportTypeCreditBalance       DataExportType = "credit-balance"
 	DataExportTypeCreditLedger        DataExportType = "credit-ledger"
 	DataExportTypeEvent               DataExportType = "event"
@@ -1663,6 +1756,8 @@ func NewDataExportTypeFromString(s string) (DataExportType, error) {
 		return DataExportTypeAuditLog, nil
 	case "company-feature-usage":
 		return DataExportTypeCompanyFeatureUsage, nil
+	case "configuration":
+		return DataExportTypeConfiguration, nil
 	case "credit-balance":
 		return DataExportTypeCreditBalance, nil
 	case "credit-ledger":

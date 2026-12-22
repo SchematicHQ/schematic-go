@@ -59,6 +59,37 @@ func (c *Client) RunIntegration(
 
 // Example:
 //
+//	request := &schematichq.RunIntegrationPartialRequestBody{
+//	    ResourceTypes: []string{
+//	        "resource_types",
+//	    },
+//	}
+//	_, err := client.Integrationsapi.RunIntegrationPartial(
+//	    context.TODO(),
+//	    "integration_id",
+//	    request,
+//	)
+func (c *Client) RunIntegrationPartial(
+	ctx context.Context,
+	// integration_id
+	integrationID string,
+	request *schematichq.RunIntegrationPartialRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.RunIntegrationPartialResponse, error) {
+	response, err := c.WithRawResponse.RunIntegrationPartial(
+		ctx,
+		integrationID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &schematichq.ListIntegrationsRequest{
 //	    BillingOnly: schematichq.Bool(
 //	        true,
@@ -406,6 +437,52 @@ func (c *Client) GetZuoraCalloutSigningSecret(
 ) (*schematichq.GetZuoraCalloutSigningSecretResponse, error) {
 	response, err := c.WithRawResponse.GetZuoraCalloutSigningSecret(
 		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	_, err := client.Integrationsapi.DeleteZuoraCallout(
+//	    context.TODO(),
+//	    "event",
+//	)
+func (c *Client) DeleteZuoraCallout(
+	ctx context.Context,
+	// event
+	event string,
+	opts ...option.RequestOption,
+) (*schematichq.DeleteZuoraCalloutResponse, error) {
+	response, err := c.WithRawResponse.DeleteZuoraCallout(
+		ctx,
+		event,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &schematichq.RetryZuoraCalloutSetupRequestBody{}
+//	_, err := client.Integrationsapi.RetryZuoraCalloutSetup(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) RetryZuoraCalloutSetup(
+	ctx context.Context,
+	request *schematichq.RetryZuoraCalloutSetupRequestBody,
+	opts ...option.RequestOption,
+) (*schematichq.RetryZuoraCalloutSetupResponse, error) {
+	response, err := c.WithRawResponse.RetryZuoraCalloutSetup(
+		ctx,
+		request,
 		opts...,
 	)
 	if err != nil {

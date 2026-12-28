@@ -48,6 +48,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) IssueTemporaryAccessToken(
 	ctx context.Context,
 	request *schematichq.IssueTemporaryAccessTokenRequestBody,

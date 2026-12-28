@@ -52,6 +52,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListScheduledCheckouts(
 	ctx context.Context,
 	request *schematichq.ListScheduledCheckoutsRequest,
@@ -82,6 +85,9 @@ func (c *Client) ListScheduledCheckouts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateScheduledCheckout(
 	ctx context.Context,
 	request *schematichq.CreateScheduledCheckoutRequest,
@@ -104,6 +110,9 @@ func (c *Client) CreateScheduledCheckout(
 //	    context.TODO(),
 //	    "scheduled_checkout_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetScheduledCheckout(
 	ctx context.Context,
 	// scheduled_checkout_id
@@ -129,6 +138,9 @@ func (c *Client) GetScheduledCheckout(
 //	    "scheduled_checkout_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateScheduledCheckout(
 	ctx context.Context,
 	// scheduled_checkout_id

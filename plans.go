@@ -2243,26 +2243,30 @@ var (
 	publishPlanVersionRequestBodyFieldBillingEntityID        = big.NewInt(1 << 4)
 	publishPlanVersionRequestBodyFieldBillingStartDate       = big.NewInt(1 << 5)
 	publishPlanVersionRequestBodyFieldCollectionMethod       = big.NewInt(1 << 6)
-	publishPlanVersionRequestBodyFieldCouponExternalID       = big.NewInt(1 << 7)
-	publishPlanVersionRequestBodyFieldCustomFieldValues      = big.NewInt(1 << 8)
-	publishPlanVersionRequestBodyFieldCustomerEmail          = big.NewInt(1 << 9)
-	publishPlanVersionRequestBodyFieldDaysUntilDue           = big.NewInt(1 << 10)
-	publishPlanVersionRequestBodyFieldDiscounts              = big.NewInt(1 << 11)
-	publishPlanVersionRequestBodyFieldEndDate                = big.NewInt(1 << 12)
-	publishPlanVersionRequestBodyFieldExcludedCompanyIDs     = big.NewInt(1 << 13)
-	publishPlanVersionRequestBodyFieldGatingDays             = big.NewInt(1 << 14)
-	publishPlanVersionRequestBodyFieldMigrationStrategy      = big.NewInt(1 << 15)
-	publishPlanVersionRequestBodyFieldPaymentGating          = big.NewInt(1 << 16)
-	publishPlanVersionRequestBodyFieldPhone                  = big.NewInt(1 << 17)
-	publishPlanVersionRequestBodyFieldProrateFirstPeriod     = big.NewInt(1 << 18)
-	publishPlanVersionRequestBodyFieldProrationBehavior      = big.NewInt(1 << 19)
-	publishPlanVersionRequestBodyFieldRequireNoMigration     = big.NewInt(1 << 20)
-	publishPlanVersionRequestBodyFieldScheduledAt            = big.NewInt(1 << 21)
-	publishPlanVersionRequestBodyFieldSendInvoice            = big.NewInt(1 << 22)
-	publishPlanVersionRequestBodyFieldTaxID                  = big.NewInt(1 << 23)
-	publishPlanVersionRequestBodyFieldTerm                   = big.NewInt(1 << 24)
-	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 25)
-	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 26)
+	publishPlanVersionRequestBodyFieldCollector              = big.NewInt(1 << 7)
+	publishPlanVersionRequestBodyFieldCouponExternalID       = big.NewInt(1 << 8)
+	publishPlanVersionRequestBodyFieldCustomFieldValues      = big.NewInt(1 << 9)
+	publishPlanVersionRequestBodyFieldCustomerEmail          = big.NewInt(1 << 10)
+	publishPlanVersionRequestBodyFieldDaysUntilDue           = big.NewInt(1 << 11)
+	publishPlanVersionRequestBodyFieldDiscounts              = big.NewInt(1 << 12)
+	publishPlanVersionRequestBodyFieldEndDate                = big.NewInt(1 << 13)
+	publishPlanVersionRequestBodyFieldExcludedCompanyIDs     = big.NewInt(1 << 14)
+	publishPlanVersionRequestBodyFieldGatingDays             = big.NewInt(1 << 15)
+	publishPlanVersionRequestBodyFieldLegalName              = big.NewInt(1 << 16)
+	publishPlanVersionRequestBodyFieldMigrationStrategy      = big.NewInt(1 << 17)
+	publishPlanVersionRequestBodyFieldPaymentGating          = big.NewInt(1 << 18)
+	publishPlanVersionRequestBodyFieldPhone                  = big.NewInt(1 << 19)
+	publishPlanVersionRequestBodyFieldProrateFirstPeriod     = big.NewInt(1 << 20)
+	publishPlanVersionRequestBodyFieldProrationBehavior      = big.NewInt(1 << 21)
+	publishPlanVersionRequestBodyFieldPurchaseOrder          = big.NewInt(1 << 22)
+	publishPlanVersionRequestBodyFieldRequireNoMigration     = big.NewInt(1 << 23)
+	publishPlanVersionRequestBodyFieldScheduledAt            = big.NewInt(1 << 24)
+	publishPlanVersionRequestBodyFieldSendInvoice            = big.NewInt(1 << 25)
+	publishPlanVersionRequestBodyFieldTaxID                  = big.NewInt(1 << 26)
+	publishPlanVersionRequestBodyFieldTaxIDs                 = big.NewInt(1 << 27)
+	publishPlanVersionRequestBodyFieldTerm                   = big.NewInt(1 << 28)
+	publishPlanVersionRequestBodyFieldTrialEnd               = big.NewInt(1 << 29)
+	publishPlanVersionRequestBodyFieldTrialEndBehavior       = big.NewInt(1 << 30)
 )
 
 type PublishPlanVersionRequestBody struct {
@@ -2279,6 +2283,8 @@ type PublishPlanVersionRequestBody struct {
 	BillingStartDate *time.Time `json:"billing_start_date,omitempty" url:"billing_start_date,omitempty"`
 	// How a custom plan's invoice is collected. send_invoice issues it for the company to pay; charge_automatically charges the default payment method straight away. On a first publish, omitted charges the default payment method when the company has one and the first period is billed, and sends the invoice otherwise. On a republish, omitted means send_invoice, and it is only accepted with migration_strategy immediate and proration_behavior always_invoice.
 	CollectionMethod *BillingCollectionMethod `json:"collection_method,omitempty" url:"collection_method,omitempty"`
+	// Who collects payment on the company's invoices: external or stripe_payments. Only when Schematic bills the company. Applies to the company's billing profile. Omitted keeps the billing profile's collector, which a new profile takes from the account's billing settings.
+	Collector *Collector `json:"collector,omitempty" url:"collector,omitempty"`
 	// A Stripe coupon to apply. On a custom-plan republish it discounts the amendment invoice and is only used when that invoice is raised today; it must exist in Stripe. It is attached to the subscription, so a repeating or forever coupon also discounts the renewals that follow.
 	CouponExternalID  *string               `json:"coupon_external_id,omitempty" url:"coupon_external_id,omitempty"`
 	CustomFieldValues []*CheckoutFieldValue `json:"custom_field_values,omitempty" url:"custom_field_values,omitempty"`
@@ -2291,7 +2297,9 @@ type PublishPlanVersionRequestBody struct {
 	EndDate            *time.Time `json:"end_date,omitempty" url:"end_date,omitempty"`
 	ExcludedCompanyIDs []string   `json:"excluded_company_ids" url:"excluded_company_ids"`
 	// With payment_gating revoke_after, how many days past due an invoice may go before the company loses the plan. 0 revokes at once. Only when Schematic bills the company. Applies to the company's contract and never creates a plan version. Omitted keeps the contract's setting.
-	GatingDays        *int64                       `json:"gating_days,omitempty" url:"gating_days,omitempty"`
+	GatingDays *int64 `json:"gating_days,omitempty" url:"gating_days,omitempty"`
+	// The name invoices are addressed to in place of the company's name. Stored on the company's billing profile and printed on invoices Schematic issues. Only honored on a first publish that starts a subscription. Omitted or blank keeps the billing profile's legal name.
+	LegalName         *string                      `json:"legal_name,omitempty" url:"legal_name,omitempty"`
 	MigrationStrategy PlanVersionMigrationStrategy `json:"migration_strategy" url:"migration_strategy"`
 	// What happens to the company's access when an invoice passes its due date. keep_serving keeps the plan and marks the subscription past due. revoke_after takes the plan away after gating_days, only when Schematic bills the company. When Stripe bills it, follow_stripe leaves access to the subscription's status, as on a standard plan, and default follows the plan, which keeps serving on a custom plan. Applies to every invoice on the company's contract and never creates a plan version. Omitted keeps the contract's setting.
 	PaymentGating *PaymentGating `json:"payment_gating,omitempty" url:"payment_gating,omitempty"`
@@ -2300,6 +2308,8 @@ type PublishPlanVersionRequestBody struct {
 	ProrateFirstPeriod *bool `json:"prorate_first_period,omitempty" url:"prorate_first_period,omitempty"`
 	// How Stripe handles the price difference when companies are migrated. With migration_strategy immediate, omitted means create_prorations. With end_of_billing_period only none is accepted and means the same as omitting it: the change lands on the renewal boundary, so there is nothing to prorate. With scheduled any value is accepted and omitted means none. Not accepted with leave.
 	ProrationBehavior *MigrationProrationBehavior `json:"proration_behavior,omitempty" url:"proration_behavior,omitempty"`
+	// A purchase order number printed on every invoice. Stored on the company's billing profile; when Stripe bills the company it is also added to the Stripe customer's invoice custom fields, at most 140 characters. Only honored on a first publish that starts a subscription. Omitted or blank keeps the billing profile's purchase order.
+	PurchaseOrder *string `json:"purchase_order,omitempty" url:"purchase_order,omitempty"`
 	// Refuse the publish if any company would be migrated onto the new version
 	RequireNoMigration *bool `json:"require_no_migration,omitempty" url:"require_no_migration,omitempty"`
 	// When every company moves, for migration_strategy scheduled. Must be in the future; the migration runs within about a minute of this time. Not accepted with other strategies.
@@ -2307,6 +2317,8 @@ type PublishPlanVersionRequestBody struct {
 	// Whether Stripe emails the invoice when it is finalized. Defaults to true.
 	SendInvoice *bool       `json:"send_invoice,omitempty" url:"send_invoice,omitempty"`
 	TaxID       *TaxIDInput `json:"tax_id,omitempty" url:"tax_id,omitempty"`
+	// Every tax ID printed on the company's invoices, replacing the ones it holds. Only honored on a first publish that starts a subscription. Not accepted with tax_id.
+	TaxIDs []*TaxIDInput `json:"tax_ids,omitempty" url:"tax_ids,omitempty"`
 	// Which term a custom-plan republish covers. current_term, the default, changes the term the company is in. next_term starts a new term without prorating anything: with migration_strategy end_of_billing_period when the current term ends, or with scheduled on the last renewal on or before scheduled_at. A next term takes its own end_date (required when the version doesn't renew), collection_method, days_until_due, send_invoice and coupon_external_id, which apply to every invoice of the new term. Only for a custom plan billed through Stripe.
 	Term *PlanVersionTerm `json:"term,omitempty" url:"term,omitempty"`
 	// Starts the custom plan with a trial that ends at this time. Nothing is invoiced until the trial ends, and the billing period renews from then. Only for a company Schematic bills itself, on a first publish that starts a subscription.
@@ -2370,6 +2382,13 @@ func (p *PublishPlanVersionRequestBody) GetCollectionMethod() *BillingCollection
 	return p.CollectionMethod
 }
 
+func (p *PublishPlanVersionRequestBody) GetCollector() *Collector {
+	if p == nil {
+		return nil
+	}
+	return p.Collector
+}
+
 func (p *PublishPlanVersionRequestBody) GetCouponExternalID() *string {
 	if p == nil {
 		return nil
@@ -2426,6 +2445,13 @@ func (p *PublishPlanVersionRequestBody) GetGatingDays() *int64 {
 	return p.GatingDays
 }
 
+func (p *PublishPlanVersionRequestBody) GetLegalName() *string {
+	if p == nil {
+		return nil
+	}
+	return p.LegalName
+}
+
 func (p *PublishPlanVersionRequestBody) GetMigrationStrategy() PlanVersionMigrationStrategy {
 	if p == nil {
 		return ""
@@ -2461,6 +2487,13 @@ func (p *PublishPlanVersionRequestBody) GetProrationBehavior() *MigrationProrati
 	return p.ProrationBehavior
 }
 
+func (p *PublishPlanVersionRequestBody) GetPurchaseOrder() *string {
+	if p == nil {
+		return nil
+	}
+	return p.PurchaseOrder
+}
+
 func (p *PublishPlanVersionRequestBody) GetRequireNoMigration() *bool {
 	if p == nil {
 		return nil
@@ -2487,6 +2520,13 @@ func (p *PublishPlanVersionRequestBody) GetTaxID() *TaxIDInput {
 		return nil
 	}
 	return p.TaxID
+}
+
+func (p *PublishPlanVersionRequestBody) GetTaxIDs() []*TaxIDInput {
+	if p == nil {
+		return nil
+	}
+	return p.TaxIDs
 }
 
 func (p *PublishPlanVersionRequestBody) GetTerm() *PlanVersionTerm {
@@ -2575,6 +2615,13 @@ func (p *PublishPlanVersionRequestBody) SetCollectionMethod(collectionMethod *Bi
 	p.require(publishPlanVersionRequestBodyFieldCollectionMethod)
 }
 
+// SetCollector sets the Collector field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetCollector(collector *Collector) {
+	p.Collector = collector
+	p.require(publishPlanVersionRequestBodyFieldCollector)
+}
+
 // SetCouponExternalID sets the CouponExternalID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PublishPlanVersionRequestBody) SetCouponExternalID(couponExternalID *string) {
@@ -2631,6 +2678,13 @@ func (p *PublishPlanVersionRequestBody) SetGatingDays(gatingDays *int64) {
 	p.require(publishPlanVersionRequestBodyFieldGatingDays)
 }
 
+// SetLegalName sets the LegalName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetLegalName(legalName *string) {
+	p.LegalName = legalName
+	p.require(publishPlanVersionRequestBodyFieldLegalName)
+}
+
 // SetMigrationStrategy sets the MigrationStrategy field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PublishPlanVersionRequestBody) SetMigrationStrategy(migrationStrategy PlanVersionMigrationStrategy) {
@@ -2666,6 +2720,13 @@ func (p *PublishPlanVersionRequestBody) SetProrationBehavior(prorationBehavior *
 	p.require(publishPlanVersionRequestBodyFieldProrationBehavior)
 }
 
+// SetPurchaseOrder sets the PurchaseOrder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetPurchaseOrder(purchaseOrder *string) {
+	p.PurchaseOrder = purchaseOrder
+	p.require(publishPlanVersionRequestBodyFieldPurchaseOrder)
+}
+
 // SetRequireNoMigration sets the RequireNoMigration field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *PublishPlanVersionRequestBody) SetRequireNoMigration(requireNoMigration *bool) {
@@ -2692,6 +2753,13 @@ func (p *PublishPlanVersionRequestBody) SetSendInvoice(sendInvoice *bool) {
 func (p *PublishPlanVersionRequestBody) SetTaxID(taxID *TaxIDInput) {
 	p.TaxID = taxID
 	p.require(publishPlanVersionRequestBodyFieldTaxID)
+}
+
+// SetTaxIDs sets the TaxIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishPlanVersionRequestBody) SetTaxIDs(taxIDs []*TaxIDInput) {
+	p.TaxIDs = taxIDs
+	p.require(publishPlanVersionRequestBodyFieldTaxIDs)
 }
 
 // SetTerm sets the Term field and marks it as non-optional;

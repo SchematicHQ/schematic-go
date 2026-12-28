@@ -46,6 +46,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCompanyPlans(
 	ctx context.Context,
 	// company_id
@@ -96,6 +99,9 @@ func (c *Client) UpdateCompanyPlans(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCustomPlanBillings(
 	ctx context.Context,
 	request *schematichq.ListCustomPlanBillingsRequest,
@@ -122,6 +128,9 @@ func (c *Client) ListCustomPlanBillings(
 //	    "custom_plan_billing_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CancelScheduledCustomPlanBilling(
 	ctx context.Context,
 	// custom_plan_billing_id
@@ -151,6 +160,9 @@ func (c *Client) CancelScheduledCustomPlanBilling(
 //	    "custom_plan_billing_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) MarkCustomPlanBillingPaid(
 	ctx context.Context,
 	// custom_plan_billing_id
@@ -180,6 +192,9 @@ func (c *Client) MarkCustomPlanBillingPaid(
 //	    "custom_plan_billing_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RetryCustomPlanBilling(
 	ctx context.Context,
 	// custom_plan_billing_id
@@ -209,6 +224,9 @@ func (c *Client) RetryCustomPlanBilling(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCustomPlan(
 	ctx context.Context,
 	request *schematichq.CreateCustomPlanRequestBody,
@@ -293,6 +311,9 @@ func (c *Client) CreateCustomPlan(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPlans(
 	ctx context.Context,
 	request *schematichq.ListPlansRequest,
@@ -319,6 +340,9 @@ func (c *Client) ListPlans(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreatePlan(
 	ctx context.Context,
 	request *schematichq.CreatePlanRequestBody,
@@ -347,6 +371,9 @@ func (c *Client) CreatePlan(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlan(
 	ctx context.Context,
 	// plan_id
@@ -376,6 +403,9 @@ func (c *Client) GetPlan(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdatePlan(
 	ctx context.Context,
 	// plan_id
@@ -401,6 +431,9 @@ func (c *Client) UpdatePlan(
 //	    context.TODO(),
 //	    "plan_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeletePlan(
 	ctx context.Context,
 	// plan_id
@@ -429,6 +462,9 @@ func (c *Client) DeletePlan(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingProductPlan(
 	ctx context.Context,
 	// plan_id
@@ -460,6 +496,9 @@ func (c *Client) UpsertBillingProductPlan(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertPlanForBillingProduct(
 	ctx context.Context,
 	request *schematichq.CreateBillingLinkedPlanRequestBody,
@@ -494,6 +533,9 @@ func (c *Client) UpsertPlanForBillingProduct(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingProductMatchCompanies(
 	ctx context.Context,
 	request *schematichq.ListBillingProductMatchCompaniesRequest,
@@ -528,6 +570,9 @@ func (c *Client) ListBillingProductMatchCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingProductMatchCompanies(
 	ctx context.Context,
 	request *schematichq.CountBillingProductMatchCompaniesRequest,
@@ -612,6 +657,9 @@ func (c *Client) CountBillingProductMatchCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountPlans(
 	ctx context.Context,
 	request *schematichq.CountPlansRequest,
@@ -640,6 +688,9 @@ func (c *Client) CountPlans(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPlanIssues(
 	ctx context.Context,
 	request *schematichq.ListPlanIssuesRequest,
@@ -668,6 +719,9 @@ func (c *Client) ListPlanIssues(
 //	    "plan_version_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeletePlanVersion(
 	ctx context.Context,
 	// plan_version_id
@@ -699,6 +753,9 @@ func (c *Client) DeletePlanVersion(
 //	    "plan_version_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanVersionDiff(
 	ctx context.Context,
 	// plan_version_id
@@ -731,6 +788,9 @@ func (c *Client) GetPlanVersionDiff(
 //	    "plan_version_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewNativePublish(
 	ctx context.Context,
 	// plan_version_id
@@ -763,6 +823,9 @@ func (c *Client) PreviewNativePublish(
 //	    "plan_version_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PublishPlanVersion(
 	ctx context.Context,
 	// plan_version_id
@@ -795,6 +858,9 @@ func (c *Client) PublishPlanVersion(
 //	    "plan_version_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewPublishPlanVersion(
 	ctx context.Context,
 	// plan_version_id

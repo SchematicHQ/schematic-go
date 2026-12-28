@@ -55,6 +55,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCoupons(
 	ctx context.Context,
 	request *schematichq.ListCouponsRequest,
@@ -87,6 +90,9 @@ func (c *Client) ListCoupons(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingCoupon(
 	ctx context.Context,
 	request *schematichq.CreateCouponRequestBody,
@@ -109,6 +115,9 @@ func (c *Client) UpsertBillingCoupon(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteBillingCoupon(
 	ctx context.Context,
 	// billing_id
@@ -132,6 +141,9 @@ func (c *Client) DeleteBillingCoupon(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteBillingCustomer(
 	ctx context.Context,
 	// billing_id
@@ -163,6 +175,9 @@ func (c *Client) DeleteBillingCustomer(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingCustomer(
 	ctx context.Context,
 	request *schematichq.CreateBillingCustomerRequestBody,
@@ -205,6 +220,9 @@ func (c *Client) UpsertBillingCustomer(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCustomersWithSubscriptions(
 	ctx context.Context,
 	request *schematichq.ListCustomersWithSubscriptionsRequest,
@@ -247,6 +265,9 @@ func (c *Client) ListCustomersWithSubscriptions(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCustomers(
 	ctx context.Context,
 	request *schematichq.CountCustomersRequest,
@@ -283,6 +304,9 @@ func (c *Client) CountCustomers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListDiscounts(
 	ctx context.Context,
 	request *schematichq.ListDiscountsRequest,
@@ -311,6 +335,9 @@ func (c *Client) ListDiscounts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateDiscount(
 	ctx context.Context,
 	request *schematichq.UpsertDiscountRequestBody,
@@ -333,6 +360,9 @@ func (c *Client) CreateDiscount(
 //	    context.TODO(),
 //	    "discount_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetDiscount(
 	ctx context.Context,
 	// discount_id
@@ -363,6 +393,9 @@ func (c *Client) GetDiscount(
 //	    "discount_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateDiscount(
 	ctx context.Context,
 	// discount_id
@@ -388,6 +421,9 @@ func (c *Client) UpdateDiscount(
 //	    context.TODO(),
 //	    "discount_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ArchiveDiscount(
 	ctx context.Context,
 	// discount_id
@@ -411,6 +447,9 @@ func (c *Client) ArchiveDiscount(
 //	    context.TODO(),
 //	    "discount_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetDiscountUsage(
 	ctx context.Context,
 	// discount_id
@@ -448,6 +487,9 @@ func (c *Client) GetDiscountUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountDiscounts(
 	ctx context.Context,
 	request *schematichq.CountDiscountsRequest,
@@ -483,6 +525,9 @@ func (c *Client) CountDiscounts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListInvoices(
 	ctx context.Context,
 	request *schematichq.ListInvoicesRequest,
@@ -514,6 +559,9 @@ func (c *Client) ListInvoices(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertInvoice(
 	ctx context.Context,
 	request *schematichq.CreateInvoiceRequestBody,
@@ -536,6 +584,9 @@ func (c *Client) UpsertInvoice(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteBillingInvoice(
 	ctx context.Context,
 	// billing_id
@@ -570,6 +621,9 @@ func (c *Client) DeleteBillingInvoice(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListMeters(
 	ctx context.Context,
 	request *schematichq.ListMetersRequest,
@@ -598,6 +652,9 @@ func (c *Client) ListMeters(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingMeter(
 	ctx context.Context,
 	request *schematichq.CreateMeterRequestBody,
@@ -632,6 +689,9 @@ func (c *Client) UpsertBillingMeter(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPaymentMethods(
 	ctx context.Context,
 	request *schematichq.ListPaymentMethodsRequest,
@@ -659,6 +719,9 @@ func (c *Client) ListPaymentMethods(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertPaymentMethod(
 	ctx context.Context,
 	request *schematichq.CreatePaymentMethodRequestBody,
@@ -681,6 +744,9 @@ func (c *Client) UpsertPaymentMethod(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeletePaymentMethodByExternalID(
 	ctx context.Context,
 	// billing_id
@@ -756,6 +822,9 @@ func (c *Client) DeletePaymentMethodByExternalID(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingPrices(
 	ctx context.Context,
 	request *schematichq.ListBillingPricesRequest,
@@ -794,6 +863,9 @@ func (c *Client) ListBillingPrices(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingPrice(
 	ctx context.Context,
 	request *schematichq.CreateBillingPriceRequestBody,
@@ -816,6 +888,9 @@ func (c *Client) UpsertBillingPrice(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteBillingProduct(
 	ctx context.Context,
 	// billing_id
@@ -891,6 +966,9 @@ func (c *Client) DeleteBillingProduct(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingProductPrices(
 	ctx context.Context,
 	request *schematichq.ListBillingProductPricesRequest,
@@ -913,6 +991,9 @@ func (c *Client) ListBillingProductPrices(
 //	    context.TODO(),
 //	    "billing_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteProductPrice(
 	ctx context.Context,
 	// billing_id
@@ -940,6 +1021,9 @@ func (c *Client) DeleteProductPrice(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingProduct(
 	ctx context.Context,
 	request *schematichq.CreateBillingProductRequestBody,
@@ -1001,6 +1085,9 @@ func (c *Client) UpsertBillingProduct(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingProducts(
 	ctx context.Context,
 	request *schematichq.ListBillingProductsRequest,
@@ -1062,6 +1149,9 @@ func (c *Client) ListBillingProducts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingProducts(
 	ctx context.Context,
 	request *schematichq.CountBillingProductsRequest,
@@ -1099,6 +1189,9 @@ func (c *Client) CountBillingProducts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyBillingProfiles(
 	ctx context.Context,
 	request *schematichq.ListCompanyBillingProfilesRequest,
@@ -1125,6 +1218,9 @@ func (c *Client) ListCompanyBillingProfiles(
 //	    "billing_profile_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCompanyBillingProfile(
 	ctx context.Context,
 	// billing_profile_id
@@ -1150,6 +1246,9 @@ func (c *Client) UpdateCompanyBillingProfile(
 //	    context.TODO(),
 //	    "billing_profile_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyContract(
 	ctx context.Context,
 	// billing_profile_id
@@ -1173,6 +1272,9 @@ func (c *Client) GetCompanyContract(
 //	    context.TODO(),
 //	    "billing_profile_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DownloadContractDocument(
 	ctx context.Context,
 	// billing_profile_id
@@ -1202,6 +1304,9 @@ func (c *Client) DownloadContractDocument(
 //	    "billing_profile_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UploadContractDocument(
 	ctx context.Context,
 	// billing_profile_id
@@ -1227,6 +1332,9 @@ func (c *Client) UploadContractDocument(
 //	    context.TODO(),
 //	    "billing_profile_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteContractDocument(
 	ctx context.Context,
 	// billing_profile_id
@@ -1249,6 +1357,9 @@ func (c *Client) DeleteContractDocument(
 //	_, err := client.Billing.GetBillingSettings(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetBillingSettings(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -1270,6 +1381,9 @@ func (c *Client) GetBillingSettings(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateBillingSettings(
 	ctx context.Context,
 	request *schematichq.UpdateBillingSettingsRequestBody,
@@ -1323,6 +1437,9 @@ func (c *Client) UpdateBillingSettings(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertBillingSubscription(
 	ctx context.Context,
 	request *schematichq.CreateBillingSubscriptionRequestBody,
@@ -1345,6 +1462,9 @@ func (c *Client) UpsertBillingSubscription(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyNativeSubscription(
 	ctx context.Context,
 	// company_id
@@ -1372,6 +1492,9 @@ func (c *Client) GetCompanyNativeSubscription(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ApplyCompanyDiscount(
 	ctx context.Context,
 	// company_id
@@ -1398,6 +1521,9 @@ func (c *Client) ApplyCompanyDiscount(
 //	    "company_id",
 //	    "applied_discount_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) EndAppliedDiscount(
 	ctx context.Context,
 	// company_id
@@ -1424,6 +1550,9 @@ func (c *Client) EndAppliedDiscount(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) MoveToDefaultPlan(
 	ctx context.Context,
 	// company_id
@@ -1447,6 +1576,9 @@ func (c *Client) MoveToDefaultPlan(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) MoveStripeToDefaultPlan(
 	ctx context.Context,
 	// company_id
@@ -1470,6 +1602,9 @@ func (c *Client) MoveStripeToDefaultPlan(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyTrial(
 	ctx context.Context,
 	// company_id
@@ -1498,6 +1633,9 @@ func (c *Client) GetCompanyTrial(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) StartCompanyTrial(
 	ctx context.Context,
 	// company_id
@@ -1525,6 +1663,9 @@ func (c *Client) StartCompanyTrial(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCompanyTrial(
 	ctx context.Context,
 	// company_id
@@ -1550,6 +1691,9 @@ func (c *Client) UpdateCompanyTrial(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ConvertCompanyTrial(
 	ctx context.Context,
 	// company_id
@@ -1573,6 +1717,9 @@ func (c *Client) ConvertCompanyTrial(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) EndCompanyTrial(
 	ctx context.Context,
 	// company_id
@@ -1596,6 +1743,9 @@ func (c *Client) EndCompanyTrial(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyUpcomingInvoices(
 	ctx context.Context,
 	// company_id
@@ -1642,6 +1792,9 @@ func (c *Client) GetCompanyUpcomingInvoices(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingInvoices(
 	ctx context.Context,
 	request *schematichq.ListBillingInvoicesRequest,
@@ -1664,6 +1817,9 @@ func (c *Client) ListBillingInvoices(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetBillingInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1687,6 +1843,9 @@ func (c *Client) GetBillingInvoice(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ChargeNativeInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1710,6 +1869,9 @@ func (c *Client) ChargeNativeInvoice(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ExportNativeInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1733,6 +1895,9 @@ func (c *Client) ExportNativeInvoice(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) FinalizeNativeInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1756,6 +1921,9 @@ func (c *Client) FinalizeNativeInvoice(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ReissueNativeInvoiceLink(
 	ctx context.Context,
 	// invoice_id
@@ -1779,6 +1947,9 @@ func (c *Client) ReissueNativeInvoiceLink(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RevokeNativeInvoiceLink(
 	ctx context.Context,
 	// invoice_id
@@ -1806,6 +1977,9 @@ func (c *Client) RevokeNativeInvoiceLink(
 //	    "invoice_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) MarkBillingInvoicePaid(
 	ctx context.Context,
 	// invoice_id
@@ -1835,6 +2009,9 @@ func (c *Client) MarkBillingInvoicePaid(
 //	    "invoice_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateInvoicePaymentOptions(
 	ctx context.Context,
 	// invoice_id
@@ -1860,6 +2037,9 @@ func (c *Client) UpdateInvoicePaymentOptions(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DownloadNativeInvoicePdf(
 	ctx context.Context,
 	// invoice_id
@@ -1883,6 +2063,9 @@ func (c *Client) DownloadNativeInvoicePdf(
 //	    context.TODO(),
 //	    "invoice_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) VoidNativeInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1908,6 +2091,9 @@ func (c *Client) VoidNativeInvoice(
 //	    "invoice_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) VoidAndReissueInvoice(
 	ctx context.Context,
 	// invoice_id
@@ -1956,6 +2142,9 @@ func (c *Client) VoidAndReissueInvoice(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingInvoices(
 	ctx context.Context,
 	request *schematichq.CountBillingInvoicesRequest,

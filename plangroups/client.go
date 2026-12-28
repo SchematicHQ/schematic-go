@@ -45,6 +45,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanGroup(
 	ctx context.Context,
 	request *schematichq.GetPlanGroupRequest,
@@ -104,6 +107,9 @@ func (c *Client) GetPlanGroup(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreatePlanGroup(
 	ctx context.Context,
 	request *schematichq.CreatePlanGroupRequestBody,
@@ -164,6 +170,9 @@ func (c *Client) CreatePlanGroup(
 //	    "plan_group_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdatePlanGroup(
 	ctx context.Context,
 	// plan_group_id

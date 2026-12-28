@@ -45,6 +45,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetActivity(
 	ctx context.Context,
 	request *schematichq.GetActivityRequest,
@@ -77,6 +80,9 @@ func (c *Client) GetActivity(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEnvironmentFeatureUsageTimeSeries(
 	ctx context.Context,
 	request *schematichq.GetEnvironmentFeatureUsageTimeSeriesRequest,
@@ -104,6 +110,9 @@ func (c *Client) GetEnvironmentFeatureUsageTimeSeries(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanGrowth(
 	ctx context.Context,
 	request *schematichq.GetPlanGrowthRequest,
@@ -125,6 +134,9 @@ func (c *Client) GetPlanGrowth(
 //	_, err := client.Insights.GetSummary(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetSummary(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -156,6 +168,9 @@ func (c *Client) GetSummary(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetTopFeaturesByUsage(
 	ctx context.Context,
 	request *schematichq.GetTopFeaturesByUsageRequest,
@@ -188,6 +203,9 @@ func (c *Client) GetTopFeaturesByUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEnvironmentTraitUsageTimeSeries(
 	ctx context.Context,
 	request *schematichq.GetEnvironmentTraitUsageTimeSeriesRequest,

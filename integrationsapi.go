@@ -4137,9 +4137,9 @@ type ZuoraIntegrationConfig struct {
 	ClientID *string `json:"client_id,omitempty" url:"client_id,omitempty"`
 	// Whether a callout signing secret is set. The secret itself is never returned.
 	HasCalloutSigningSecret bool `json:"has_callout_signing_secret" url:"has_callout_signing_secret"`
-	// Whether each Zuora child account imports as a child company of its top-level account
+	// Whether imports create child companies: one for each Zuora child account at any level, under its top-level account, and one for each subscription_company_key_field value
 	ImportAccountHierarchy *bool `json:"import_account_hierarchy,omitempty" url:"import_account_hierarchy,omitempty"`
-	// The Zuora subscription field whose value keys the child company a subscription imports as; absent when subscriptions import onto their account's company
+	// The Zuora subscription field whose value keys the child company a subscription imports onto. Applies only when import_account_hierarchy is true; otherwise subscriptions import onto their account's company.
 	SubscriptionCompanyKeyField *string `json:"subscription_company_key_field,omitempty" url:"subscription_company_key_field,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

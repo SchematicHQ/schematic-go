@@ -5568,6 +5568,14 @@ func TestSettersPublishPlanVersionRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetCollector", func(t *testing.T) {
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueCollector *Collector
+		obj.SetCollector(fernTestValueCollector)
+		assert.Equal(t, fernTestValueCollector, obj.Collector)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCouponExternalID", func(t *testing.T) {
 		obj := &PublishPlanVersionRequestBody{}
 		var fernTestValueCouponExternalID *string
@@ -5632,6 +5640,14 @@ func TestSettersPublishPlanVersionRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetLegalName", func(t *testing.T) {
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueLegalName *string
+		obj.SetLegalName(fernTestValueLegalName)
+		assert.Equal(t, fernTestValueLegalName, obj.LegalName)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetMigrationStrategy", func(t *testing.T) {
 		obj := &PublishPlanVersionRequestBody{}
 		var fernTestValueMigrationStrategy PlanVersionMigrationStrategy
@@ -5672,6 +5688,14 @@ func TestSettersPublishPlanVersionRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetPurchaseOrder", func(t *testing.T) {
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValuePurchaseOrder *string
+		obj.SetPurchaseOrder(fernTestValuePurchaseOrder)
+		assert.Equal(t, fernTestValuePurchaseOrder, obj.PurchaseOrder)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetRequireNoMigration", func(t *testing.T) {
 		obj := &PublishPlanVersionRequestBody{}
 		var fernTestValueRequireNoMigration *bool
@@ -5701,6 +5725,14 @@ func TestSettersPublishPlanVersionRequestBody(t *testing.T) {
 		var fernTestValueTaxID *TaxIDInput
 		obj.SetTaxID(fernTestValueTaxID)
 		assert.Equal(t, fernTestValueTaxID, obj.TaxID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetTaxIDs", func(t *testing.T) {
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueTaxIDs []*TaxIDInput
+		obj.SetTaxIDs(fernTestValueTaxIDs)
+		assert.Equal(t, fernTestValueTaxIDs, obj.TaxIDs)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -5960,6 +5992,39 @@ func TestGettersPublishPlanVersionRequestBody(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCollectionMethod() // Should return zero value
+	})
+
+	t.Run("GetCollector", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var expected *Collector
+		obj.Collector = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCollector(), "getter should return the property value")
+	})
+
+	t.Run("GetCollector_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		obj.Collector = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCollector(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCollector_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PublishPlanVersionRequestBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCollector() // Should return zero value
 	})
 
 	t.Run("GetCouponExternalID", func(t *testing.T) {
@@ -6226,6 +6291,39 @@ func TestGettersPublishPlanVersionRequestBody(t *testing.T) {
 		_ = obj.GetGatingDays() // Should return zero value
 	})
 
+	t.Run("GetLegalName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var expected *string
+		obj.LegalName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLegalName(), "getter should return the property value")
+	})
+
+	t.Run("GetLegalName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		obj.LegalName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetLegalName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetLegalName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PublishPlanVersionRequestBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLegalName() // Should return zero value
+	})
+
 	t.Run("GetMigrationStrategy", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -6381,6 +6479,39 @@ func TestGettersPublishPlanVersionRequestBody(t *testing.T) {
 		_ = obj.GetProrationBehavior() // Should return zero value
 	})
 
+	t.Run("GetPurchaseOrder", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var expected *string
+		obj.PurchaseOrder = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPurchaseOrder(), "getter should return the property value")
+	})
+
+	t.Run("GetPurchaseOrder_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		obj.PurchaseOrder = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetPurchaseOrder(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetPurchaseOrder_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PublishPlanVersionRequestBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPurchaseOrder() // Should return zero value
+	})
+
 	t.Run("GetRequireNoMigration", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -6511,6 +6642,39 @@ func TestGettersPublishPlanVersionRequestBody(t *testing.T) {
 			}
 		}()
 		_ = obj.GetTaxID() // Should return zero value
+	})
+
+	t.Run("GetTaxIDs", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var expected []*TaxIDInput
+		obj.TaxIDs = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetTaxIDs(), "getter should return the property value")
+	})
+
+	t.Run("GetTaxIDs_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		obj.TaxIDs = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetTaxIDs(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetTaxIDs_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *PublishPlanVersionRequestBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetTaxIDs() // Should return zero value
 	})
 
 	t.Run("GetTerm", func(t *testing.T) {
@@ -6832,6 +6996,37 @@ func TestSettersMarkExplicitPublishPlanVersionRequestBody(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetCollector_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueCollector *Collector
+
+		// Act
+		obj.SetCollector(fernTestValueCollector)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetCouponExternalID_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7080,6 +7275,37 @@ func TestSettersMarkExplicitPublishPlanVersionRequestBody(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetLegalName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueLegalName *string
+
+		// Act
+		obj.SetLegalName(fernTestValueLegalName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetMigrationStrategy_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7235,6 +7461,37 @@ func TestSettersMarkExplicitPublishPlanVersionRequestBody(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetPurchaseOrder_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValuePurchaseOrder *string
+
+		// Act
+		obj.SetPurchaseOrder(fernTestValuePurchaseOrder)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetRequireNoMigration_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -7336,6 +7593,37 @@ func TestSettersMarkExplicitPublishPlanVersionRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetTaxID(fernTestValueTaxID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetTaxIDs_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &PublishPlanVersionRequestBody{}
+		var fernTestValueTaxIDs []*TaxIDInput
+
+		// Act
+		obj.SetTaxIDs(fernTestValueTaxIDs)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

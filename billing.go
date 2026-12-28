@@ -8092,9 +8092,10 @@ var (
 	billingSettingsResponseDataFieldBusinessDetails         = big.NewInt(1 << 0)
 	billingSettingsResponseDataFieldDefaultCollector        = big.NewInt(1 << 1)
 	billingSettingsResponseDataFieldDefaultProviderType     = big.NewInt(1 << 2)
-	billingSettingsResponseDataFieldInvoiceReplyToEmail     = big.NewInt(1 << 3)
-	billingSettingsResponseDataFieldPaymentInstructions     = big.NewInt(1 << 4)
-	billingSettingsResponseDataFieldSchematicBillingEnabled = big.NewInt(1 << 5)
+	billingSettingsResponseDataFieldInvoiceEmailMode        = big.NewInt(1 << 3)
+	billingSettingsResponseDataFieldInvoiceReplyToEmail     = big.NewInt(1 << 4)
+	billingSettingsResponseDataFieldPaymentInstructions     = big.NewInt(1 << 5)
+	billingSettingsResponseDataFieldSchematicBillingEnabled = big.NewInt(1 << 6)
 )
 
 type BillingSettingsResponseData struct {
@@ -8102,7 +8103,9 @@ type BillingSettingsResponseData struct {
 	BusinessDetails     *BusinessDetailsResponseData `json:"business_details,omitempty" url:"business_details,omitempty"`
 	DefaultCollector    Collector                    `json:"default_collector" url:"default_collector"`
 	DefaultProviderType *BillingProviderType         `json:"default_provider_type,omitempty" url:"default_provider_type,omitempty"`
-	// Where a payer's reply to an invoice email goes. Null until set, and Schematic sends no invoice email while it is null.
+	// Who Schematic emails each invoice it finalizes to: the billing email on the invoice, or no one.
+	InvoiceEmailMode InvoiceEmailMode `json:"invoice_email_mode" url:"invoice_email_mode"`
+	// Where a payer's reply to an invoice email goes. Null until set.
 	InvoiceReplyToEmail *string `json:"invoice_reply_to_email,omitempty" url:"invoice_reply_to_email,omitempty"`
 	// Printed under the total of each invoice Schematic issues. Null until set.
 	PaymentInstructions *string `json:"payment_instructions,omitempty" url:"payment_instructions,omitempty"`
@@ -8135,6 +8138,13 @@ func (b *BillingSettingsResponseData) GetDefaultProviderType() *BillingProviderT
 		return nil
 	}
 	return b.DefaultProviderType
+}
+
+func (b *BillingSettingsResponseData) GetInvoiceEmailMode() InvoiceEmailMode {
+	if b == nil {
+		return ""
+	}
+	return b.InvoiceEmailMode
 }
 
 func (b *BillingSettingsResponseData) GetInvoiceReplyToEmail() *string {
@@ -8193,6 +8203,13 @@ func (b *BillingSettingsResponseData) SetDefaultCollector(defaultCollector Colle
 func (b *BillingSettingsResponseData) SetDefaultProviderType(defaultProviderType *BillingProviderType) {
 	b.DefaultProviderType = defaultProviderType
 	b.require(billingSettingsResponseDataFieldDefaultProviderType)
+}
+
+// SetInvoiceEmailMode sets the InvoiceEmailMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingSettingsResponseData) SetInvoiceEmailMode(invoiceEmailMode InvoiceEmailMode) {
+	b.InvoiceEmailMode = invoiceEmailMode
+	b.require(billingSettingsResponseDataFieldInvoiceEmailMode)
 }
 
 // SetInvoiceReplyToEmail sets the InvoiceReplyToEmail field and marks it as non-optional;
@@ -12175,6 +12192,28 @@ func NewInvoiceDocumentStateFromString(s string) (InvoiceDocumentState, error) {
 }
 
 func (i InvoiceDocumentState) Ptr() *InvoiceDocumentState {
+	return &i
+}
+
+type InvoiceEmailMode string
+
+const (
+	InvoiceEmailModeCustomer InvoiceEmailMode = "customer"
+	InvoiceEmailModeNone     InvoiceEmailMode = "none"
+)
+
+func NewInvoiceEmailModeFromString(s string) (InvoiceEmailMode, error) {
+	switch s {
+	case "customer":
+		return InvoiceEmailModeCustomer, nil
+	case "none":
+		return InvoiceEmailModeNone, nil
+	}
+	var t InvoiceEmailMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i InvoiceEmailMode) Ptr() *InvoiceEmailMode {
 	return &i
 }
 
@@ -21578,9 +21617,10 @@ var (
 	updateBillingSettingsRequestBodyFieldBusinessDetails         = big.NewInt(1 << 0)
 	updateBillingSettingsRequestBodyFieldDefaultCollector        = big.NewInt(1 << 1)
 	updateBillingSettingsRequestBodyFieldDefaultProviderType     = big.NewInt(1 << 2)
-	updateBillingSettingsRequestBodyFieldInvoiceReplyToEmail     = big.NewInt(1 << 3)
-	updateBillingSettingsRequestBodyFieldPaymentInstructions     = big.NewInt(1 << 4)
-	updateBillingSettingsRequestBodyFieldSchematicBillingEnabled = big.NewInt(1 << 5)
+	updateBillingSettingsRequestBodyFieldInvoiceEmailMode        = big.NewInt(1 << 3)
+	updateBillingSettingsRequestBodyFieldInvoiceReplyToEmail     = big.NewInt(1 << 4)
+	updateBillingSettingsRequestBodyFieldPaymentInstructions     = big.NewInt(1 << 5)
+	updateBillingSettingsRequestBodyFieldSchematicBillingEnabled = big.NewInt(1 << 6)
 )
 
 type UpdateBillingSettingsRequestBody struct {
@@ -21589,7 +21629,9 @@ type UpdateBillingSettingsRequestBody struct {
 	DefaultCollector *Collector                  `json:"default_collector,omitempty" url:"-"`
 	// The provider that bills new plans and contracts when nothing else names one. Stripe needs a Stripe connection that bills, and Schematic needs Schematic Billing on. Send null to use the connected provider.
 	DefaultProviderType *BillingProviderType `json:"default_provider_type,omitempty" url:"-"`
-	// Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+	// Who Schematic emails each invoice it finalizes to. customer sends it to the billing email on the invoice and needs invoice_reply_to_email. none sends no invoice email. Left out, it stays as it is.
+	InvoiceEmailMode *InvoiceEmailMode `json:"invoice_email_mode,omitempty" url:"-"`
+	// Where a payer's reply to an invoice email goes. Send null to clear it, which needs invoice_email_mode to be none.
 	InvoiceReplyToEmail *string `json:"invoice_reply_to_email,omitempty" url:"-"`
 	// Free text printed under the total of each invoice Schematic issues, such as bank details. Send null to clear it.
 	PaymentInstructions *string `json:"payment_instructions,omitempty" url:"-"`
@@ -21628,6 +21670,13 @@ func (u *UpdateBillingSettingsRequestBody) SetDefaultCollector(defaultCollector 
 func (u *UpdateBillingSettingsRequestBody) SetDefaultProviderType(defaultProviderType *BillingProviderType) {
 	u.DefaultProviderType = defaultProviderType
 	u.require(updateBillingSettingsRequestBodyFieldDefaultProviderType)
+}
+
+// SetInvoiceEmailMode sets the InvoiceEmailMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateBillingSettingsRequestBody) SetInvoiceEmailMode(invoiceEmailMode *InvoiceEmailMode) {
+	u.InvoiceEmailMode = invoiceEmailMode
+	u.require(updateBillingSettingsRequestBodyFieldInvoiceEmailMode)
 }
 
 // SetInvoiceReplyToEmail sets the InvoiceReplyToEmail field and marks it as non-optional;

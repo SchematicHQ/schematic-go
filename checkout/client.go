@@ -82,6 +82,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) Internal(
 	ctx context.Context,
 	request *schematichq.ChangeSubscriptionInternalRequestBody,
@@ -107,6 +110,9 @@ func (c *Client) Internal(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCheckoutData(
 	ctx context.Context,
 	request *schematichq.CheckoutDataRequestBody,
@@ -171,6 +177,9 @@ func (c *Client) GetCheckoutData(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewCheckoutInternal(
 	ctx context.Context,
 	request *schematichq.ChangeSubscriptionInternalRequestBody,
@@ -193,6 +202,9 @@ func (c *Client) PreviewCheckoutInternal(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyBillingDetails(
 	ctx context.Context,
 	// company_id
@@ -225,6 +237,9 @@ func (c *Client) GetCompanyBillingDetails(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCompanyBillingDetails(
 	ctx context.Context,
 	// company_id
@@ -276,6 +291,9 @@ func (c *Client) UpdateCompanyBillingDetails(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ManagePlan(
 	ctx context.Context,
 	request *schematichq.ManagePlanRequest,
@@ -324,6 +342,9 @@ func (c *Client) ManagePlan(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewManagePlan(
 	ctx context.Context,
 	request *schematichq.ManagePlanRequest,
@@ -349,6 +370,9 @@ func (c *Client) PreviewManagePlan(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CancelSubscription(
 	ctx context.Context,
 	request *schematichq.CancelSubscriptionRequest,
@@ -375,6 +399,9 @@ func (c *Client) CancelSubscription(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PauseSubscription(
 	ctx context.Context,
 	request *schematichq.PauseSubscriptionRequest,
@@ -400,6 +427,9 @@ func (c *Client) PauseSubscription(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ResumeSubscription(
 	ctx context.Context,
 	request *schematichq.ResumeSubscriptionRequest,
@@ -424,6 +454,9 @@ func (c *Client) ResumeSubscription(
 //	    "subscription_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCustomerSubscriptionTrialEnd(
 	ctx context.Context,
 	// subscription_id

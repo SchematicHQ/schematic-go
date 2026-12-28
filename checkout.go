@@ -1790,9 +1790,11 @@ var (
 	companyBillingDetailsResponseDataFieldCheckoutSettings = big.NewInt(1 << 1)
 	companyBillingDetailsResponseDataFieldCustomFields     = big.NewInt(1 << 2)
 	companyBillingDetailsResponseDataFieldEmail            = big.NewInt(1 << 3)
-	companyBillingDetailsResponseDataFieldLegalName        = big.NewInt(1 << 4)
-	companyBillingDetailsResponseDataFieldPhone            = big.NewInt(1 << 5)
-	companyBillingDetailsResponseDataFieldTaxIDs           = big.NewInt(1 << 6)
+	companyBillingDetailsResponseDataFieldInvoiced         = big.NewInt(1 << 4)
+	companyBillingDetailsResponseDataFieldLegalName        = big.NewInt(1 << 5)
+	companyBillingDetailsResponseDataFieldPhone            = big.NewInt(1 << 6)
+	companyBillingDetailsResponseDataFieldPurchaseOrder    = big.NewInt(1 << 7)
+	companyBillingDetailsResponseDataFieldTaxIDs           = big.NewInt(1 << 8)
 )
 
 type CompanyBillingDetailsResponseData struct {
@@ -1800,9 +1802,13 @@ type CompanyBillingDetailsResponseData struct {
 	CheckoutSettings *CompanyBillingCheckoutSettings `json:"checkout_settings" url:"checkout_settings"`
 	CustomFields     []*CheckoutFieldWithValue       `json:"custom_fields" url:"custom_fields"`
 	Email            *string                         `json:"email,omitempty" url:"email,omitempty"`
-	LegalName        *string                         `json:"legal_name,omitempty" url:"legal_name,omitempty"`
-	Phone            *string                         `json:"phone,omitempty" url:"phone,omitempty"`
-	TaxIDs           []*CompanyTaxIDView             `json:"tax_ids" url:"tax_ids"`
+	// Whether the company has been sent an invoice, by Schematic or by Stripe. Drafts and upcoming previews don't count.
+	Invoiced  bool    `json:"invoiced" url:"invoiced"`
+	LegalName *string `json:"legal_name,omitempty" url:"legal_name,omitempty"`
+	Phone     *string `json:"phone,omitempty" url:"phone,omitempty"`
+	// The purchase order on the company's default billing profile, printed on every invoice.
+	PurchaseOrder *string             `json:"purchase_order,omitempty" url:"purchase_order,omitempty"`
+	TaxIDs        []*CompanyTaxIDView `json:"tax_ids" url:"tax_ids"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1839,6 +1845,13 @@ func (c *CompanyBillingDetailsResponseData) GetEmail() *string {
 	return c.Email
 }
 
+func (c *CompanyBillingDetailsResponseData) GetInvoiced() bool {
+	if c == nil {
+		return false
+	}
+	return c.Invoiced
+}
+
 func (c *CompanyBillingDetailsResponseData) GetLegalName() *string {
 	if c == nil {
 		return nil
@@ -1851,6 +1864,13 @@ func (c *CompanyBillingDetailsResponseData) GetPhone() *string {
 		return nil
 	}
 	return c.Phone
+}
+
+func (c *CompanyBillingDetailsResponseData) GetPurchaseOrder() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PurchaseOrder
 }
 
 func (c *CompanyBillingDetailsResponseData) GetTaxIDs() []*CompanyTaxIDView {
@@ -1904,6 +1924,13 @@ func (c *CompanyBillingDetailsResponseData) SetEmail(email *string) {
 	c.require(companyBillingDetailsResponseDataFieldEmail)
 }
 
+// SetInvoiced sets the Invoiced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsResponseData) SetInvoiced(invoiced bool) {
+	c.Invoiced = invoiced
+	c.require(companyBillingDetailsResponseDataFieldInvoiced)
+}
+
 // SetLegalName sets the LegalName field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CompanyBillingDetailsResponseData) SetLegalName(legalName *string) {
@@ -1916,6 +1943,13 @@ func (c *CompanyBillingDetailsResponseData) SetLegalName(legalName *string) {
 func (c *CompanyBillingDetailsResponseData) SetPhone(phone *string) {
 	c.Phone = phone
 	c.require(companyBillingDetailsResponseDataFieldPhone)
+}
+
+// SetPurchaseOrder sets the PurchaseOrder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsResponseData) SetPurchaseOrder(purchaseOrder *string) {
+	c.PurchaseOrder = purchaseOrder
+	c.require(companyBillingDetailsResponseDataFieldPurchaseOrder)
 }
 
 // SetTaxIDs sets the TaxIDs field and marks it as non-optional;

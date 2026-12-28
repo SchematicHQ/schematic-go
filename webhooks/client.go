@@ -59,6 +59,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListWebhookEvents(
 	ctx context.Context,
 	request *schematichq.ListWebhookEventsRequest,
@@ -81,6 +84,9 @@ func (c *Client) ListWebhookEvents(
 //	    context.TODO(),
 //	    "webhook_event_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetWebhookEvent(
 	ctx context.Context,
 	// webhook_event_id
@@ -123,6 +129,9 @@ func (c *Client) GetWebhookEvent(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountWebhookEvents(
 	ctx context.Context,
 	request *schematichq.CountWebhookEventsRequest,
@@ -156,6 +165,9 @@ func (c *Client) CountWebhookEvents(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListWebhooks(
 	ctx context.Context,
 	request *schematichq.ListWebhooksRequest,
@@ -185,6 +197,9 @@ func (c *Client) ListWebhooks(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateWebhook(
 	ctx context.Context,
 	request *schematichq.CreateWebhookRequestBody,
@@ -207,6 +222,9 @@ func (c *Client) CreateWebhook(
 //	    context.TODO(),
 //	    "webhook_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetWebhook(
 	ctx context.Context,
 	// webhook_id
@@ -232,6 +250,9 @@ func (c *Client) GetWebhook(
 //	    "webhook_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateWebhook(
 	ctx context.Context,
 	// webhook_id
@@ -257,6 +278,9 @@ func (c *Client) UpdateWebhook(
 //	    context.TODO(),
 //	    "webhook_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteWebhook(
 	ctx context.Context,
 	// webhook_id
@@ -284,6 +308,9 @@ func (c *Client) DeleteWebhook(
 //	    "webhook_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) SendTestWebhookAction(
 	ctx context.Context,
 	// webhook_id
@@ -320,6 +347,9 @@ func (c *Client) SendTestWebhookAction(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountWebhooks(
 	ctx context.Context,
 	request *schematichq.CountWebhooksRequest,

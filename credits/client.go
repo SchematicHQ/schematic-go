@@ -56,6 +56,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingCredits(
 	ctx context.Context,
 	request *schematichq.ListBillingCreditsRequest,
@@ -83,6 +86,9 @@ func (c *Client) ListBillingCredits(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateBillingCredit(
 	ctx context.Context,
 	request *schematichq.CreateBillingCreditRequestBody,
@@ -105,6 +111,9 @@ func (c *Client) CreateBillingCredit(
 //	    context.TODO(),
 //	    "credit_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetSingleBillingCredit(
 	ctx context.Context,
 	// credit_id
@@ -133,6 +142,9 @@ func (c *Client) GetSingleBillingCredit(
 //	    "credit_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateBillingCredit(
 	ctx context.Context,
 	// credit_id
@@ -158,6 +170,9 @@ func (c *Client) UpdateBillingCredit(
 //	    context.TODO(),
 //	    "credit_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) SoftDeleteBillingCredit(
 	ctx context.Context,
 	// credit_id
@@ -184,6 +199,9 @@ func (c *Client) SoftDeleteBillingCredit(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyCreditBalances(
 	ctx context.Context,
 	request *schematichq.ListCompanyCreditBalancesRequest,
@@ -216,6 +234,9 @@ func (c *Client) ListCompanyCreditBalances(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditBalanceTimeSeries(
 	ctx context.Context,
 	request *schematichq.GetCreditBalanceTimeSeriesRequest,
@@ -258,6 +279,9 @@ func (c *Client) GetCreditBalanceTimeSeries(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCreditBundles(
 	ctx context.Context,
 	request *schematichq.ListCreditBundlesRequest,
@@ -286,6 +310,9 @@ func (c *Client) ListCreditBundles(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCreditBundle(
 	ctx context.Context,
 	request *schematichq.CreateCreditBundleRequestBody,
@@ -308,6 +335,9 @@ func (c *Client) CreateCreditBundle(
 //	    context.TODO(),
 //	    "bundle_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditBundle(
 	ctx context.Context,
 	// bundle_id
@@ -336,6 +366,9 @@ func (c *Client) GetCreditBundle(
 //	    "bundle_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCreditBundleDetails(
 	ctx context.Context,
 	// bundle_id
@@ -361,6 +394,9 @@ func (c *Client) UpdateCreditBundleDetails(
 //	    context.TODO(),
 //	    "bundle_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCreditBundle(
 	ctx context.Context,
 	// bundle_id
@@ -404,6 +440,9 @@ func (c *Client) DeleteCreditBundle(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCreditBundles(
 	ctx context.Context,
 	request *schematichq.CountCreditBundlesRequest,
@@ -429,6 +468,9 @@ func (c *Client) CountCreditBundles(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyCreditOverdrafts(
 	ctx context.Context,
 	request *schematichq.ListCompanyCreditOverdraftsRequest,
@@ -455,6 +497,9 @@ func (c *Client) ListCompanyCreditOverdrafts(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) SaveCompanyCreditOverdraft(
 	ctx context.Context,
 	request *schematichq.SaveCompanyCreditOverdraftRequestBody,
@@ -478,6 +523,9 @@ func (c *Client) SaveCompanyCreditOverdraft(
 //	    "company_id",
 //	    "credit_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCompanyCreditOverdraft(
 	ctx context.Context,
 	// company_id
@@ -520,6 +568,9 @@ func (c *Client) DeleteCompanyCreditOverdraft(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingCredits(
 	ctx context.Context,
 	request *schematichq.CountBillingCreditsRequest,
@@ -547,6 +598,9 @@ func (c *Client) CountBillingCredits(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeductCompanyCredits(
 	ctx context.Context,
 	request *schematichq.DeductCompanyCreditsRequestBody,
@@ -571,6 +625,9 @@ func (c *Client) DeductCompanyCredits(
 //	    "grant_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ZeroOutGrant(
 	ctx context.Context,
 	// grant_id
@@ -602,6 +659,9 @@ func (c *Client) ZeroOutGrant(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GrantBillingCreditsToCompany(
 	ctx context.Context,
 	request *schematichq.CreateCompanyCreditGrant,
@@ -635,6 +695,9 @@ func (c *Client) GrantBillingCreditsToCompany(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCompanyGrants(
 	ctx context.Context,
 	request *schematichq.CountCompanyGrantsRequest,
@@ -668,6 +731,9 @@ func (c *Client) CountCompanyGrants(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyGrants(
 	ctx context.Context,
 	request *schematichq.ListCompanyGrantsRequest,
@@ -706,6 +772,9 @@ func (c *Client) ListCompanyGrants(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingCreditsGrants(
 	ctx context.Context,
 	request *schematichq.CountBillingCreditsGrantsRequest,
@@ -744,6 +813,9 @@ func (c *Client) CountBillingCreditsGrants(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListGrantsForCredit(
 	ctx context.Context,
 	request *schematichq.ListGrantsForCreditRequest,
@@ -771,6 +843,9 @@ func (c *Client) ListGrantsForCredit(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) AcquireCreditLease(
 	ctx context.Context,
 	request *schematichq.AcquireCreditLeaseRequestBody,
@@ -797,6 +872,9 @@ func (c *Client) AcquireCreditLease(
 //	    "lease_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ExtendCreditLease(
 	ctx context.Context,
 	// lease_id
@@ -822,6 +900,9 @@ func (c *Client) ExtendCreditLease(
 //	    context.TODO(),
 //	    "lease_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ReleaseCreditLease(
 	ctx context.Context,
 	// lease_id
@@ -877,6 +958,9 @@ func (c *Client) ReleaseCreditLease(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListBillingPlanCreditGrants(
 	ctx context.Context,
 	request *schematichq.ListBillingPlanCreditGrantsRequest,
@@ -906,6 +990,9 @@ func (c *Client) ListBillingPlanCreditGrants(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateBillingPlanCreditGrant(
 	ctx context.Context,
 	request *schematichq.CreateBillingPlanCreditGrantRequestBody,
@@ -928,6 +1015,9 @@ func (c *Client) CreateBillingPlanCreditGrant(
 //	    context.TODO(),
 //	    "plan_grant_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetSingleBillingPlanCreditGrant(
 	ctx context.Context,
 	// plan_grant_id
@@ -956,6 +1046,9 @@ func (c *Client) GetSingleBillingPlanCreditGrant(
 //	    "plan_grant_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateBillingPlanCreditGrant(
 	ctx context.Context,
 	// plan_grant_id
@@ -987,6 +1080,9 @@ func (c *Client) UpdateBillingPlanCreditGrant(
 //	    "plan_grant_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteBillingPlanCreditGrant(
 	ctx context.Context,
 	// plan_grant_id
@@ -1044,6 +1140,9 @@ func (c *Client) DeleteBillingPlanCreditGrant(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountBillingPlanCreditGrants(
 	ctx context.Context,
 	request *schematichq.CountBillingPlanCreditGrantsRequest,
@@ -1071,6 +1170,9 @@ func (c *Client) CountBillingPlanCreditGrants(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ReserveCredits(
 	ctx context.Context,
 	request *schematichq.ReserveCreditsRequestBody,
@@ -1093,6 +1195,9 @@ func (c *Client) ReserveCredits(
 //	    context.TODO(),
 //	    "reservation_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ReleaseCreditReservation(
 	ctx context.Context,
 	// reservation_id
@@ -1139,6 +1244,9 @@ func (c *Client) ReleaseCreditReservation(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCreditSpendPolicies(
 	ctx context.Context,
 	request *schematichq.ListCreditSpendPoliciesRequest,
@@ -1164,6 +1272,9 @@ func (c *Client) ListCreditSpendPolicies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCreditSpendPolicy(
 	ctx context.Context,
 	request *schematichq.CreateCreditSpendPolicyRequestBody,
@@ -1186,6 +1297,9 @@ func (c *Client) CreateCreditSpendPolicy(
 //	    context.TODO(),
 //	    "spend_policy_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditSpendPolicy(
 	ctx context.Context,
 	// spend_policy_id
@@ -1211,6 +1325,9 @@ func (c *Client) GetCreditSpendPolicy(
 //	    "spend_policy_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCreditSpendPolicy(
 	ctx context.Context,
 	// spend_policy_id
@@ -1236,6 +1353,9 @@ func (c *Client) UpdateCreditSpendPolicy(
 //	    context.TODO(),
 //	    "spend_policy_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCreditSpendPolicy(
 	ctx context.Context,
 	// spend_policy_id
@@ -1282,6 +1402,9 @@ func (c *Client) DeleteCreditSpendPolicy(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCreditSpendPolicies(
 	ctx context.Context,
 	request *schematichq.CountCreditSpendPoliciesRequest,
@@ -1315,6 +1438,9 @@ func (c *Client) CountCreditSpendPolicies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditSpendPolicyUsage(
 	ctx context.Context,
 	request *schematichq.GetCreditSpendPolicyUsageRequest,
@@ -1362,6 +1488,9 @@ func (c *Client) GetCreditSpendPolicyUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCreditEventLedger(
 	ctx context.Context,
 	request *schematichq.ListCreditEventLedgerRequest,
@@ -1384,6 +1513,9 @@ func (c *Client) ListCreditEventLedger(
 //	    context.TODO(),
 //	    "ledger_entry_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditEventLedgerEntry(
 	ctx context.Context,
 	// ledger_entry_id
@@ -1432,6 +1564,9 @@ func (c *Client) GetCreditEventLedgerEntry(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCreditEventLedger(
 	ctx context.Context,
 	request *schematichq.CountCreditEventLedgerRequest,

@@ -61,6 +61,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListLicenses(
 	ctx context.Context,
 	request *schematichq.ListLicensesRequest,
@@ -83,6 +86,9 @@ func (c *Client) ListLicenses(
 //	    context.TODO(),
 //	    "license_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetSingleLicense(
 	ctx context.Context,
 	// license_id
@@ -127,6 +133,9 @@ func (c *Client) GetSingleLicense(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountLicenses(
 	ctx context.Context,
 	request *schematichq.CountLicensesRequest,

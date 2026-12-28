@@ -23329,6 +23329,14 @@ func TestSettersBillingSettingsResponseData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetInvoiceEmailMode", func(t *testing.T) {
+		obj := &BillingSettingsResponseData{}
+		var fernTestValueInvoiceEmailMode InvoiceEmailMode
+		obj.SetInvoiceEmailMode(fernTestValueInvoiceEmailMode)
+		assert.Equal(t, fernTestValueInvoiceEmailMode, obj.InvoiceEmailMode)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetInvoiceReplyToEmail", func(t *testing.T) {
 		obj := &BillingSettingsResponseData{}
 		var fernTestValueInvoiceReplyToEmail *string
@@ -23443,6 +23451,29 @@ func TestGettersBillingSettingsResponseData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetDefaultProviderType() // Should return zero value
+	})
+
+	t.Run("GetInvoiceEmailMode", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BillingSettingsResponseData{}
+		var expected InvoiceEmailMode
+		obj.InvoiceEmailMode = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetInvoiceEmailMode(), "getter should return the property value")
+	})
+
+	t.Run("GetInvoiceEmailMode_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BillingSettingsResponseData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetInvoiceEmailMode() // Should return zero value
 	})
 
 	t.Run("GetInvoiceReplyToEmail", func(t *testing.T) {
@@ -23607,6 +23638,37 @@ func TestSettersMarkExplicitBillingSettingsResponseData(t *testing.T) {
 
 		// Act
 		obj.SetDefaultProviderType(fernTestValueDefaultProviderType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetInvoiceEmailMode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BillingSettingsResponseData{}
+		var fernTestValueInvoiceEmailMode InvoiceEmailMode
+
+		// Act
+		obj.SetInvoiceEmailMode(fernTestValueInvoiceEmailMode)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -52000,6 +52062,14 @@ func TestSettersUpdateBillingSettingsRequestBody(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetInvoiceEmailMode", func(t *testing.T) {
+		obj := &UpdateBillingSettingsRequestBody{}
+		var fernTestValueInvoiceEmailMode *InvoiceEmailMode
+		obj.SetInvoiceEmailMode(fernTestValueInvoiceEmailMode)
+		assert.Equal(t, fernTestValueInvoiceEmailMode, obj.InvoiceEmailMode)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetInvoiceReplyToEmail", func(t *testing.T) {
 		obj := &UpdateBillingSettingsRequestBody{}
 		var fernTestValueInvoiceReplyToEmail *string
@@ -52097,6 +52167,37 @@ func TestSettersMarkExplicitUpdateBillingSettingsRequestBody(t *testing.T) {
 
 		// Act
 		obj.SetDefaultProviderType(fernTestValueDefaultProviderType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetInvoiceEmailMode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &UpdateBillingSettingsRequestBody{}
+		var fernTestValueInvoiceEmailMode *InvoiceEmailMode
+
+		// Act
+		obj.SetInvoiceEmailMode(fernTestValueInvoiceEmailMode)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -62847,6 +62948,35 @@ func TestEnumInvoiceDocumentState(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewInvoiceDocumentStateFromString("credited")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumInvoiceEmailMode(t *testing.T) {
+	t.Run("NewFromString_customer", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewInvoiceEmailModeFromString("customer")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, InvoiceEmailMode("customer"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_none", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewInvoiceEmailModeFromString("none")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, InvoiceEmailMode("none"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewInvoiceEmailModeFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewInvoiceEmailModeFromString("customer")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

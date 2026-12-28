@@ -43,6 +43,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListGroupRollouts(
 	ctx context.Context,
 	request *schematichq.ListGroupRolloutsRequest,
@@ -65,6 +68,9 @@ func (c *Client) ListGroupRollouts(
 //	    context.TODO(),
 //	    "custom_plan_group_rollout_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetGroupRollout(
 	ctx context.Context,
 	// custom_plan_group_rollout_id
@@ -92,6 +98,9 @@ func (c *Client) GetGroupRollout(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CopyCustomPlan(
 	ctx context.Context,
 	// plan_id
@@ -126,6 +135,9 @@ func (c *Client) CopyCustomPlan(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewGroupRollout(
 	ctx context.Context,
 	// plan_id
@@ -157,6 +169,9 @@ func (c *Client) PreviewGroupRollout(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) StartGroupRollout(
 	ctx context.Context,
 	// plan_id

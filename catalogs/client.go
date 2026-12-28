@@ -54,6 +54,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCatalogs(
 	ctx context.Context,
 	request *schematichq.ListCatalogsRequest,
@@ -79,6 +82,9 @@ func (c *Client) ListCatalogs(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCatalog(
 	ctx context.Context,
 	request *schematichq.CreateCatalogRequestBody,
@@ -101,6 +107,9 @@ func (c *Client) CreateCatalog(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCatalog(
 	ctx context.Context,
 	// catalog_id
@@ -126,6 +135,9 @@ func (c *Client) GetCatalog(
 //	    "catalog_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCatalog(
 	ctx context.Context,
 	// catalog_id
@@ -151,6 +163,9 @@ func (c *Client) UpdateCatalog(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCatalog(
 	ctx context.Context,
 	// catalog_id
@@ -174,6 +189,9 @@ func (c *Client) DeleteCatalog(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetConfiguration(
 	ctx context.Context,
 	// catalog_id
@@ -199,6 +217,9 @@ func (c *Client) GetConfiguration(
 //	    "catalog_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateConfiguration(
 	ctx context.Context,
 	// catalog_id
@@ -224,6 +245,9 @@ func (c *Client) UpdateConfiguration(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCreditBundlesInCatalog(
 	ctx context.Context,
 	// catalog_id
@@ -248,6 +272,9 @@ func (c *Client) GetCreditBundlesInCatalog(
 //	    "catalog_id",
 //	    "credit_bundle_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) AddCreditBundle(
 	ctx context.Context,
 	// catalog_id
@@ -275,6 +302,9 @@ func (c *Client) AddCreditBundle(
 //	    "catalog_id",
 //	    "credit_bundle_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RemoveCreditBundle(
 	ctx context.Context,
 	// catalog_id
@@ -301,6 +331,9 @@ func (c *Client) RemoveCreditBundle(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetDerivedFeatures(
 	ctx context.Context,
 	// catalog_id
@@ -324,6 +357,9 @@ func (c *Client) GetDerivedFeatures(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlansInCatalog(
 	ctx context.Context,
 	// catalog_id
@@ -348,6 +384,9 @@ func (c *Client) GetPlansInCatalog(
 //	    "catalog_id",
 //	    "plan_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) AddPlan(
 	ctx context.Context,
 	// catalog_id
@@ -375,6 +414,9 @@ func (c *Client) AddPlan(
 //	    "catalog_id",
 //	    "plan_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RemovePlan(
 	ctx context.Context,
 	// catalog_id
@@ -400,6 +442,9 @@ func (c *Client) RemovePlan(
 //	_, err := client.Catalogs.GetPublicCatalog(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPublicCatalog(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -420,6 +465,9 @@ func (c *Client) GetPublicCatalog(
 //	    context.TODO(),
 //	    "catalog_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPublicCatalogByID(
 	ctx context.Context,
 	// catalog_id

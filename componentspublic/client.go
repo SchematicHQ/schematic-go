@@ -39,6 +39,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	_, err := client.Componentspublic.GetPublicPlans(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPublicPlans(
 	ctx context.Context,
 	opts ...option.RequestOption,

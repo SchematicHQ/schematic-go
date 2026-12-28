@@ -222,14 +222,20 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-go-sdk: 1.74.1
-current_generation: baa68b906dc61062858f2a496b7e9f08b498d6b4
+  - commit_sha: 263204167cbf2e8740084d63e50c6af1901b0594
+    tree_hash: 8aa93667bba8550d0a320428eee3436e28b9fb27
+    timestamp: 2026-12-28T10:02:32.723Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-go-sdk: 1.75.0
+current_generation: 263204167cbf2e8740084d63e50c6af1901b0594
 patches:
   - id: patch-c1dec125
     content_hash: sha256:9e10c5e947a6b4858cf945d6e56d6a549c72d71b692a67cbe7452d42cbd39bc7
     original_commit: c1dec12524ae4d861b313c6edb5d4c61b2b2b3a7
     original_message: "chore(deps): bump actions/setup-go from 4 to 6 (#165)"
     original_author: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
-    base_generation: baa68b906dc61062858f2a496b7e9f08b498d6b4
+    base_generation: 263204167cbf2e8740084d63e50c6af1901b0594
     files:
       - .github/workflows/ci.yml
     patch_content: |
@@ -358,7 +364,7 @@ patches:
     original_commit: e4511df9226cf032c148b85c3342f70ab65c64ff
     original_message: "chore(deps): bump actions/checkout from 4 to 7 (#257)"
     original_author: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
-    base_generation: baa68b906dc61062858f2a496b7e9f08b498d6b4
+    base_generation: 263204167cbf2e8740084d63e50c6af1901b0594
     files:
       - .github/workflows/ci.yml
     patch_content: |

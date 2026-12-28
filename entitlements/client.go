@@ -75,6 +75,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyOverrides(
 	ctx context.Context,
 	request *schematichq.ListCompanyOverridesRequest,
@@ -102,6 +105,9 @@ func (c *Client) ListCompanyOverrides(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCompanyOverride(
 	ctx context.Context,
 	request *schematichq.CreateCompanyOverrideRequestBody,
@@ -124,6 +130,9 @@ func (c *Client) CreateCompanyOverride(
 //	    context.TODO(),
 //	    "company_override_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyOverride(
 	ctx context.Context,
 	// company_override_id
@@ -151,6 +160,9 @@ func (c *Client) GetCompanyOverride(
 //	    "company_override_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateCompanyOverride(
 	ctx context.Context,
 	// company_override_id
@@ -176,6 +188,9 @@ func (c *Client) UpdateCompanyOverride(
 //	    context.TODO(),
 //	    "company_override_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCompanyOverride(
 	ctx context.Context,
 	// company_override_id
@@ -234,6 +249,9 @@ func (c *Client) DeleteCompanyOverride(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCompanyOverrides(
 	ctx context.Context,
 	request *schematichq.CountCompanyOverridesRequest,
@@ -268,6 +286,9 @@ func (c *Client) CountCompanyOverrides(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatureCompanies(
 	ctx context.Context,
 	request *schematichq.ListFeatureCompaniesRequest,
@@ -302,6 +323,9 @@ func (c *Client) ListFeatureCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFeatureCompanies(
 	ctx context.Context,
 	request *schematichq.CountFeatureCompaniesRequest,
@@ -350,6 +374,9 @@ func (c *Client) CountFeatureCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatureUsage(
 	ctx context.Context,
 	request *schematichq.ListFeatureUsageRequest,
@@ -389,6 +416,9 @@ func (c *Client) ListFeatureUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatureUsageByChildren(
 	ctx context.Context,
 	request *schematichq.ListFeatureUsageByChildrenRequest,
@@ -428,6 +458,9 @@ func (c *Client) ListFeatureUsageByChildren(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFeatureUsageByChildren(
 	ctx context.Context,
 	request *schematichq.CountFeatureUsageByChildrenRequest,
@@ -475,6 +508,9 @@ func (c *Client) CountFeatureUsageByChildren(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatureUsageHistory(
 	ctx context.Context,
 	request *schematichq.ListFeatureUsageHistoryRequest,
@@ -508,6 +544,9 @@ func (c *Client) ListFeatureUsageHistory(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetFeatureUsageTimeSeries(
 	ctx context.Context,
 	request *schematichq.GetFeatureUsageTimeSeriesRequest,
@@ -556,6 +595,9 @@ func (c *Client) GetFeatureUsageTimeSeries(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFeatureUsage(
 	ctx context.Context,
 	request *schematichq.CountFeatureUsageRequest,
@@ -590,6 +632,9 @@ func (c *Client) CountFeatureUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatureUsers(
 	ctx context.Context,
 	request *schematichq.ListFeatureUsersRequest,
@@ -624,6 +669,9 @@ func (c *Client) ListFeatureUsers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFeatureUsers(
 	ctx context.Context,
 	request *schematichq.CountFeatureUsersRequest,
@@ -689,6 +737,9 @@ func (c *Client) CountFeatureUsers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPlanEntitlements(
 	ctx context.Context,
 	request *schematichq.ListPlanEntitlementsRequest,
@@ -716,6 +767,9 @@ func (c *Client) ListPlanEntitlements(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreatePlanEntitlement(
 	ctx context.Context,
 	request *schematichq.CreatePlanEntitlementRequestBody,
@@ -738,6 +792,9 @@ func (c *Client) CreatePlanEntitlement(
 //	    context.TODO(),
 //	    "plan_entitlement_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanEntitlement(
 	ctx context.Context,
 	// plan_entitlement_id
@@ -765,6 +822,9 @@ func (c *Client) GetPlanEntitlement(
 //	    "plan_entitlement_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdatePlanEntitlement(
 	ctx context.Context,
 	// plan_entitlement_id
@@ -790,6 +850,9 @@ func (c *Client) UpdatePlanEntitlement(
 //	    context.TODO(),
 //	    "plan_entitlement_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeletePlanEntitlement(
 	ctx context.Context,
 	// plan_entitlement_id
@@ -820,6 +883,9 @@ func (c *Client) DeletePlanEntitlement(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertPlanEntitlementForBillingProduct(
 	ctx context.Context,
 	request *schematichq.CreateBillingLinkedPlanEntitlementRequestBody,
@@ -885,6 +951,9 @@ func (c *Client) UpsertPlanEntitlementForBillingProduct(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountPlanEntitlements(
 	ctx context.Context,
 	request *schematichq.CountPlanEntitlementsRequest,
@@ -911,6 +980,9 @@ func (c *Client) CountPlanEntitlements(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DuplicatePlanEntitlements(
 	ctx context.Context,
 	request *schematichq.DuplicatePlanEntitlementsRequestBody,
@@ -938,6 +1010,9 @@ func (c *Client) DuplicatePlanEntitlements(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetFeatureUsageByCompany(
 	ctx context.Context,
 	request *schematichq.GetFeatureUsageByCompanyRequest,
@@ -976,6 +1051,9 @@ func (c *Client) GetFeatureUsageByCompany(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetUserUsageByCompany(
 	ctx context.Context,
 	request *schematichq.GetUserUsageByCompanyRequest,
@@ -1011,6 +1089,9 @@ func (c *Client) GetUserUsageByCompany(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyUserUsageMetrics(
 	ctx context.Context,
 	request *schematichq.GetCompanyUserUsageMetricsRequest,
@@ -1057,6 +1138,9 @@ func (c *Client) GetCompanyUserUsageMetrics(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyUserUsage(
 	ctx context.Context,
 	request *schematichq.ListCompanyUserUsageRequest,
@@ -1103,6 +1187,9 @@ func (c *Client) ListCompanyUserUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCompanyUserUsage(
 	ctx context.Context,
 	request *schematichq.CountCompanyUserUsageRequest,
@@ -1139,6 +1226,9 @@ func (c *Client) CountCompanyUserUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetUserUsageDetail(
 	ctx context.Context,
 	request *schematichq.GetUserUsageDetailRequest,

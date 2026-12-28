@@ -57,6 +57,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListAccountMembers(
 	ctx context.Context,
 	request *schematichq.ListAccountMembersRequest,
@@ -79,6 +82,9 @@ func (c *Client) ListAccountMembers(
 //	    context.TODO(),
 //	    "account_member_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetAccountMember(
 	ctx context.Context,
 	// account_member_id
@@ -119,6 +125,9 @@ func (c *Client) GetAccountMember(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountAccountMembers(
 	ctx context.Context,
 	request *schematichq.CountAccountMembersRequest,
@@ -153,6 +162,9 @@ func (c *Client) CountAccountMembers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListAPIKeys(
 	ctx context.Context,
 	request *schematichq.ListAPIKeysRequest,
@@ -175,6 +187,9 @@ func (c *Client) ListAPIKeys(
 //	    context.TODO(),
 //	    "api_key_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetAPIKey(
 	ctx context.Context,
 	// api_key_id
@@ -210,6 +225,9 @@ func (c *Client) GetAPIKey(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountAPIKeys(
 	ctx context.Context,
 	request *schematichq.CountAPIKeysRequest,
@@ -263,6 +281,9 @@ func (c *Client) CountAPIKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListAuditLogs(
 	ctx context.Context,
 	request *schematichq.ListAuditLogsRequest,
@@ -285,6 +306,9 @@ func (c *Client) ListAuditLogs(
 //	    context.TODO(),
 //	    "audit_log_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetAuditLog(
 	ctx context.Context,
 	// audit_log_id
@@ -339,6 +363,9 @@ func (c *Client) GetAuditLog(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountAuditLogs(
 	ctx context.Context,
 	request *schematichq.CountAuditLogsRequest,
@@ -374,6 +401,9 @@ func (c *Client) CountAuditLogs(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListEnvironments(
 	ctx context.Context,
 	request *schematichq.ListEnvironmentsRequest,
@@ -396,6 +426,9 @@ func (c *Client) ListEnvironments(
 //	    context.TODO(),
 //	    "environment_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEnvironment(
 	ctx context.Context,
 	// environment_id
@@ -418,6 +451,9 @@ func (c *Client) GetEnvironment(
 //	_, err := client.Accounts.GetOnboardingState(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetOnboardingState(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -439,6 +475,9 @@ func (c *Client) GetOnboardingState(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateOnboardingState(
 	ctx context.Context,
 	request *schematichq.UpdateOnboardingStateRequestBody,
@@ -460,6 +499,9 @@ func (c *Client) UpdateOnboardingState(
 //	_, err := client.Accounts.Quickstart(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) Quickstart(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -479,6 +521,9 @@ func (c *Client) Quickstart(
 //	_, err := client.Accounts.GetWhoAmI(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetWhoAmI(
 	ctx context.Context,
 	opts ...option.RequestOption,

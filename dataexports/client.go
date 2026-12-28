@@ -51,6 +51,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListDataExports(
 	ctx context.Context,
 	request *schematichq.ListDataExportsRequest,
@@ -77,6 +80,9 @@ func (c *Client) ListDataExports(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateDataExport(
 	ctx context.Context,
 	request *schematichq.CreateDataExportRequestBody,
@@ -99,6 +105,9 @@ func (c *Client) CreateDataExport(
 //	    context.TODO(),
 //	    "data_export_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetDataExport(
 	ctx context.Context,
 	// data_export_id
@@ -122,6 +131,9 @@ func (c *Client) GetDataExport(
 //	    context.TODO(),
 //	    "data_export_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetDataExportArtifact(
 	ctx context.Context,
 	// data_export_id

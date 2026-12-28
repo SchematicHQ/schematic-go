@@ -11587,9 +11587,11 @@ var (
 	companyBillingDetailsViewFieldCheckoutSettings = big.NewInt(1 << 1)
 	companyBillingDetailsViewFieldCustomFields     = big.NewInt(1 << 2)
 	companyBillingDetailsViewFieldEmail            = big.NewInt(1 << 3)
-	companyBillingDetailsViewFieldLegalName        = big.NewInt(1 << 4)
-	companyBillingDetailsViewFieldPhone            = big.NewInt(1 << 5)
-	companyBillingDetailsViewFieldTaxIDs           = big.NewInt(1 << 6)
+	companyBillingDetailsViewFieldInvoiced         = big.NewInt(1 << 4)
+	companyBillingDetailsViewFieldLegalName        = big.NewInt(1 << 5)
+	companyBillingDetailsViewFieldPhone            = big.NewInt(1 << 6)
+	companyBillingDetailsViewFieldPurchaseOrder    = big.NewInt(1 << 7)
+	companyBillingDetailsViewFieldTaxIDs           = big.NewInt(1 << 8)
 )
 
 type CompanyBillingDetailsView struct {
@@ -11597,9 +11599,13 @@ type CompanyBillingDetailsView struct {
 	CheckoutSettings *CompanyBillingCheckoutSettings `json:"checkout_settings" url:"checkout_settings"`
 	CustomFields     []*CheckoutFieldWithValue       `json:"custom_fields" url:"custom_fields"`
 	Email            *string                         `json:"email,omitempty" url:"email,omitempty"`
-	LegalName        *string                         `json:"legal_name,omitempty" url:"legal_name,omitempty"`
-	Phone            *string                         `json:"phone,omitempty" url:"phone,omitempty"`
-	TaxIDs           []*CompanyTaxIDView             `json:"tax_ids" url:"tax_ids"`
+	// Whether the company has been sent an invoice, by Schematic or by Stripe. Drafts and upcoming previews don't count.
+	Invoiced  bool    `json:"invoiced" url:"invoiced"`
+	LegalName *string `json:"legal_name,omitempty" url:"legal_name,omitempty"`
+	Phone     *string `json:"phone,omitempty" url:"phone,omitempty"`
+	// The purchase order on the company's default billing profile, printed on every invoice.
+	PurchaseOrder *string             `json:"purchase_order,omitempty" url:"purchase_order,omitempty"`
+	TaxIDs        []*CompanyTaxIDView `json:"tax_ids" url:"tax_ids"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -11636,6 +11642,13 @@ func (c *CompanyBillingDetailsView) GetEmail() *string {
 	return c.Email
 }
 
+func (c *CompanyBillingDetailsView) GetInvoiced() bool {
+	if c == nil {
+		return false
+	}
+	return c.Invoiced
+}
+
 func (c *CompanyBillingDetailsView) GetLegalName() *string {
 	if c == nil {
 		return nil
@@ -11648,6 +11661,13 @@ func (c *CompanyBillingDetailsView) GetPhone() *string {
 		return nil
 	}
 	return c.Phone
+}
+
+func (c *CompanyBillingDetailsView) GetPurchaseOrder() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PurchaseOrder
 }
 
 func (c *CompanyBillingDetailsView) GetTaxIDs() []*CompanyTaxIDView {
@@ -11701,6 +11721,13 @@ func (c *CompanyBillingDetailsView) SetEmail(email *string) {
 	c.require(companyBillingDetailsViewFieldEmail)
 }
 
+// SetInvoiced sets the Invoiced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsView) SetInvoiced(invoiced bool) {
+	c.Invoiced = invoiced
+	c.require(companyBillingDetailsViewFieldInvoiced)
+}
+
 // SetLegalName sets the LegalName field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CompanyBillingDetailsView) SetLegalName(legalName *string) {
@@ -11713,6 +11740,13 @@ func (c *CompanyBillingDetailsView) SetLegalName(legalName *string) {
 func (c *CompanyBillingDetailsView) SetPhone(phone *string) {
 	c.Phone = phone
 	c.require(companyBillingDetailsViewFieldPhone)
+}
+
+// SetPurchaseOrder sets the PurchaseOrder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyBillingDetailsView) SetPurchaseOrder(purchaseOrder *string) {
+	c.PurchaseOrder = purchaseOrder
+	c.require(companyBillingDetailsViewFieldPurchaseOrder)
 }
 
 // SetTaxIDs sets the TaxIDs field and marks it as non-optional;
@@ -21937,8 +21971,8 @@ var (
 )
 
 type CreditsCreditPurchaseSuccess struct {
-	BundleID   string                        `json:"bundle_id" url:"bundle_id"`
-	BundleName string                        `json:"bundle_name" url:"bundle_name"`
+	BundleID   *string                       `json:"bundle_id,omitempty" url:"bundle_id,omitempty"`
+	BundleName *string                       `json:"bundle_name,omitempty" url:"bundle_name,omitempty"`
 	Company    *CreditsWebhookCompanySummary `json:"company,omitempty" url:"company,omitempty"`
 	Credit     *CreditsWebhookCreditSummary  `json:"credit,omitempty" url:"credit,omitempty"`
 	GrantIDs   []string                      `json:"grant_ids" url:"grant_ids"`
@@ -21951,16 +21985,16 @@ type CreditsCreditPurchaseSuccess struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *CreditsCreditPurchaseSuccess) GetBundleID() string {
+func (c *CreditsCreditPurchaseSuccess) GetBundleID() *string {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.BundleID
 }
 
-func (c *CreditsCreditPurchaseSuccess) GetBundleName() string {
+func (c *CreditsCreditPurchaseSuccess) GetBundleName() *string {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.BundleName
 }
@@ -22011,14 +22045,14 @@ func (c *CreditsCreditPurchaseSuccess) require(field *big.Int) {
 
 // SetBundleID sets the BundleID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreditsCreditPurchaseSuccess) SetBundleID(bundleID string) {
+func (c *CreditsCreditPurchaseSuccess) SetBundleID(bundleID *string) {
 	c.BundleID = bundleID
 	c.require(creditsCreditPurchaseSuccessFieldBundleID)
 }
 
 // SetBundleName sets the BundleName field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreditsCreditPurchaseSuccess) SetBundleName(bundleName string) {
+func (c *CreditsCreditPurchaseSuccess) SetBundleName(bundleName *string) {
 	c.BundleName = bundleName
 	c.require(creditsCreditPurchaseSuccessFieldBundleName)
 }

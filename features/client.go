@@ -72,6 +72,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFeatures(
 	ctx context.Context,
 	request *schematichq.ListFeaturesRequest,
@@ -99,6 +102,9 @@ func (c *Client) ListFeatures(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateFeature(
 	ctx context.Context,
 	request *schematichq.CreateFeatureRequestBody,
@@ -121,6 +127,9 @@ func (c *Client) CreateFeature(
 //	    context.TODO(),
 //	    "feature_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetFeature(
 	ctx context.Context,
 	// feature_id
@@ -146,6 +155,9 @@ func (c *Client) GetFeature(
 //	    "feature_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateFeature(
 	ctx context.Context,
 	// feature_id
@@ -171,6 +183,9 @@ func (c *Client) UpdateFeature(
 //	    context.TODO(),
 //	    "feature_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteFeature(
 	ctx context.Context,
 	// feature_id
@@ -201,6 +216,9 @@ func (c *Client) DeleteFeature(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertFeatureForBillingProduct(
 	ctx context.Context,
 	request *schematichq.CreateBillingLinkedFeatureRequestBody,
@@ -255,6 +273,9 @@ func (c *Client) UpsertFeatureForBillingProduct(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFeatures(
 	ctx context.Context,
 	request *schematichq.CountFeaturesRequest,
@@ -296,6 +317,9 @@ func (c *Client) CountFeatures(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListFlags(
 	ctx context.Context,
 	request *schematichq.ListFlagsRequest,
@@ -326,6 +350,9 @@ func (c *Client) ListFlags(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateFlag(
 	ctx context.Context,
 	request *schematichq.CreateFlagRequestBody,
@@ -348,6 +375,9 @@ func (c *Client) CreateFlag(
 //	    context.TODO(),
 //	    "flag_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetFlag(
 	ctx context.Context,
 	// flag_id
@@ -380,6 +410,9 @@ func (c *Client) GetFlag(
 //	    "flag_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateFlag(
 	ctx context.Context,
 	// flag_id
@@ -405,6 +438,9 @@ func (c *Client) UpdateFlag(
 //	    context.TODO(),
 //	    "flag_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteFlag(
 	ctx context.Context,
 	// flag_id
@@ -460,6 +496,9 @@ func (c *Client) DeleteFlag(
 //	    "flag_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateFlagRules(
 	ctx context.Context,
 	// flag_id
@@ -487,6 +526,9 @@ func (c *Client) UpdateFlagRules(
 //	    "key",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CheckFlag(
 	ctx context.Context,
 	// key
@@ -514,6 +556,9 @@ func (c *Client) CheckFlag(
 //	    "key",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CheckAndReserveFlag(
 	ctx context.Context,
 	// key
@@ -540,6 +585,9 @@ func (c *Client) CheckAndReserveFlag(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CheckFlags(
 	ctx context.Context,
 	request *schematichq.CheckFlagRequestBody,
@@ -567,6 +615,9 @@ func (c *Client) CheckFlags(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CheckFlagsBulk(
 	ctx context.Context,
 	request *schematichq.CheckFlagsBulkRequestBody,
@@ -608,6 +659,9 @@ func (c *Client) CheckFlagsBulk(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountFlags(
 	ctx context.Context,
 	request *schematichq.CountFlagsRequest,

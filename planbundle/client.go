@@ -55,6 +55,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCustomPlanBundle(
 	ctx context.Context,
 	request *schematichq.CreateCustomPlanBundleRequestBody,
@@ -88,6 +91,9 @@ func (c *Client) CreateCustomPlanBundle(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreatePlanBundle(
 	ctx context.Context,
 	request *schematichq.CreatePlanBundleRequestBody,
@@ -121,6 +127,9 @@ func (c *Client) CreatePlanBundle(
 //	    "plan_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdatePlanBundle(
 	ctx context.Context,
 	// plan_id

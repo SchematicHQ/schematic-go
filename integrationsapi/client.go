@@ -40,6 +40,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    "integration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RunIntegration(
 	ctx context.Context,
 	// integration_id
@@ -69,6 +72,9 @@ func (c *Client) RunIntegration(
 //	    "integration_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RunIntegrationPartial(
 	ctx context.Context,
 	// integration_id
@@ -115,6 +121,9 @@ func (c *Client) RunIntegrationPartial(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListIntegrations(
 	ctx context.Context,
 	request *schematichq.ListIntegrationsRequest,
@@ -137,6 +146,9 @@ func (c *Client) ListIntegrations(
 //	    context.TODO(),
 //	    "type",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetIntegrationWebhookURL(
 	ctx context.Context,
 	// type
@@ -163,6 +175,9 @@ func (c *Client) GetIntegrationWebhookURL(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) InstallIntegration(
 	ctx context.Context,
 	request *schematichq.InstallIntegrationRequestBody,
@@ -188,6 +203,9 @@ func (c *Client) InstallIntegration(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) StartDataImport(
 	ctx context.Context,
 	request *schematichq.StartDataImportRequestBody,
@@ -209,6 +227,9 @@ func (c *Client) StartDataImport(
 //	_, err := client.Integrationsapi.LoadSampleDataSet(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) LoadSampleDataSet(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -230,6 +251,9 @@ func (c *Client) LoadSampleDataSet(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) SetStripePaymentsOnly(
 	ctx context.Context,
 	request *schematichq.SetStripePaymentsOnlyRequestBody,
@@ -251,6 +275,9 @@ func (c *Client) SetStripePaymentsOnly(
 //	_, err := client.Integrationsapi.GetStripeSandboxClaimLink(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetStripeSandboxClaimLink(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -270,6 +297,9 @@ func (c *Client) GetStripeSandboxClaimLink(
 //	_, err := client.Integrationsapi.GetStripeSandboxKeys(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetStripeSandboxKeys(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -293,6 +323,9 @@ func (c *Client) GetStripeSandboxKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ClaimStripeSandboxKeys(
 	ctx context.Context,
 	request *schematichq.ClaimStripeSandboxKeysRequestBody,
@@ -318,6 +351,9 @@ func (c *Client) ClaimStripeSandboxKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) AssumeStripeInstalled(
 	ctx context.Context,
 	request *schematichq.InstallIntegrationRequestBody,
@@ -343,6 +379,9 @@ func (c *Client) AssumeStripeInstalled(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) InstallStripe(
 	ctx context.Context,
 	request *schematichq.InstallIntegrationRequestBody,
@@ -368,6 +407,9 @@ func (c *Client) InstallStripe(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) InstallStripeClaimableSandbox(
 	ctx context.Context,
 	request *schematichq.InstallStripeSandboxRequestBody,
@@ -389,6 +431,9 @@ func (c *Client) InstallStripeClaimableSandbox(
 //	_, err := client.Integrationsapi.ListStripeSandboxCountries(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListStripeSandboxCountries(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -409,6 +454,9 @@ func (c *Client) ListStripeSandboxCountries(
 //	    context.TODO(),
 //	    "integration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UninstallIntegration(
 	ctx context.Context,
 	// integration_id
@@ -431,6 +479,9 @@ func (c *Client) UninstallIntegration(
 //	_, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetZuoraCalloutSigningSecret(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -451,6 +502,9 @@ func (c *Client) GetZuoraCalloutSigningSecret(
 //	    context.TODO(),
 //	    "event",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteZuoraCallout(
 	ctx context.Context,
 	// event
@@ -475,6 +529,9 @@ func (c *Client) DeleteZuoraCallout(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RetryZuoraCalloutSetup(
 	ctx context.Context,
 	request *schematichq.RetryZuoraCalloutSetupRequestBody,
@@ -505,6 +562,9 @@ func (c *Client) RetryZuoraCalloutSetup(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListZuoraCreditBundleMappings(
 	ctx context.Context,
 	request *schematichq.ListZuoraCreditBundleMappingsRequest,
@@ -531,6 +591,9 @@ func (c *Client) ListZuoraCreditBundleMappings(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertZuoraCreditBundleMapping(
 	ctx context.Context,
 	request *schematichq.UpsertZuoraCreditBundleMappingRequestBody,
@@ -553,6 +616,9 @@ func (c *Client) UpsertZuoraCreditBundleMapping(
 //	    context.TODO(),
 //	    "mapping_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteZuoraCreditBundleMapping(
 	ctx context.Context,
 	// mapping_id
@@ -575,6 +641,9 @@ func (c *Client) DeleteZuoraCreditBundleMapping(
 //	_, err := client.Integrationsapi.GetZuoraConnectionHealth(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetZuoraConnectionHealth(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -594,6 +663,9 @@ func (c *Client) GetZuoraConnectionHealth(
 //	_, err := client.Integrationsapi.GetZuoraNotifications(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetZuoraNotifications(
 	ctx context.Context,
 	opts ...option.RequestOption,

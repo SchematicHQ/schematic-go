@@ -31712,6 +31712,14 @@ func TestSettersCompanyBillingDetailsView(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetInvoiced", func(t *testing.T) {
+		obj := &CompanyBillingDetailsView{}
+		var fernTestValueInvoiced bool
+		obj.SetInvoiced(fernTestValueInvoiced)
+		assert.Equal(t, fernTestValueInvoiced, obj.Invoiced)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetLegalName", func(t *testing.T) {
 		obj := &CompanyBillingDetailsView{}
 		var fernTestValueLegalName *string
@@ -31725,6 +31733,14 @@ func TestSettersCompanyBillingDetailsView(t *testing.T) {
 		var fernTestValuePhone *string
 		obj.SetPhone(fernTestValuePhone)
 		assert.Equal(t, fernTestValuePhone, obj.Phone)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetPurchaseOrder", func(t *testing.T) {
+		obj := &CompanyBillingDetailsView{}
+		var fernTestValuePurchaseOrder *string
+		obj.SetPurchaseOrder(fernTestValuePurchaseOrder)
+		assert.Equal(t, fernTestValuePurchaseOrder, obj.PurchaseOrder)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -31871,6 +31887,29 @@ func TestGettersCompanyBillingDetailsView(t *testing.T) {
 		_ = obj.GetEmail() // Should return zero value
 	})
 
+	t.Run("GetInvoiced", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyBillingDetailsView{}
+		var expected bool
+		obj.Invoiced = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetInvoiced(), "getter should return the property value")
+	})
+
+	t.Run("GetInvoiced_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CompanyBillingDetailsView
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetInvoiced() // Should return zero value
+	})
+
 	t.Run("GetLegalName", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -31935,6 +31974,39 @@ func TestGettersCompanyBillingDetailsView(t *testing.T) {
 			}
 		}()
 		_ = obj.GetPhone() // Should return zero value
+	})
+
+	t.Run("GetPurchaseOrder", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyBillingDetailsView{}
+		var expected *string
+		obj.PurchaseOrder = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPurchaseOrder(), "getter should return the property value")
+	})
+
+	t.Run("GetPurchaseOrder_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyBillingDetailsView{}
+		obj.PurchaseOrder = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetPurchaseOrder(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetPurchaseOrder_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CompanyBillingDetailsView
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPurchaseOrder() // Should return zero value
 	})
 
 	t.Run("GetTaxIDs", func(t *testing.T) {
@@ -32097,6 +32169,37 @@ func TestSettersMarkExplicitCompanyBillingDetailsView(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetInvoiced_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyBillingDetailsView{}
+		var fernTestValueInvoiced bool
+
+		// Act
+		obj.SetInvoiced(fernTestValueInvoiced)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetLegalName_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -32136,6 +32239,37 @@ func TestSettersMarkExplicitCompanyBillingDetailsView(t *testing.T) {
 
 		// Act
 		obj.SetPhone(fernTestValuePhone)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetPurchaseOrder_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CompanyBillingDetailsView{}
+		var fernTestValuePurchaseOrder *string
+
+		// Act
+		obj.SetPurchaseOrder(fernTestValuePurchaseOrder)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -62237,7 +62371,7 @@ func TestSettersMarkExplicitCreditsAutoTopupSuccess(t *testing.T) {
 func TestSettersCreditsCreditPurchaseSuccess(t *testing.T) {
 	t.Run("SetBundleID", func(t *testing.T) {
 		obj := &CreditsCreditPurchaseSuccess{}
-		var fernTestValueBundleID string
+		var fernTestValueBundleID *string
 		obj.SetBundleID(fernTestValueBundleID)
 		assert.Equal(t, fernTestValueBundleID, obj.BundleID)
 		assert.NotNil(t, obj.explicitFields)
@@ -62245,7 +62379,7 @@ func TestSettersCreditsCreditPurchaseSuccess(t *testing.T) {
 
 	t.Run("SetBundleName", func(t *testing.T) {
 		obj := &CreditsCreditPurchaseSuccess{}
-		var fernTestValueBundleName string
+		var fernTestValueBundleName *string
 		obj.SetBundleName(fernTestValueBundleName)
 		assert.Equal(t, fernTestValueBundleName, obj.BundleName)
 		assert.NotNil(t, obj.explicitFields)
@@ -62290,11 +62424,21 @@ func TestGettersCreditsCreditPurchaseSuccess(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreditsCreditPurchaseSuccess{}
-		var expected string
+		var expected *string
 		obj.BundleID = expected
 
 		// Act & Assert
 		assert.Equal(t, expected, obj.GetBundleID(), "getter should return the property value")
+	})
+
+	t.Run("GetBundleID_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreditsCreditPurchaseSuccess{}
+		obj.BundleID = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetBundleID(), "getter should return nil when property is nil")
 	})
 
 	t.Run("GetBundleID_NilReceiver", func(t *testing.T) {
@@ -62313,11 +62457,21 @@ func TestGettersCreditsCreditPurchaseSuccess(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreditsCreditPurchaseSuccess{}
-		var expected string
+		var expected *string
 		obj.BundleName = expected
 
 		// Act & Assert
 		assert.Equal(t, expected, obj.GetBundleName(), "getter should return the property value")
+	})
+
+	t.Run("GetBundleName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CreditsCreditPurchaseSuccess{}
+		obj.BundleName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetBundleName(), "getter should return nil when property is nil")
 	})
 
 	t.Run("GetBundleName_NilReceiver", func(t *testing.T) {
@@ -62461,7 +62615,7 @@ func TestSettersMarkExplicitCreditsCreditPurchaseSuccess(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreditsCreditPurchaseSuccess{}
-		var fernTestValueBundleID string
+		var fernTestValueBundleID *string
 
 		// Act
 		obj.SetBundleID(fernTestValueBundleID)
@@ -62492,7 +62646,7 @@ func TestSettersMarkExplicitCreditsCreditPurchaseSuccess(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreditsCreditPurchaseSuccess{}
-		var fernTestValueBundleName string
+		var fernTestValueBundleName *string
 
 		// Act
 		obj.SetBundleName(fernTestValueBundleName)

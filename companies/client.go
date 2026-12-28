@@ -123,6 +123,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanies(
 	ctx context.Context,
 	request *schematichq.ListCompaniesRequest,
@@ -150,6 +153,9 @@ func (c *Client) ListCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertCompany(
 	ctx context.Context,
 	request *schematichq.UpsertCompanyRequestBody,
@@ -172,6 +178,9 @@ func (c *Client) UpsertCompany(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompany(
 	ctx context.Context,
 	// company_id
@@ -204,6 +213,9 @@ func (c *Client) GetCompany(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCompany(
 	ctx context.Context,
 	// company_id
@@ -242,6 +254,9 @@ func (c *Client) DeleteCompany(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyInferenceCost(
 	ctx context.Context,
 	// company_id
@@ -283,6 +298,9 @@ func (c *Client) GetCompanyInferenceCost(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyInferenceUsage(
 	ctx context.Context,
 	// company_id
@@ -310,6 +328,9 @@ func (c *Client) GetCompanyInferenceUsage(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) SetCompanyParent(
 	ctx context.Context,
 	// company_id
@@ -335,6 +356,9 @@ func (c *Client) SetCompanyParent(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ClearCompanyParent(
 	ctx context.Context,
 	// company_id
@@ -441,6 +465,9 @@ func (c *Client) ClearCompanyParent(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCompanies(
 	ctx context.Context,
 	request *schematichq.CountCompaniesRequest,
@@ -468,6 +495,9 @@ func (c *Client) CountCompanies(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateCompany(
 	ctx context.Context,
 	request *schematichq.UpsertCompanyRequestBody,
@@ -495,6 +525,9 @@ func (c *Client) CreateCompany(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCompanyByKeys(
 	ctx context.Context,
 	request *schematichq.KeysRequestBody,
@@ -528,6 +561,9 @@ func (c *Client) DeleteCompanyByKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) LookupCompany(
 	ctx context.Context,
 	request *schematichq.LookupCompanyRequest,
@@ -553,6 +589,9 @@ func (c *Client) LookupCompany(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetCompanyBillingEntity(
 	ctx context.Context,
 	request *schematichq.GetCompanyBillingEntityRequest,
@@ -575,6 +614,9 @@ func (c *Client) GetCompanyBillingEntity(
 //	    context.TODO(),
 //	    "company_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetBillingEntitySettings(
 	ctx context.Context,
 	// company_id
@@ -600,6 +642,9 @@ func (c *Client) GetBillingEntitySettings(
 //	    "company_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateBillingEntitySettings(
 	ctx context.Context,
 	// company_id
@@ -628,6 +673,9 @@ func (c *Client) UpdateBillingEntitySettings(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetBillingEntityChildSubscriptions(
 	ctx context.Context,
 	request *schematichq.GetBillingEntityChildSubscriptionsRequest,
@@ -664,6 +712,9 @@ func (c *Client) GetBillingEntityChildSubscriptions(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyMemberships(
 	ctx context.Context,
 	request *schematichq.ListCompanyMembershipsRequest,
@@ -690,6 +741,9 @@ func (c *Client) ListCompanyMemberships(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetOrCreateCompanyMembership(
 	ctx context.Context,
 	request *schematichq.GetOrCreateCompanyMembershipRequestBody,
@@ -712,6 +766,9 @@ func (c *Client) GetOrCreateCompanyMembership(
 //	    context.TODO(),
 //	    "company_membership_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteCompanyMembership(
 	ctx context.Context,
 	// company_membership_id
@@ -751,6 +808,9 @@ func (c *Client) DeleteCompanyMembership(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetActiveCompanySubscription(
 	ctx context.Context,
 	request *schematichq.GetActiveCompanySubscriptionRequest,
@@ -779,6 +839,9 @@ func (c *Client) GetActiveCompanySubscription(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertCompanyTrait(
 	ctx context.Context,
 	request *schematichq.UpsertTraitRequestBody,
@@ -818,6 +881,9 @@ func (c *Client) UpsertCompanyTrait(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListEntityKeyDefinitions(
 	ctx context.Context,
 	request *schematichq.ListEntityKeyDefinitionsRequest,
@@ -840,6 +906,9 @@ func (c *Client) ListEntityKeyDefinitions(
 //	    context.TODO(),
 //	    "entity_key_definition_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteEntityKeyDefinition(
 	ctx context.Context,
 	// entity_key_definition_id
@@ -880,6 +949,9 @@ func (c *Client) DeleteEntityKeyDefinition(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountEntityKeyDefinitions(
 	ctx context.Context,
 	request *schematichq.CountEntityKeyDefinitionsRequest,
@@ -914,6 +986,9 @@ func (c *Client) CountEntityKeyDefinitions(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountEntityKeys(
 	ctx context.Context,
 	request *schematichq.CountEntityKeysRequest,
@@ -957,6 +1032,9 @@ func (c *Client) CountEntityKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListEntityTraitDefinitions(
 	ctx context.Context,
 	request *schematichq.ListEntityTraitDefinitionsRequest,
@@ -986,6 +1064,9 @@ func (c *Client) ListEntityTraitDefinitions(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetOrCreateEntityTraitDefinition(
 	ctx context.Context,
 	request *schematichq.CreateEntityTraitDefinitionRequestBody,
@@ -1008,6 +1089,9 @@ func (c *Client) GetOrCreateEntityTraitDefinition(
 //	    context.TODO(),
 //	    "entity_trait_definition_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEntityTraitDefinition(
 	ctx context.Context,
 	// entity_trait_definition_id
@@ -1035,6 +1119,9 @@ func (c *Client) GetEntityTraitDefinition(
 //	    "entity_trait_definition_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateEntityTraitDefinition(
 	ctx context.Context,
 	// entity_trait_definition_id
@@ -1060,6 +1147,9 @@ func (c *Client) UpdateEntityTraitDefinition(
 //	    context.TODO(),
 //	    "entity_trait_definition_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteEntityTraitDefinition(
 	ctx context.Context,
 	// entity_trait_definition_id
@@ -1083,6 +1173,9 @@ func (c *Client) DeleteEntityTraitDefinition(
 //	    context.TODO(),
 //	    "entity_trait_definition_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEntityTraitDefinitionUsage(
 	ctx context.Context,
 	// entity_trait_definition_id
@@ -1127,6 +1220,9 @@ func (c *Client) GetEntityTraitDefinitionUsage(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountEntityTraitDefinitions(
 	ctx context.Context,
 	request *schematichq.CountEntityTraitDefinitionsRequest,
@@ -1161,6 +1257,9 @@ func (c *Client) CountEntityTraitDefinitions(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEntityTraitValues(
 	ctx context.Context,
 	request *schematichq.GetEntityTraitValuesRequest,
@@ -1195,6 +1294,9 @@ func (c *Client) GetEntityTraitValues(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountEntityTraits(
 	ctx context.Context,
 	request *schematichq.CountEntityTraitsRequest,
@@ -1235,6 +1337,9 @@ func (c *Client) CountEntityTraits(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPlanChanges(
 	ctx context.Context,
 	request *schematichq.ListPlanChangesRequest,
@@ -1257,6 +1362,9 @@ func (c *Client) ListPlanChanges(
 //	    context.TODO(),
 //	    "plan_change_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanChange(
 	ctx context.Context,
 	// plan_change_id
@@ -1304,6 +1412,9 @@ func (c *Client) GetPlanChange(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListPlanTraits(
 	ctx context.Context,
 	request *schematichq.ListPlanTraitsRequest,
@@ -1326,6 +1437,9 @@ func (c *Client) ListPlanTraits(
 //	    context.TODO(),
 //	    "plan_trait_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetPlanTrait(
 	ctx context.Context,
 	// plan_trait_id
@@ -1359,6 +1473,9 @@ func (c *Client) GetPlanTrait(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdatePlanTraitsBulk(
 	ctx context.Context,
 	request *schematichq.UpdatePlanTraitBulkRequestBody,
@@ -1405,6 +1522,9 @@ func (c *Client) UpdatePlanTraitsBulk(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountPlanTraits(
 	ctx context.Context,
 	request *schematichq.CountPlanTraitsRequest,
@@ -1433,6 +1553,9 @@ func (c *Client) CountPlanTraits(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertUserTrait(
 	ctx context.Context,
 	request *schematichq.UpsertTraitRequestBody,
@@ -1481,6 +1604,9 @@ func (c *Client) UpsertUserTrait(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListUsers(
 	ctx context.Context,
 	request *schematichq.ListUsersRequest,
@@ -1508,6 +1634,9 @@ func (c *Client) ListUsers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertUser(
 	ctx context.Context,
 	request *schematichq.UpsertUserRequestBody,
@@ -1530,6 +1659,9 @@ func (c *Client) UpsertUser(
 //	    context.TODO(),
 //	    "user_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetUser(
 	ctx context.Context,
 	// user_id
@@ -1553,6 +1685,9 @@ func (c *Client) GetUser(
 //	    context.TODO(),
 //	    "user_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteUser(
 	ctx context.Context,
 	// user_id
@@ -1598,6 +1733,9 @@ func (c *Client) DeleteUser(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountUsers(
 	ctx context.Context,
 	request *schematichq.CountUsersRequest,
@@ -1625,6 +1763,9 @@ func (c *Client) CountUsers(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateUser(
 	ctx context.Context,
 	request *schematichq.UpsertUserRequestBody,
@@ -1652,6 +1793,9 @@ func (c *Client) CreateUser(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteUserByKeys(
 	ctx context.Context,
 	request *schematichq.KeysRequestBody,
@@ -1679,6 +1823,9 @@ func (c *Client) DeleteUserByKeys(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) LookupUser(
 	ctx context.Context,
 	request *schematichq.LookupUserRequest,

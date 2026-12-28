@@ -51,6 +51,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListComponents(
 	ctx context.Context,
 	request *schematichq.ListComponentsRequest,
@@ -77,6 +80,9 @@ func (c *Client) ListComponents(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateComponent(
 	ctx context.Context,
 	request *schematichq.CreateComponentRequestBody,
@@ -99,6 +105,9 @@ func (c *Client) CreateComponent(
 //	    context.TODO(),
 //	    "component_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetComponent(
 	ctx context.Context,
 	// component_id
@@ -124,6 +133,9 @@ func (c *Client) GetComponent(
 //	    "component_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateComponent(
 	ctx context.Context,
 	// component_id
@@ -149,6 +161,9 @@ func (c *Client) UpdateComponent(
 //	    context.TODO(),
 //	    "component_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteComponent(
 	ctx context.Context,
 	// component_id
@@ -174,6 +189,9 @@ func (c *Client) DeleteComponent(
 //	    "component_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) BindCatalog(
 	ctx context.Context,
 	// component_id
@@ -210,6 +228,9 @@ func (c *Client) BindCatalog(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountComponents(
 	ctx context.Context,
 	request *schematichq.CountComponentsRequest,
@@ -240,6 +261,9 @@ func (c *Client) CountComponents(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewComponentData(
 	ctx context.Context,
 	request *schematichq.PreviewComponentDataRequest,

@@ -1,31 +1,4 @@
 # Reference
-<details><summary><code>client.GetCreditLedger() -> error</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-err := client.GetCreditLedger(
-    context.TODO(),
-)
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## accounts
 <details><summary><code>client.Accounts.ListAccountMembers() -> *schematichq.ListAccountMembersResponse</code></summary>
 <dl>
@@ -61,6 +34,9 @@ _, err := client.Accounts.ListAccountMembers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -136,6 +112,9 @@ _, err := client.Accounts.GetAccountMember(
     context.TODO(),
     "account_member_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -196,6 +175,9 @@ _, err := client.Accounts.CountAccountMembers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -283,6 +265,9 @@ _, err := client.Accounts.ListAPIKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -350,6 +335,9 @@ _, err := client.Accounts.GetAPIKey(
     context.TODO(),
     "api_key_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -405,6 +393,9 @@ _, err := client.Accounts.CountAPIKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -503,6 +494,9 @@ _, err := client.Accounts.ListAuditLogs(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -610,6 +604,9 @@ _, err := client.Accounts.GetAuditLog(
     context.TODO(),
     "audit_log_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -684,6 +681,9 @@ _, err := client.Accounts.CountAuditLogs(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -804,6 +804,9 @@ _, err := client.Accounts.ListEnvironments(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -863,6 +866,9 @@ _, err := client.Accounts.GetEnvironment(
     context.TODO(),
     "environment_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -905,6 +911,9 @@ _, err := client.Accounts.GetEnvironment(
 _, err := client.Accounts.GetOnboardingState(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -934,6 +943,9 @@ _, err := client.Accounts.UpdateOnboardingState(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1016,6 +1028,9 @@ _, err := client.Accounts.UpdateOnboardingState(
 _, err := client.Accounts.Quickstart(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1043,6 +1058,9 @@ _, err := client.Accounts.Quickstart(
 _, err := client.Accounts.GetWhoAmI(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1086,6 +1104,9 @@ _, err := client.Billing.ListCoupons(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1163,6 +1184,9 @@ _, err := client.Billing.UpsertBillingCoupon(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1270,6 +1294,9 @@ _, err := client.Billing.DeleteBillingCoupon(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1313,6 +1340,9 @@ _, err := client.Billing.DeleteBillingCustomer(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1364,6 +1394,9 @@ _, err := client.Billing.UpsertBillingCustomer(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1475,6 +1508,9 @@ _, err := client.Billing.ListCustomersWithSubscriptions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1578,6 +1614,9 @@ _, err := client.Billing.CountCustomers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1675,6 +1714,9 @@ _, err := client.Billing.ListDiscounts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1748,6 +1790,9 @@ _, err := client.Billing.CreateDiscount(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1791,6 +1836,9 @@ _, err := client.Billing.GetDiscount(
     context.TODO(),
     "discount_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1841,6 +1889,9 @@ _, err := client.Billing.UpdateDiscount(
     "discount_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1892,6 +1943,9 @@ _, err := client.Billing.ArchiveDiscount(
     context.TODO(),
     "discount_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1935,6 +1989,9 @@ _, err := client.Billing.GetDiscountUsage(
     context.TODO(),
     "discount_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -1992,6 +2049,9 @@ _, err := client.Billing.CountDiscounts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2072,6 +2132,9 @@ _, err := client.Billing.ListInvoices(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2156,6 +2219,9 @@ _, err := client.Billing.UpsertInvoice(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2319,6 +2385,9 @@ _, err := client.Billing.DeleteBillingInvoice(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2373,6 +2442,9 @@ _, err := client.Billing.ListMeters(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2438,6 +2510,9 @@ _, err := client.Billing.UpsertBillingMeter(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2525,6 +2600,9 @@ _, err := client.Billing.ListPaymentMethods(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2597,6 +2675,9 @@ _, err := client.Billing.UpsertPaymentMethod(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2736,6 +2817,9 @@ _, err := client.Billing.DeletePaymentMethodByExternalID(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -2831,6 +2915,9 @@ _, err := client.Billing.ListBillingPrices(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3026,6 +3113,9 @@ _, err := client.Billing.UpsertBillingPrice(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3197,6 +3287,9 @@ _, err := client.Billing.DeleteBillingProduct(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3292,6 +3385,9 @@ _, err := client.Billing.ListBillingProductPrices(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3471,6 +3567,9 @@ _, err := client.Billing.DeleteProductPrice(
     context.TODO(),
     "billing_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3518,6 +3617,9 @@ _, err := client.Billing.UpsertBillingProduct(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3632,6 +3734,9 @@ _, err := client.Billing.ListBillingProducts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3810,6 +3915,9 @@ _, err := client.Billing.CountBillingProducts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -3964,6 +4072,9 @@ _, err := client.Billing.ListCompanyBillingProfiles(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4043,6 +4154,9 @@ _, err := client.Billing.UpdateCompanyBillingProfile(
     "billing_profile_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4190,6 +4304,9 @@ _, err := client.Billing.GetCompanyContract(
     context.TODO(),
     "billing_profile_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4233,6 +4350,9 @@ _, err := client.Billing.DownloadContractDocument(
     context.TODO(),
     "billing_profile_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4282,6 +4402,9 @@ _, err := client.Billing.UploadContractDocument(
     "billing_profile_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4325,6 +4448,9 @@ _, err := client.Billing.DeleteContractDocument(
     context.TODO(),
     "billing_profile_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4367,6 +4493,9 @@ _, err := client.Billing.DeleteContractDocument(
 _, err := client.Billing.GetBillingSettings(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4396,6 +4525,9 @@ _, err := client.Billing.UpdateBillingSettings(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4434,7 +4566,15 @@ _, err := client.Billing.UpdateBillingSettings(
 <dl>
 <dd>
 
-**invoiceReplyToEmail:** `*string` — Where a payer's reply to an invoice email goes. Schematic sends no invoice email until it is set. Send null to clear it.
+**invoiceEmailMode:** `*schematichq.InvoiceEmailMode` — Who Schematic emails each invoice it finalizes to. customer sends it to the billing email on the invoice and needs invoice_reply_to_email. none sends no invoice email. Left out, it stays as it is.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**invoiceReplyToEmail:** `*string` — Where a payer's reply to an invoice email goes. Send null to clear it, which needs invoice_email_mode to be none.
     
 </dd>
 </dl>
@@ -4510,6 +4650,9 @@ _, err := client.Billing.UpsertBillingSubscription(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4753,6 +4896,9 @@ _, err := client.Billing.GetCompanyNativeSubscription(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4800,6 +4946,9 @@ _, err := client.Billing.ApplyCompanyDiscount(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4860,6 +5009,9 @@ err := client.Billing.EndAppliedDiscount(
     "company_id",
     "applied_discount_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4911,6 +5063,9 @@ _, err := client.Billing.MoveToDefaultPlan(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4954,6 +5109,9 @@ _, err := client.Billing.MoveStripeToDefaultPlan(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -4997,6 +5155,9 @@ _, err := client.Billing.GetCompanyTrial(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5045,6 +5206,9 @@ _, err := client.Billing.StartCompanyTrial(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5130,6 +5294,9 @@ _, err := client.Billing.UpdateCompanyTrial(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5189,6 +5356,9 @@ _, err := client.Billing.ConvertCompanyTrial(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5232,6 +5402,9 @@ _, err := client.Billing.EndCompanyTrial(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5275,6 +5448,9 @@ _, err := client.Billing.GetCompanyUpcomingInvoices(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5341,6 +5517,9 @@ _, err := client.Billing.ListBillingInvoices(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5448,6 +5627,9 @@ _, err := client.Billing.GetBillingInvoice(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5491,6 +5673,9 @@ _, err := client.Billing.ChargeNativeInvoice(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5534,6 +5719,9 @@ _, err := client.Billing.ExportNativeInvoice(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5577,6 +5765,9 @@ _, err := client.Billing.FinalizeNativeInvoice(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5620,6 +5811,9 @@ _, err := client.Billing.ReissueNativeInvoiceLink(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5663,6 +5857,9 @@ _, err := client.Billing.RevokeNativeInvoiceLink(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5710,6 +5907,9 @@ _, err := client.Billing.MarkBillingInvoicePaid(
     "invoice_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5789,6 +5989,9 @@ _, err := client.Billing.UpdateInvoicePaymentOptions(
     "invoice_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5840,6 +6043,9 @@ _, err := client.Billing.DownloadNativeInvoicePdf(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5883,6 +6089,9 @@ _, err := client.Billing.VoidNativeInvoice(
     context.TODO(),
     "invoice_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -5928,6 +6137,9 @@ _, err := client.Billing.VoidAndReissueInvoice(
     "invoice_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6002,6 +6214,9 @@ _, err := client.Billing.CountBillingInvoices(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6126,6 +6341,9 @@ _, err := client.Credits.ListBillingCredits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6198,6 +6416,9 @@ _, err := client.Credits.CreateBillingCredit(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6337,6 +6558,9 @@ _, err := client.Credits.GetSingleBillingCredit(
     context.TODO(),
     "credit_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6385,6 +6609,9 @@ _, err := client.Credits.UpdateBillingCredit(
     "credit_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6524,6 +6751,9 @@ _, err := client.Credits.SoftDeleteBillingCredit(
     context.TODO(),
     "credit_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6570,6 +6800,9 @@ _, err := client.Credits.ListCompanyCreditBalances(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6623,6 +6856,9 @@ _, err := client.Credits.GetCreditBalanceTimeSeries(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6710,6 +6946,9 @@ _, err := client.Credits.ListCreditBundles(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6799,6 +7038,9 @@ _, err := client.Credits.CreateCreditBundle(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6938,6 +7180,9 @@ _, err := client.Credits.GetCreditBundle(
     context.TODO(),
     "bundle_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -6986,6 +7231,9 @@ _, err := client.Credits.UpdateCreditBundleDetails(
     "bundle_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7109,6 +7357,9 @@ _, err := client.Credits.DeleteCreditBundle(
     context.TODO(),
     "bundle_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7172,6 +7423,9 @@ _, err := client.Credits.CountCreditBundles(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7258,6 +7512,9 @@ _, err := client.Credits.ListCompanyCreditOverdrafts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7305,6 +7562,9 @@ _, err := client.Credits.SaveCompanyCreditOverdraft(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7373,6 +7633,9 @@ err := client.Credits.DeleteCompanyCreditOverdraft(
     "company_id",
     "credit_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7440,6 +7703,9 @@ _, err := client.Credits.CountBillingCredits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7512,6 +7778,9 @@ _, err := client.Credits.DeductCompanyCredits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7581,6 +7850,9 @@ _, err := client.Credits.ZeroOutGrant(
     "grant_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7638,6 +7910,9 @@ _, err := client.Credits.GrantBillingCreditsToCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7788,6 +8063,9 @@ _, err := client.Credits.CountCompanyGrants(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7874,6 +8152,9 @@ _, err := client.Credits.ListCompanyGrants(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -7965,6 +8246,9 @@ _, err := client.Credits.CountBillingCreditsGrants(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8048,6 +8332,9 @@ _, err := client.Credits.ListGrantsForCredit(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8120,6 +8407,9 @@ _, err := client.Credits.AcquireCreditLease(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8199,6 +8489,9 @@ _, err := client.Credits.ExtendCreditLease(
     "lease_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8274,6 +8567,9 @@ _, err := client.Credits.ReleaseCreditLease(
     context.TODO(),
     "lease_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8349,6 +8645,9 @@ _, err := client.Credits.ListBillingPlanCreditGrants(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8455,6 +8754,9 @@ _, err := client.Credits.CreateBillingPlanCreditGrant(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8498,6 +8800,9 @@ _, err := client.Credits.GetSingleBillingPlanCreditGrant(
     context.TODO(),
     "plan_grant_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8546,6 +8851,9 @@ _, err := client.Credits.UpdateBillingPlanCreditGrant(
     "plan_grant_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8603,6 +8911,9 @@ _, err := client.Credits.DeleteBillingPlanCreditGrant(
     "plan_grant_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8686,6 +8997,9 @@ _, err := client.Credits.CountBillingPlanCreditGrants(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8790,6 +9104,9 @@ _, err := client.Credits.ReserveCredits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8865,6 +9182,9 @@ _, err := client.Credits.ReleaseCreditReservation(
     context.TODO(),
     "reservation_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -8931,6 +9251,9 @@ _, err := client.Credits.ListCreditSpendPolicies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9025,6 +9348,9 @@ _, err := client.Credits.CreateCreditSpendPolicy(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9116,6 +9442,9 @@ _, err := client.Credits.GetCreditSpendPolicy(
     context.TODO(),
     "spend_policy_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9161,6 +9490,9 @@ _, err := client.Credits.UpdateCreditSpendPolicy(
     "spend_policy_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9236,6 +9568,9 @@ _, err := client.Credits.DeleteCreditSpendPolicy(
     context.TODO(),
     "spend_policy_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9302,6 +9637,9 @@ _, err := client.Credits.CountCreditSpendPolicies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9404,6 +9742,9 @@ _, err := client.Credits.GetCreditSpendPolicyUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9488,6 +9829,9 @@ _, err := client.Credits.ListCreditEventLedger(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9595,6 +9939,9 @@ _, err := client.Credits.GetCreditEventLedgerEntry(
     context.TODO(),
     "ledger_entry_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9663,6 +10010,9 @@ _, err := client.Credits.CountCreditEventLedger(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9785,6 +10135,9 @@ _, err := client.Catalogs.ListCatalogs(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9855,6 +10208,9 @@ _, err := client.Catalogs.CreateCatalog(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9906,6 +10262,9 @@ _, err := client.Catalogs.GetCatalog(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -9951,6 +10310,9 @@ _, err := client.Catalogs.UpdateCatalog(
     "catalog_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10018,6 +10380,9 @@ _, err := client.Catalogs.DeleteCatalog(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10061,6 +10426,9 @@ _, err := client.Catalogs.GetConfiguration(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10106,6 +10474,9 @@ _, err := client.Catalogs.UpdateConfiguration(
     "catalog_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10245,6 +10616,9 @@ _, err := client.Catalogs.GetCreditBundlesInCatalog(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10289,6 +10663,9 @@ err := client.Catalogs.AddCreditBundle(
     "catalog_id",
     "credit_bundle_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10341,6 +10718,9 @@ err := client.Catalogs.RemoveCreditBundle(
     "catalog_id",
     "credit_bundle_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10392,6 +10772,9 @@ _, err := client.Catalogs.GetDerivedFeatures(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10435,6 +10818,9 @@ _, err := client.Catalogs.GetPlansInCatalog(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10479,6 +10865,9 @@ err := client.Catalogs.AddPlan(
     "catalog_id",
     "plan_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10531,6 +10920,9 @@ err := client.Catalogs.RemovePlan(
     "catalog_id",
     "plan_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10581,6 +10973,9 @@ err := client.Catalogs.RemovePlan(
 _, err := client.Catalogs.GetPublicCatalog(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10609,6 +11004,9 @@ _, err := client.Catalogs.GetPublicCatalogByID(
     context.TODO(),
     "catalog_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10695,6 +11093,9 @@ _, err := client.Checkout.Internal(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10741,6 +11142,9 @@ _, err := client.Checkout.GetCheckoutData(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10850,6 +11254,9 @@ _, err := client.Checkout.PreviewCheckoutInternal(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10893,6 +11300,9 @@ _, err := client.Checkout.GetCompanyBillingDetails(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -10945,6 +11355,9 @@ _, err := client.Checkout.UpdateCompanyBillingDetails(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11062,6 +11475,9 @@ _, err := client.Checkout.ManagePlan(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11131,6 +11547,9 @@ _, err := client.Checkout.PreviewManagePlan(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11177,6 +11596,9 @@ _, err := client.Checkout.CancelSubscription(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11240,6 +11662,9 @@ _, err := client.Checkout.PauseSubscription(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11302,6 +11727,9 @@ _, err := client.Checkout.ResumeSubscription(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11355,6 +11783,9 @@ _, err := client.Checkout.UpdateCustomerSubscriptionTrialEnd(
     "subscription_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11490,6 +11921,9 @@ _, err := client.Companies.ListCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11730,6 +12164,9 @@ _, err := client.Companies.UpsertCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11773,6 +12210,9 @@ _, err := client.Companies.GetCompany(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11825,6 +12265,9 @@ _, err := client.Companies.DeleteCompany(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11897,6 +12340,9 @@ _, err := client.Companies.GetCompanyInferenceCost(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -11972,6 +12418,9 @@ _, err := client.Companies.GetCompanyInferenceUsage(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12041,6 +12490,9 @@ _, err := client.Companies.SetCompanyParent(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12100,6 +12552,9 @@ _, err := client.Companies.ClearCompanyParent(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12226,6 +12681,9 @@ _, err := client.Companies.CountCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12466,6 +12924,9 @@ _, err := client.Companies.CreateCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12514,6 +12975,9 @@ _, err := client.Companies.DeleteCompanyByKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12580,6 +13044,9 @@ _, err := client.Companies.LookupCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12626,6 +13093,9 @@ _, err := client.Companies.GetCompanyBillingEntity(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12669,6 +13139,9 @@ _, err := client.Companies.GetBillingEntitySettings(
     context.TODO(),
     "company_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12714,6 +13187,9 @@ _, err := client.Companies.UpdateBillingEntitySettings(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12768,6 +13244,9 @@ _, err := client.Companies.GetBillingEntityChildSubscriptions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12825,6 +13304,9 @@ _, err := client.Companies.ListCompanyMemberships(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12896,6 +13378,9 @@ _, err := client.Companies.GetOrCreateCompanyMembership(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -12947,6 +13432,9 @@ _, err := client.Companies.DeleteCompanyMembership(
     context.TODO(),
     "company_membership_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13006,6 +13494,9 @@ _, err := client.Companies.GetActiveCompanySubscription(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13079,6 +13570,9 @@ _, err := client.Companies.UpsertCompanyTrait(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13139,6 +13633,9 @@ _, err := client.Companies.ListEntityKeyDefinitions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13214,6 +13711,9 @@ _, err := client.Companies.DeleteEntityKeyDefinition(
     context.TODO(),
     "entity_key_definition_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13274,6 +13774,9 @@ _, err := client.Companies.CountEntityKeyDefinitions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13361,6 +13864,9 @@ _, err := client.Companies.CountEntityKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13449,6 +13955,9 @@ _, err := client.Companies.ListEntityTraitDefinitions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13547,6 +14056,9 @@ _, err := client.Companies.GetOrCreateEntityTraitDefinition(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13614,6 +14126,9 @@ _, err := client.Companies.GetEntityTraitDefinition(
     context.TODO(),
     "entity_trait_definition_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13661,6 +14176,9 @@ _, err := client.Companies.UpdateEntityTraitDefinition(
     "entity_trait_definition_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13720,6 +14238,9 @@ _, err := client.Companies.DeleteEntityTraitDefinition(
     context.TODO(),
     "entity_trait_definition_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13763,6 +14284,9 @@ _, err := client.Companies.GetEntityTraitDefinitionUsage(
     context.TODO(),
     "entity_trait_definition_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13827,6 +14351,9 @@ _, err := client.Companies.CountEntityTraitDefinitions(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -13930,6 +14457,9 @@ _, err := client.Companies.GetEntityTraitValues(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14009,6 +14539,9 @@ _, err := client.Companies.CountEntityTraits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14094,6 +14627,9 @@ _, err := client.Companies.ListPlanChanges(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14177,6 +14713,9 @@ _, err := client.Companies.GetPlanChange(
     context.TODO(),
     "plan_change_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14244,6 +14783,9 @@ _, err := client.Companies.ListPlanTraits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14327,6 +14869,9 @@ _, err := client.Companies.GetPlanTrait(
     context.TODO(),
     "plan_trait_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14380,6 +14925,9 @@ _, err := client.Companies.UpdatePlanTraitsBulk(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14463,6 +15011,9 @@ _, err := client.Companies.CountPlanTraits(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14552,6 +15103,9 @@ _, err := client.Companies.UpsertUserTrait(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14621,6 +15175,9 @@ _, err := client.Companies.ListUsers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14725,6 +15282,9 @@ _, err := client.Companies.UpsertUser(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14768,6 +15328,9 @@ _, err := client.Companies.GetUser(
     context.TODO(),
     "user_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14811,6 +15374,9 @@ _, err := client.Companies.DeleteUser(
     context.TODO(),
     "user_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14876,6 +15442,9 @@ _, err := client.Companies.CountUsers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -14964,6 +15533,9 @@ _, err := client.Companies.CreateUser(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15012,6 +15584,9 @@ _, err := client.Companies.DeleteUserByKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15060,6 +15635,9 @@ _, err := client.Companies.LookupUser(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15139,6 +15717,9 @@ _, err := client.Entitlements.ListCompanyOverrides(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15251,6 +15832,9 @@ _, err := client.Entitlements.CreateCompanyOverride(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15398,6 +15982,9 @@ _, err := client.Entitlements.GetCompanyOverride(
     context.TODO(),
     "company_override_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15445,6 +16032,9 @@ _, err := client.Entitlements.UpdateCompanyOverride(
     "company_override_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15584,6 +16174,9 @@ _, err := client.Entitlements.DeleteCompanyOverride(
     context.TODO(),
     "company_override_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15662,6 +16255,9 @@ _, err := client.Entitlements.CountCompanyOverrides(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15781,6 +16377,9 @@ _, err := client.Entitlements.ListFeatureCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15860,6 +16459,9 @@ _, err := client.Entitlements.CountFeatureCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -15953,6 +16555,9 @@ _, err := client.Entitlements.ListFeatureUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16077,6 +16682,9 @@ _, err := client.Entitlements.ListFeatureUsageByChildren(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16169,6 +16777,9 @@ _, err := client.Entitlements.CountFeatureUsageByChildren(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16269,6 +16880,9 @@ _, err := client.Entitlements.ListFeatureUsageHistory(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16371,6 +16985,9 @@ _, err := client.Entitlements.GetFeatureUsageTimeSeries(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16472,6 +17089,9 @@ _, err := client.Entitlements.CountFeatureUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16591,6 +17211,9 @@ _, err := client.Entitlements.ListFeatureUsers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16670,6 +17293,9 @@ _, err := client.Entitlements.CountFeatureUsers(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16780,6 +17406,9 @@ _, err := client.Entitlements.ListPlanEntitlements(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -16908,6 +17537,9 @@ _, err := client.Entitlements.CreatePlanEntitlement(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -17247,6 +17879,9 @@ _, err := client.Entitlements.GetPlanEntitlement(
     context.TODO(),
     "plan_entitlement_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -17294,6 +17929,9 @@ _, err := client.Entitlements.UpdatePlanEntitlement(
     "plan_entitlement_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -17617,6 +18255,9 @@ _, err := client.Entitlements.DeletePlanEntitlement(
     context.TODO(),
     "plan_entitlement_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -17667,6 +18308,9 @@ _, err := client.Entitlements.UpsertPlanEntitlementForBillingProduct(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18065,6 +18709,9 @@ _, err := client.Entitlements.CountPlanEntitlements(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18192,6 +18839,9 @@ _, err := client.Entitlements.DuplicatePlanEntitlements(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18248,6 +18898,9 @@ _, err := client.Entitlements.GetFeatureUsageByCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18307,6 +18960,9 @@ _, err := client.Entitlements.GetUserUsageByCompany(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18387,6 +19043,9 @@ _, err := client.Entitlements.GetCompanyUserUsageMetrics(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18470,6 +19129,9 @@ _, err := client.Entitlements.ListCompanyUserUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18593,6 +19255,9 @@ _, err := client.Entitlements.CountCompanyUserUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18706,6 +19371,9 @@ _, err := client.Entitlements.GetUserUsageDetail(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18780,6 +19448,9 @@ _, err := client.Plans.UpdateCompanyPlans(
     "company_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18864,6 +19535,9 @@ _, err := client.Plans.ListCustomPlanBillings(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -18975,6 +19649,9 @@ _, err := client.Plans.CancelScheduledCustomPlanBilling(
     "custom_plan_billing_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19030,6 +19707,9 @@ _, err := client.Plans.MarkCustomPlanBillingPaid(
     "custom_plan_billing_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19085,6 +19765,9 @@ _, err := client.Plans.RetryCustomPlanBilling(
     "custom_plan_billing_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19196,6 +19879,9 @@ _, err := client.Plans.CreateCustomPlan(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19349,6 +20035,9 @@ _, err := client.Plans.ListPlans(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19548,6 +20237,9 @@ _, err := client.Plans.CreatePlan(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19597,6 +20289,9 @@ _, err := client.Plans.GetPlan(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19652,6 +20347,9 @@ _, err := client.Plans.UpdatePlan(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19703,6 +20401,9 @@ _, err := client.Plans.DeletePlan(
     context.TODO(),
     "plan_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19751,6 +20452,9 @@ _, err := client.Plans.UpsertBillingProductPlan(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19808,6 +20512,9 @@ _, err := client.Plans.UpsertPlanForBillingProduct(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19911,6 +20618,9 @@ _, err := client.Plans.ListBillingProductMatchCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -19990,6 +20700,9 @@ _, err := client.Plans.CountBillingProductMatchCompanies(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20119,6 +20832,9 @@ _, err := client.Plans.CountPlans(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20320,6 +21036,9 @@ _, err := client.Plans.ListPlanIssues(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20377,6 +21096,9 @@ _, err := client.Plans.DeletePlanVersion(
     "plan_version_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20434,6 +21156,9 @@ _, err := client.Plans.GetPlanVersionDiff(
     "plan_version_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20492,6 +21217,9 @@ _, err := client.Plans.PreviewNativePublish(
     "plan_version_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20550,6 +21278,9 @@ _, err := client.Plans.PublishPlanVersion(
     "plan_version_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20608,6 +21339,9 @@ _, err := client.Plans.PreviewPublishPlanVersion(
     "plan_version_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20671,6 +21405,9 @@ _, err := client.Components.ListComponents(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20734,6 +21471,9 @@ _, err := client.Components.CreateComponent(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20793,6 +21533,9 @@ _, err := client.Components.GetComponent(
     context.TODO(),
     "component_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20838,6 +21581,9 @@ _, err := client.Components.UpdateComponent(
     "component_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20913,6 +21659,9 @@ _, err := client.Components.DeleteComponent(
     context.TODO(),
     "component_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -20958,6 +21707,9 @@ _, err := client.Components.BindCatalog(
     "component_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21020,6 +21772,9 @@ _, err := client.Components.CountComponents(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21087,6 +21842,9 @@ _, err := client.Components.PreviewComponentData(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21154,6 +21912,9 @@ _, err := client.Planbundle.CreateCustomPlanBundle(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21248,6 +22009,9 @@ _, err := client.Planbundle.CreatePlanBundle(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21334,6 +22098,9 @@ _, err := client.Planbundle.UpdatePlanBundle(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21445,6 +22212,9 @@ _, err := client.Customplangrouprollouts.ListGroupRollouts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21488,6 +22258,9 @@ _, err := client.Customplangrouprollouts.GetGroupRollout(
     context.TODO(),
     "custom_plan_group_rollout_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21535,6 +22308,9 @@ _, err := client.Customplangrouprollouts.CopyCustomPlan(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21603,6 +22379,9 @@ _, err := client.Customplangrouprollouts.PreviewGroupRollout(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21668,6 +22447,9 @@ _, err := client.Customplangrouprollouts.StartGroupRollout(
     "plan_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21746,6 +22528,9 @@ _, err := client.Dataexports.ListDataExports(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21817,6 +22602,9 @@ _, err := client.Dataexports.CreateDataExport(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21884,6 +22672,9 @@ _, err := client.Dataexports.GetDataExport(
     context.TODO(),
     "data_export_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21927,6 +22718,9 @@ _, err := client.Dataexports.GetDataExportArtifact(
     context.TODO(),
     "data_export_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -21978,6 +22772,9 @@ _, err := client.Events.CreateEventBatch(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22037,6 +22834,9 @@ _, err := client.Events.GetEventSummaries(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22130,6 +22930,9 @@ _, err := client.Events.ListEvents(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22232,6 +23035,9 @@ _, err := client.Events.CreateEvent(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22275,6 +23081,9 @@ _, err := client.Events.GetEvent(
     context.TODO(),
     "event_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22330,6 +23139,9 @@ _, err := client.Events.GetInferenceCost(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22396,6 +23208,9 @@ _, err := client.Events.ListInferenceCostRates(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22485,6 +23300,9 @@ _, err := client.Events.ListAccountInferenceCostRates(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22562,6 +23380,9 @@ _, err := client.Events.CreateAccountInferenceCostRate(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22643,6 +23464,9 @@ _, err := client.Events.UpdateAccountInferenceCostRate(
     "inference_rate_sheet_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22694,6 +23518,9 @@ _, err := client.Events.DeleteAccountInferenceCostRate(
     context.TODO(),
     "inference_rate_sheet_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22736,6 +23563,9 @@ _, err := client.Events.DeleteAccountInferenceCostRate(
 _, err := client.Events.GetOtlpEnvironmentSettings(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22767,6 +23597,9 @@ _, err := client.Events.UpsertOtlpEnvironmentSettings(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22841,6 +23674,9 @@ _, err := client.Events.UpsertOtlpEnvironmentSettings(
 _, err := client.Events.DeleteOtlpEnvironmentSettings(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22868,6 +23704,9 @@ _, err := client.Events.DeleteOtlpEnvironmentSettings(
 _, err := client.Events.GetSegmentIntegrationStatus(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -22929,6 +23768,9 @@ _, err := client.Features.ListFeatures(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23049,6 +23891,9 @@ _, err := client.Features.CreateFeature(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23180,6 +24025,9 @@ _, err := client.Features.GetFeature(
     context.TODO(),
     "feature_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23225,6 +24073,9 @@ _, err := client.Features.UpdateFeature(
     "feature_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23364,6 +24215,9 @@ _, err := client.Features.DeleteFeature(
     context.TODO(),
     "feature_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23414,6 +24268,9 @@ _, err := client.Features.UpsertFeatureForBillingProduct(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23593,6 +24450,9 @@ _, err := client.Features.CountFeatures(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23727,6 +24587,9 @@ _, err := client.Features.ListFlags(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23810,6 +24673,9 @@ _, err := client.Features.CreateFlag(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23853,6 +24719,9 @@ _, err := client.Features.GetFlag(
     context.TODO(),
     "flag_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23905,6 +24774,9 @@ _, err := client.Features.UpdateFlag(
     "flag_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -23956,6 +24828,9 @@ _, err := client.Features.DeleteFlag(
     context.TODO(),
     "flag_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24031,6 +24906,9 @@ _, err := client.Features.UpdateFlagRules(
     "flag_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24084,6 +24962,9 @@ _, err := client.Features.CheckFlag(
     "key",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24137,6 +25018,9 @@ _, err := client.Features.CheckAndReserveFlag(
     "key",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24229,6 +25113,9 @@ _, err := client.Features.CheckFlags(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24277,6 +25164,9 @@ _, err := client.Features.CheckFlagsBulk(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24339,6 +25229,9 @@ _, err := client.Features.CountFlags(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24420,6 +25313,9 @@ _, err := client.Insights.GetActivity(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24473,6 +25369,9 @@ _, err := client.Insights.GetEnvironmentFeatureUsageTimeSeries(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24545,6 +25444,9 @@ _, err := client.Insights.GetPlanGrowth(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24587,6 +25489,9 @@ _, err := client.Insights.GetPlanGrowth(
 _, err := client.Insights.GetSummary(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24626,6 +25531,9 @@ _, err := client.Insights.GetTopFeaturesByUsage(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24695,6 +25603,9 @@ _, err := client.Insights.GetEnvironmentTraitUsageTimeSeries(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24763,6 +25674,9 @@ _, err := client.Integrationsapi.RunIntegration(
     context.TODO(),
     "integration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24812,6 +25726,9 @@ _, err := client.Integrationsapi.RunIntegrationPartial(
     "integration_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24892,6 +25809,9 @@ _, err := client.Integrationsapi.ListIntegrations(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -24983,6 +25903,9 @@ _, err := client.Integrationsapi.GetIntegrationWebhookURL(
     context.TODO(),
     "type",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25029,6 +25952,9 @@ _, err := client.Integrationsapi.InstallIntegration(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25075,6 +26001,9 @@ _, err := client.Integrationsapi.StartDataImport(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25133,6 +26062,9 @@ _, err := client.Integrationsapi.StartDataImport(
 _, err := client.Integrationsapi.LoadSampleDataSet(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25162,6 +26094,9 @@ _, err := client.Integrationsapi.SetStripePaymentsOnly(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25204,6 +26139,9 @@ _, err := client.Integrationsapi.SetStripePaymentsOnly(
 _, err := client.Integrationsapi.GetStripeSandboxClaimLink(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25231,6 +26169,9 @@ _, err := client.Integrationsapi.GetStripeSandboxClaimLink(
 _, err := client.Integrationsapi.GetStripeSandboxKeys(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25262,6 +26203,9 @@ _, err := client.Integrationsapi.ClaimStripeSandboxKeys(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25308,6 +26252,9 @@ _, err := client.Integrationsapi.AssumeStripeInstalled(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25354,6 +26301,9 @@ _, err := client.Integrationsapi.InstallStripe(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25400,6 +26350,9 @@ _, err := client.Integrationsapi.InstallStripeClaimableSandbox(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25466,6 +26419,9 @@ _, err := client.Integrationsapi.InstallStripeClaimableSandbox(
 _, err := client.Integrationsapi.ListStripeSandboxCountries(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25494,6 +26450,9 @@ _, err := client.Integrationsapi.UninstallIntegration(
     context.TODO(),
     "integration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25536,6 +26495,9 @@ _, err := client.Integrationsapi.UninstallIntegration(
 _, err := client.Integrationsapi.GetZuoraCalloutSigningSecret(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25564,6 +26526,9 @@ _, err := client.Integrationsapi.DeleteZuoraCallout(
     context.TODO(),
     "event",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25608,6 +26573,9 @@ _, err := client.Integrationsapi.RetryZuoraCalloutSetup(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25659,6 +26627,9 @@ _, err := client.Integrationsapi.ListZuoraCreditBundleMappings(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25714,6 +26685,9 @@ _, err := client.Integrationsapi.UpsertZuoraCreditBundleMapping(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25765,6 +26739,9 @@ _, err := client.Integrationsapi.DeleteZuoraCreditBundleMapping(
     context.TODO(),
     "mapping_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25807,6 +26784,9 @@ _, err := client.Integrationsapi.DeleteZuoraCreditBundleMapping(
 _, err := client.Integrationsapi.GetZuoraConnectionHealth(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25834,6 +26814,9 @@ _, err := client.Integrationsapi.GetZuoraConnectionHealth(
 _, err := client.Integrationsapi.GetZuoraNotifications(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25884,6 +26867,9 @@ _, err := client.Licenses.ListLicenses(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -25959,6 +26945,9 @@ _, err := client.Licenses.GetSingleLicense(
     context.TODO(),
     "license_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -26023,6 +27012,9 @@ _, err := client.Licenses.CountLicenses(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -26104,6 +27096,9 @@ _, err := client.Plangroups.GetPlanGroup(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -26184,6 +27179,9 @@ _, err := client.Plangroups.CreatePlanGroup(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -26585,6 +27583,9 @@ _, err := client.Plangroups.UpdatePlanGroup(
     "plan_group_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -26970,6 +27971,9 @@ _, err := client.Planmigrations.ListCompanyMigrations(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27045,6 +28049,9 @@ _, err := client.Planmigrations.RetryCompanyMigration(
     context.TODO(),
     "plan_version_company_migration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27101,6 +28108,9 @@ _, err := client.Planmigrations.CountCompanyMigrations(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27194,6 +28204,9 @@ _, err := client.Planmigrations.ListMigrations(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27283,6 +28296,9 @@ _, err := client.Planmigrations.CreateMigration(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27390,6 +28406,9 @@ _, err := client.Planmigrations.GetMigration(
     context.TODO(),
     "plan_version_migration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27433,6 +28452,9 @@ _, err := client.Planmigrations.CancelMigration(
     context.TODO(),
     "plan_version_migration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27478,6 +28500,9 @@ _, err := client.Planmigrations.CompleteMigrationNow(
     "plan_version_migration_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27529,6 +28554,9 @@ _, err := client.Planmigrations.ReopenNextTerm(
     context.TODO(),
     "plan_version_migration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27578,6 +28606,9 @@ _, err := client.Planmigrations.RetryMigration(
     "plan_version_migration_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27629,6 +28660,9 @@ _, err := client.Planmigrations.RetryNextTerm(
     context.TODO(),
     "plan_version_migration_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27690,6 +28724,9 @@ _, err := client.Planmigrations.CountMigrations(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27778,6 +28815,9 @@ _, err := client.Planmigrations.PreviewMigration(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27853,6 +28893,9 @@ _, err := client.Planmigrations.PreviewMigration(
 _, err := client.Componentspublic.GetPublicPlans(
     context.TODO(),
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27894,6 +28937,9 @@ _, err := client.Scheduledcheckout.ListScheduledCheckouts(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -27969,6 +29015,9 @@ _, err := client.Scheduledcheckout.CreateScheduledCheckout(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28036,6 +29085,9 @@ _, err := client.Scheduledcheckout.GetScheduledCheckout(
     context.TODO(),
     "scheduled_checkout_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28081,6 +29133,9 @@ _, err := client.Scheduledcheckout.UpdateScheduledCheckout(
     "scheduled_checkout_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28149,6 +29204,9 @@ _, err := client.Accesstokens.IssueTemporaryAccessToken(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28236,6 +29294,9 @@ _, err := client.Webhooks.ListWebhookEvents(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28311,6 +29372,9 @@ _, err := client.Webhooks.GetWebhookEvent(
     context.TODO(),
     "webhook_event_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28373,6 +29437,9 @@ _, err := client.Webhooks.CountWebhookEvents(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28459,6 +29526,9 @@ _, err := client.Webhooks.ListWebhooks(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28525,6 +29595,9 @@ _, err := client.Webhooks.CreateWebhook(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28600,6 +29673,9 @@ _, err := client.Webhooks.GetWebhook(
     context.TODO(),
     "webhook_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28645,6 +29721,9 @@ _, err := client.Webhooks.UpdateWebhook(
     "webhook_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28736,6 +29815,9 @@ _, err := client.Webhooks.DeleteWebhook(
     context.TODO(),
     "webhook_id",
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28783,6 +29865,9 @@ _, err := client.Webhooks.SendTestWebhookAction(
     "webhook_id",
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>
@@ -28845,6 +29930,9 @@ _, err := client.Webhooks.CountWebhooks(
     context.TODO(),
     request,
 )
+if err != nil {
+    return err
+}
 ```
 </dd>
 </dl>

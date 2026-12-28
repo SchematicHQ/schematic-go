@@ -53,6 +53,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListCompanyMigrations(
 	ctx context.Context,
 	request *schematichq.ListCompanyMigrationsRequest,
@@ -75,6 +78,9 @@ func (c *Client) ListCompanyMigrations(
 //	    context.TODO(),
 //	    "plan_version_company_migration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RetryCompanyMigration(
 	ctx context.Context,
 	// plan_version_company_migration_id
@@ -111,6 +117,9 @@ func (c *Client) RetryCompanyMigration(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountCompanyMigrations(
 	ctx context.Context,
 	request *schematichq.CountCompanyMigrationsRequest,
@@ -151,6 +160,9 @@ func (c *Client) CountCompanyMigrations(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListMigrations(
 	ctx context.Context,
 	request *schematichq.ListMigrationsRequest,
@@ -179,6 +191,9 @@ func (c *Client) ListMigrations(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateMigration(
 	ctx context.Context,
 	request *schematichq.CreateMigrationInput,
@@ -201,6 +216,9 @@ func (c *Client) CreateMigration(
 //	    context.TODO(),
 //	    "plan_version_migration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetMigration(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -224,6 +242,9 @@ func (c *Client) GetMigration(
 //	    context.TODO(),
 //	    "plan_version_migration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CancelMigration(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -249,6 +270,9 @@ func (c *Client) CancelMigration(
 //	    "plan_version_migration_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CompleteMigrationNow(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -274,6 +298,9 @@ func (c *Client) CompleteMigrationNow(
 //	    context.TODO(),
 //	    "plan_version_migration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ReopenNextTerm(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -303,6 +330,9 @@ func (c *Client) ReopenNextTerm(
 //	    "plan_version_migration_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RetryMigration(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -328,6 +358,9 @@ func (c *Client) RetryMigration(
 //	    context.TODO(),
 //	    "plan_version_migration_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) RetryNextTerm(
 	ctx context.Context,
 	// plan_version_migration_id
@@ -369,6 +402,9 @@ func (c *Client) RetryNextTerm(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CountMigrations(
 	ctx context.Context,
 	request *schematichq.CountMigrationsRequest,
@@ -396,6 +432,9 @@ func (c *Client) CountMigrations(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) PreviewMigration(
 	ctx context.Context,
 	request *schematichq.PreviewMigrationRequestBody,

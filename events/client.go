@@ -47,6 +47,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateEventBatch(
 	ctx context.Context,
 	request *schematichq.CreateEventBatchRequestBody,
@@ -85,6 +88,9 @@ func (c *Client) CreateEventBatch(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEventSummaries(
 	ctx context.Context,
 	request *schematichq.GetEventSummariesRequest,
@@ -133,6 +139,9 @@ func (c *Client) GetEventSummaries(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListEvents(
 	ctx context.Context,
 	request *schematichq.ListEventsRequest,
@@ -158,6 +167,9 @@ func (c *Client) ListEvents(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateEvent(
 	ctx context.Context,
 	request *schematichq.CreateEventRequestBody,
@@ -180,6 +192,9 @@ func (c *Client) CreateEvent(
 //	    context.TODO(),
 //	    "event_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetEvent(
 	ctx context.Context,
 	// event_id
@@ -215,6 +230,9 @@ func (c *Client) GetEvent(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetInferenceCost(
 	ctx context.Context,
 	request *schematichq.GetInferenceCostRequest,
@@ -252,6 +270,9 @@ func (c *Client) GetInferenceCost(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListInferenceCostRates(
 	ctx context.Context,
 	request *schematichq.ListInferenceCostRatesRequest,
@@ -288,6 +309,9 @@ func (c *Client) ListInferenceCostRates(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) ListAccountInferenceCostRates(
 	ctx context.Context,
 	request *schematichq.ListAccountInferenceCostRatesRequest,
@@ -320,6 +344,9 @@ func (c *Client) ListAccountInferenceCostRates(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) CreateAccountInferenceCostRate(
 	ctx context.Context,
 	request *schematichq.CreateAccountInferenceCostRateRequestBody,
@@ -348,6 +375,9 @@ func (c *Client) CreateAccountInferenceCostRate(
 //	    "inference_rate_sheet_id",
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpdateAccountInferenceCostRate(
 	ctx context.Context,
 	// inference_rate_sheet_id
@@ -373,6 +403,9 @@ func (c *Client) UpdateAccountInferenceCostRate(
 //	    context.TODO(),
 //	    "inference_rate_sheet_id",
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteAccountInferenceCostRate(
 	ctx context.Context,
 	// inference_rate_sheet_id
@@ -395,6 +428,9 @@ func (c *Client) DeleteAccountInferenceCostRate(
 //	_, err := client.Events.GetOtlpEnvironmentSettings(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetOtlpEnvironmentSettings(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -418,6 +454,9 @@ func (c *Client) GetOtlpEnvironmentSettings(
 //	    context.TODO(),
 //	    request,
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) UpsertOtlpEnvironmentSettings(
 	ctx context.Context,
 	request *schematichq.UpsertOtlpEnvironmentSettingsRequestBody,
@@ -439,6 +478,9 @@ func (c *Client) UpsertOtlpEnvironmentSettings(
 //	_, err := client.Events.DeleteOtlpEnvironmentSettings(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) DeleteOtlpEnvironmentSettings(
 	ctx context.Context,
 	opts ...option.RequestOption,
@@ -458,6 +500,9 @@ func (c *Client) DeleteOtlpEnvironmentSettings(
 //	_, err := client.Events.GetSegmentIntegrationStatus(
 //	    context.TODO(),
 //	)
+//	if err != nil {
+//	    return err
+//	}
 func (c *Client) GetSegmentIntegrationStatus(
 	ctx context.Context,
 	opts ...option.RequestOption,
